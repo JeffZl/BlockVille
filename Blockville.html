@@ -44,7 +44,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#2e2338;bor
     <div><kbd>Space</kbd>handbrake / jump</div>
     <div><kbd>Shift</kbd>sprint on foot</div>
     <div><kbd>F</kbd>shove &nbsp;<kbd>H</kbd>horn</div>
-    <div><kbd>C</kbd>camera &nbsp;<kbd>M</kbd>mute</div>
+    <div><kbd>C</kbd>camera &nbsp;<kbd>M</kbd>mute &nbsp;<kbd>N</kbd>map</div>
     <div><kbd>P</kbd>pause &nbsp;drag mouse to look</div>
   </div>
   <button id="play" disabled>Loading city…</button>
@@ -61,12 +61,15 @@ body.on #hud{opacity:1}
 .bar{width:160px;height:9px;background:rgba(0,0,0,.5);border-radius:5px;overflow:hidden;margin:8px 0 0 auto;border:1px solid rgba(255,255,255,.3)}
 .bar i{display:block;height:100%;width:100%;background:#ff4d5e;transition:width .2s}
 #map{position:absolute;left:16px;bottom:16px;width:180px;height:180px;border-radius:18px;border:3px solid rgba(255,255,255,.85);box-shadow:0 6px 20px rgba(0,0,0,.45)}
+#map.rot{border-radius:50%}
 #speedo{position:absolute;right:18px;bottom:16px;text-align:right;display:none}
 #speedo b{font:400 64px/1 Anton,Impact,sans-serif;text-shadow:0 3px 0 rgba(0,0,0,.5)}#speedo span{font-weight:800;margin-left:6px}
 #speedo .bar i{background:#ffb020}
 #job{position:absolute;top:14px;left:50%;transform:translateX(-50%);background:rgba(15,12,20,.82);padding:8px 14px;border-radius:12px;font-weight:600;white-space:nowrap;display:none;font-variant-numeric:tabular-nums}
 #job b{background:var(--gold);color:#1a1420;border-radius:6px;padding:1px 7px;margin-right:8px;font-weight:800}#job.late{color:#ff6b7d}
-@media(max-width:600px){#job{top:auto;bottom:150px;font-size:13px}}
+#gps{position:absolute;top:56px;left:50%;transform:translateX(-50%);background:rgba(15,12,20,.82);padding:5px 14px 5px 5px;border-radius:12px;border:2px solid rgba(255,210,63,.6);font-weight:700;white-space:nowrap;display:none;align-items:center;gap:10px;font-variant-numeric:tabular-nums}
+#gps i{font-style:normal;display:grid;place-items:center;width:32px;height:32px;border-radius:8px;background:var(--gold);color:#1a1420;font:800 22px/1 Inter,system-ui,sans-serif}
+@media(max-width:600px){#job{top:auto;bottom:150px;font-size:13px}#gps{top:auto;bottom:194px;font-size:13px}}
 #prompt{position:absolute;left:50%;bottom:24%;transform:translateX(-50%);background:rgba(15,12,20,.8);padding:8px 14px;border-radius:10px;font-weight:600;white-space:nowrap;display:none}
 #prompt kbd{background:var(--mag);border-color:#b0105a}
 #toast{position:absolute;left:50%;top:17%;transform:translate(-50%,0);font:400 32px/1 Anton,Impact,sans-serif;letter-spacing:.5px;text-shadow:0 3px 0 rgba(0,0,0,.55);opacity:0;transition:opacity .3s,transform .3s;white-space:nowrap}
@@ -87,9 +90,9 @@ body.touch #map{bottom:auto;top:14px;width:120px;height:120px}body.touch #help{d
   <div id="hurt"></div>
   <div id="help">Find the orange car in the lot · <kbd>E</kbd> to get in<br>Green <b style="color:#3ddc84">$</b> on the map = cash <br>Yellow ◆ = taxi passenger · <kbd>I</kbd> hide tips</div>
   <div class="tr"><div id="money">$0</div><div id="stars"></div><div class="bar"><i id="hpb"></i></div></div>
-  <canvas id="map" width="360" height="360"></canvas>
+  <canvas id="map" class="rot" width="360" height="360"></canvas>
   <div id="speedo"><b id="spd">0</b><span>km/h</span><div class="bar"><i id="chp"></i></div></div>
-  <div id="job"><b>TAXI</b><span id="jobt"></span></div><div id="prompt"></div><div id="toast"></div><div id="big"></div>
+  <div id="job"><b>TAXI</b><span id="jobt"></span></div><div id="gps"><i id="gpsi"></i><span id="gpst"></span></div><div id="prompt"></div><div id="toast"></div><div id="big"></div>
 </div>
 <div id="touch">
   <div><button data-k="arrowleft">◀</button><button data-k="arrowright">▶</button></div>
@@ -398,7 +401,7 @@ function stepPlayer(dt){const P=player,ctl=!over;wantedCD-=dt;
     const slow=P.mode==='foot'||Math.abs(P.car.fs)<3;P.bustT=close&&slow?P.bustT+dt:Math.max(0,P.bustT-dt);if(P.bustT>(P.mode==='car'?2.2:1.4))gameOver('BUSTED')}
   if(P.hp<=0&&!over)gameOver('WASTED');
   P.hurtT+=dt;if(P.hurtT>6&&P.hp>0)P.hp=Math.min(100,P.hp+3*dt);
-  taxiTick(dt);
+  taxiTick(dt);gpsTick(dt);
   for(const k of cash)if(!over&&Math.hypot(k.x-T.x,k.z-T.z)<2.6){const v=ri(5,25)*10;P.money+=v;toast(`+$${v}`);blip(880,.09,'triangle',.15);blip(1320,.14,'triangle',.15,.08);placeCash(k)}}
 
 // ---------- per-frame world
@@ -449,14 +452,32 @@ function hudTick(){const P=player;setT('#money','$'+P.money.toLocaleString('en-U
     if(best)msg=best.kind==='parked'?'<kbd>E</kbd>Get in':best.kind==='police'?'<kbd>E</kbd>Take the police car':'<kbd>E</kbd>Jack this car'}
   if(hc.pr!==msg){hc.pr=msg;const p=$('#prompt');p.innerHTML=msg;p.style.display=msg?'block':'none'}}
 const map=$('#map'),mx=map.getContext('2d'),MS=180,MR=HALF+22,ms=MS/(2*MR),M=(x,z)=>[(-x+MR)*ms,(-z+MR)*ms];mx.scale(2,2);
-const bg=document.createElement('canvas');bg.width=bg.height=MS*2;{const b=bg.getContext('2d');b.scale(2,2);b.fillStyle='#55703f';b.fillRect(0,0,MS,MS);
+const BGS=4,bg=document.createElement('canvas');bg.width=bg.height=MS*BGS;{const b=bg.getContext('2d');b.scale(BGS,BGS);b.fillStyle='#55703f';b.fillRect(0,0,MS,MS);
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const[a,c]=M(blockC(i)+SW/2,blockC(j)+SW/2);b.fillStyle=grid[i][j]==='park'?'#6aa553':'#b5ab9c';b.fillRect(a,c,SW*ms,SW*ms)}
   b.fillStyle='#2e2f36';for(let k=0;k<=N;k++){const[a]=M(nodePos(k)+ROAD/2,0),[,c]=M(0,HALF+ROAD/2);b.fillRect(a,c,ROAD*ms,RL*ms);const[e,f]=M(HALF+ROAD/2,nodePos(k)+ROAD/2);b.fillRect(e,f,RL*ms,ROAD*ms)}
   b.fillStyle='#7c7468';for(const w of walls)if(!w.tree){const[a,c]=M(w.x1,w.z1);b.fillRect(a,c,(w.x1-w.x0)*ms,(w.z1-w.z0)*ms)}}
-function drawMap(){mx.drawImage(bg,0,0,MS,MS);mx.fillStyle='#3ddc84';for(const k of cash){const[x,y]=M(k.x,k.z);mx.beginPath();mx.arc(x,y,2.8,0,7);mx.fill()}
-  const fl=(tAll*6|0)%2;for(const c of cars){if(c===player.car)continue;const[x,y]=M(c.x,c.z);mx.fillStyle=c.kind==='police'?(fl?'#ff2244':'#3366ff'):c.wreck?'#222':'#eee';mx.fillRect(x-1.7,y-1.7,3.4,3.4)}
-  if(taxi.state!=='idle'){const t=taxi.state==='pickup'?taxi.ped:{x:taxi.dx,z:taxi.dz},[x,y]=M(t.x,t.z);mx.fillStyle='#ffd23f';mx.strokeStyle='#1a1420';mx.lineWidth=1.5;mx.beginPath();mx.arc(x,y,4.5+Math.sin(tAll*6),0,7);mx.fill();mx.stroke()}
-  const T=focus(),[x,y]=M(T.x,T.z);mx.save();mx.translate(x,y);mx.rotate(-T.h);mx.beginPath();mx.moveTo(0,-6);mx.lineTo(4.5,5);mx.lineTo(0,2.5);mx.lineTo(-4.5,5);mx.closePath();
+// heading-up view: a VR-metre radius around the player, turned so the player's heading points up (N toggles the north-up whole-city view)
+const MC=MS/2,MRAD=MC-1,VR=160,MZ=MC/VR/ms,mapV={rot:true,h:0,cx:0,cy:0};
+// world → map pixels for the current view. M() flips x and z, so rotating by +h puts the heading (-sin h,-cos h) at screen-up
+function MP(x,z){const[a,b]=M(x,z);if(!mapV.rot)return[a,b];const dx=(a-mapV.cx)*MZ,dy=(b-mapV.cy)*MZ,c=Math.cos(mapV.h),s=Math.sin(mapV.h);return[MC+dx*c-dy*s,MC+dx*s+dy*c]}
+const onMap=(x,y,m=4)=>!mapV.rot||Math.hypot(x-MC,y-MC)<MRAD+m;
+function drawMap(){const T=focus(),rot=mapV.rot;if(rot){const[a,b]=M(T.x,T.z);mapV.cx=a;mapV.cy=b;mapV.h=T.h}
+  mx.clearRect(0,0,MS,MS);mx.save();
+  if(rot){mx.beginPath();mx.arc(MC,MC,MRAD,0,7);mx.clip();mx.fillStyle='#55703f';mx.fillRect(0,0,MS,MS);mx.save();mx.translate(MC,MC);mx.rotate(mapV.h);mx.scale(MZ,MZ);mx.translate(-mapV.cx,-mapV.cy);mx.drawImage(bg,0,0,MS,MS);mx.restore()}
+  else mx.drawImage(bg,0,0,MS,MS);
+  if(gps.route){const p=gps.route.path,i0=gps.seg+1;mx.beginPath();const[x0,y0]=MP(gps.cx,gps.cz);mx.moveTo(x0,y0);for(let i=i0;i<p.length;i++){const[x,y]=MP(p[i].x,p[i].z);mx.lineTo(x,y)}
+    mx.lineJoin=mx.lineCap='round';mx.strokeStyle='#1a1420';mx.lineWidth=rot?6:4.5;mx.stroke();mx.strokeStyle='#ffd23f';mx.lineWidth=rot?3.5:2.5;mx.stroke()}
+  mx.fillStyle='#3ddc84';for(const k of cash){const[x,y]=MP(k.x,k.z);if(!onMap(x,y))continue;mx.beginPath();mx.arc(x,y,2.8,0,7);mx.fill()}
+  const fl=(tAll*6|0)%2;for(const c of cars){if(c===player.car)continue;const[x,y]=MP(c.x,c.z);if(!onMap(x,y))continue;mx.fillStyle=c.kind==='police'?(fl?'#ff2244':'#3366ff'):c.wreck?'#222':'#eee';mx.fillRect(x-1.7,y-1.7,3.4,3.4)}
+  mx.restore();
+  // taxi target: pinned to the ring when it is off the zoomed map
+  if(taxi.state!=='idle'){const t=taxi.state==='pickup'?taxi.ped:{x:taxi.dx,z:taxi.dz};let[x,y]=MP(t.x,t.z),pin=false;
+    if(rot){const dx=x-MC,dy=y-MC,d=Math.hypot(dx,dy),lim=MRAD-7;if(d>lim){x=MC+dx/d*lim;y=MC+dy/d*lim;pin=true}}
+    mx.fillStyle='#ffd23f';mx.strokeStyle='#1a1420';mx.lineWidth=1.5;mx.beginPath();mx.arc(x,y,(pin?4:4.5)+Math.sin(tAll*6),0,7);mx.fill();mx.stroke()}
+  // N marker: rides the ring in heading-up mode, sits at the top in north-up mode
+  {const nx=rot?MC+Math.sin(mapV.h)*(MRAD-9):MC,ny=rot?MC-Math.cos(mapV.h)*(MRAD-9):10;
+    mx.fillStyle='rgba(26,20,32,.85)';mx.beginPath();mx.arc(nx,ny,7,0,7);mx.fill();mx.fillStyle='#fff';mx.font='800 9px Inter,sans-serif';mx.textAlign='center';mx.textBaseline='middle';mx.fillText('N',nx,ny+.5)}
+  const[x,y]=MP(T.x,T.z);mx.save();mx.translate(x,y);if(!rot)mx.rotate(-T.h);mx.beginPath();mx.moveTo(0,-6);mx.lineTo(4.5,5);mx.lineTo(0,2.5);mx.lineTo(-4.5,5);mx.closePath();
   mx.fillStyle='#ff2e88';mx.fill();mx.lineWidth=1.5;mx.strokeStyle='#fff';mx.stroke();mx.restore()}
 function audioTick(){if(!AC)return;const t=AC.currentTime,car=player.mode==='car'&&started,fs=car?Math.abs(player.car.fs):0;
   eng.g.gain.setTargetAtTime(car?.06:0,t,.1);eng.o.frequency.setTargetAtTime(38+fs*4.2+(player.thr?18:0),t,.08);
@@ -498,12 +519,122 @@ function taxiTick(dt){const P=player,car=P.mode==='car'?P.car:null;
     setT('#jobt',taxi.state==='pickup'?`Pick up the passenger · ${Math.round(d)} m`:`Drop-off in ${Math.floor(s/60)}:${String(s%60).padStart(2,'0')} · ${Math.round(d)} m`+(taxi.streak?` · streak x${taxi.streak}`:''));
     if(hc.late!==late){hc.late=late;$('#job').classList.toggle('late',late)}}}
 
+// ---------- GPS route
+// The roads are a grid graph: nodes (k,l) for 0..N, edges BLOCK long. Search runs over (node, arrival direction) states so
+// turns can cost a little extra and U-turns at intersections are ruled out. The route is offset into the right-hand lane.
+const TURN=14,UTURN=90,RAD=6,NN=(N+1)*(N+1);
+const gps={route:null,tgt:null,t:0,s:0,seg:0,cx:0,cz:0,chimed:null};
+const nodeK=v=>clamp(Math.round((v+HALF)/BLOCK),0,N),segDir=(ax,sg)=>ax?(sg>0?0:2):(sg>0?1:3);
+// nearest point on a road centre line. ax 0: the road along z at x=nodePos(k); ax 1: the road along x at z=nodePos(k).
+// s is the segment index along the road (between nodes s and s+1). With a heading, inside an intersection the aligned road wins.
+function roadPt(x,z,h){let best=null,bs=1e9;const fx=h==null?0:Math.abs(Math.sin(h)),fz=h==null?0:Math.abs(Math.cos(h));
+  for(let ax=0;ax<2;ax++){const across=ax?z:x,along=ax?x:z,k=nodeK(across),al=clamp(along,-HALF,HALF),sc=Math.abs(across-nodePos(k))+Math.abs(along-al)+(ax?fz:fx)*4;
+    if(sc<bs){bs=sc;best={ax,k,al,s:clamp(Math.floor((al+HALF)/BLOCK),0,N-1),x:ax?al:nodePos(k),z:ax?nodePos(k):al}}}
+  return best}
+const nodeAt=(r,i)=>r.ax?[i,r.k]:[r.k,i];
+function findRoute(x,z,h,tx,tz,old){const A=roadPt(x,z,h),B=roadPt(tx,tz,null),fx=Math.sin(h),fz=Math.cos(h),id=(k,l)=>k*(N+1)+l;
+  const cost=new Float64Array(NN*4).fill(Infinity),prev=new Int32Array(NN*4).fill(-1),done=new Uint8Array(NN*4);
+  const hd=Math.abs(fx)>Math.abs(fz)?(fx>0?0:2):(fz>0?1:3);
+  // start: the two ends of the car's road segment; the one behind costs a U-turn
+  for(const e of[A.s,A.s+1]){const d=nodePos(e)-A.al,[k,l]=nodeAt(A,e);let dir,c=Math.abs(d);
+    if(Math.abs(d)<2)dir=hd;else{dir=segDir(A.ax,Math.sign(d));if(DIRS[dir][0]*fx+DIRS[dir][1]*fz<0)c+=UTURN}
+    const v=id(k,l)*4+dir;if(c<cost[v])cost[v]=c}
+  // edges of the old route cost a hair less, so equal-length alternatives don't flip-flop between recalculations
+  const keep=new Set();if(old)for(let i=1;i<old.nodes.length;i++)keep.add(old.nodes[i-1]+'>'+old.nodes[i]);
+  for(;;){let u=-1,bc=Infinity;for(let i=0;i<NN*4;i++)if(!done[i]&&cost[i]<bc){bc=cost[i];u=i}if(u<0)break;done[u]=1;
+    const n=u>>2,dir=u&3,k=Math.floor(n/(N+1)),l=n%(N+1);
+    for(let d=0;d<4;d++){if(d===(dir+2)%4)continue;const a=k+DIRS[d][0],b=l+DIRS[d][1];if(a<0||a>N||b<0||b>N)continue;
+      const v=id(a,b)*4+d,c=bc+BLOCK+(d===dir?0:TURN)-(keep.has(n+'>'+id(a,b))?.5:0);if(c<cost[v]){cost[v]=c;prev[v]=u}}}
+  // finish: from an end node of the target's segment, along it to the target's road point
+  let best=-1,bc=Infinity;
+  for(const e of[B.s,B.s+1]){const d=B.al-nodePos(e),[k,l]=nodeAt(B,e),dout=Math.abs(d)<1?-1:segDir(B.ax,Math.sign(d));
+    for(let dir=0;dir<4;dir++){const v=id(k,l)*4+dir;if(cost[v]===Infinity||dout===(dir+2)%4)continue;const c=cost[v]+Math.abs(d)+(dout>=0&&dout!==dir?TURN:0);if(c<bc){bc=c;best=v}}}
+  const nodes=[];
+  // same road segment and the target lies ahead: drive straight there
+  if(A.ax===B.ax&&A.k===B.k&&Math.abs(B.al-A.al)<BLOCK){const d=B.al-A.al,dir=segDir(A.ax,Math.sign(d)||1),c=Math.abs(d)+(DIRS[dir][0]*fx+DIRS[dir][1]*fz<0?UTURN:0);
+    if(c<=bc&&(A.s===B.s||Math.abs(d)<8))best=-1,bc=c}
+  for(let v=best;v>=0;v=prev[v])nodes.unshift(v>>2);
+  const pts=nodes.map(n=>({x:nodePos(Math.floor(n/(N+1))),z:nodePos(n%(N+1))}));
+  if(!pts.length||Math.hypot(pts[0].x-A.x,pts[0].z-A.z)>2.5)pts.unshift({x:A.x,z:A.z});
+  if(!nodes.length||Math.hypot(pts[pts.length-1].x-B.x,pts[pts.length-1].z-B.z)>2.5)pts.push({x:B.x,z:B.z});
+  return{nodes,key:nodes.join(','),B,pts,tx,tz,cost:bc}}
+// centre-line points → right-hand-lane path with rounded corners, cumulative distance s, and the manoeuvres along it
+function lanePath(r,h){const P=[];for(const p of r.pts)if(!P.length||Math.hypot(p.x-P[P.length-1].x,p.z-P[P.length-1].z)>.5)P.push(p);
+  if(P.length<2)P.push({x:P[0].x+Math.sin(h)*.6,z:P[0].z+Math.cos(h)*.6});
+  const dir=i=>{const dx=P[i+1].x-P[i].x,dz=P[i+1].z-P[i].z,l=Math.hypot(dx,dz)||1;return[dx/l,dz/l,l]};
+  const path=[],man=[],add=(x,z)=>path.push({x,z});let d=dir(0);
+  add(P[0].x-d[1]*LANE,P[0].z+d[0]*LANE);
+  for(let i=1;i<P.length-1;i++){const a=dir(i-1),b=dir(i),cr=a[0]*b[1]-a[1]*b[0];if(Math.abs(cr)<.5)continue;
+    const cx=P[i].x-a[1]*LANE-b[1]*LANE,cz=P[i].z+a[0]*LANE+b[0]*LANE,rr=Math.min(RAD,a[2]/2,b[2]/2),ox=cx-a[0]*rr+b[0]*rr,oz=cz-a[1]*rr+b[1]*rr;
+    for(let j=0;j<=8;j++){const t=j/8*Math.PI/2,c=Math.cos(t),s=Math.sin(t);add(ox+(-b[0]*c+a[0]*s)*rr,oz+(-b[1]*c+a[1]*s)*rr);if(j===4)man.push({i:path.length-1,type:cr>0?'right':'left'})}}
+  d=dir(P.length-2);const L=P[P.length-1];add(L.x-d[1]*LANE,L.z+d[0]*LANE);
+  let s=0;path[0].s=0;for(let i=1;i<path.length;i++){s+=Math.hypot(path[i].x-path[i-1].x,path[i].z-path[i-1].z);path[i].s=s}
+  for(const m of man)m.s=path[m.i].s;
+  // which side the target is on, relative to the last stretch
+  const B=r.B,cr=d[0]*(r.tz-B.z)-d[1]*(r.tx-B.x);man.push({s,type:'arrive',side:cr>0?'right':'left'});
+  return{path,man,len:s}}
+// where the car is along the path: search near the last known spot first, so a route that doubles back can't jump ahead
+function routeProgress(T){const p=gps.route.path;let bd=1e9,bs=0,bi=0,bx=0,bz=0;
+  for(let pass=0;pass<2&&bd>10;pass++)for(let i=0;i<p.length-1;i++){const a=p[i],b=p[i+1];if(!pass&&(b.s<gps.s-20||a.s>gps.s+60))continue;
+    const dx=b.x-a.x,dz=b.z-a.z,l2=dx*dx+dz*dz||1,t=clamp(((T.x-a.x)*dx+(T.z-a.z)*dz)/l2,0,1),x=a.x+dx*t,z=a.z+dz*t,d=Math.hypot(T.x-x,T.z-z);
+    if(d<bd-.01){bd=d;bs=a.s+(b.s-a.s)*t;bi=i;bx=x;bz=z}}
+  gps.s=bs;gps.seg=bi;gps.cx=bx;gps.cz=bz;return bd}
+function setRoute(r,h){gps.route=Object.assign(r,lanePath(r,h));gps.s=0;gps.seg=0;gps.chimed=null;buildRibbon(gps.route.path)}
+function clearRoute(){gps.route=null;gps.tgt=null;ribbon.visible=false}
+const GL={left:'↰',right:'↱',uturn:'↶',arrive:'⚑'},r5=d=>d>100?Math.round(d/10)*10:Math.max(5,Math.round(d/5)*5);
+function gpsTick(dt){const T=focus(),tgt=over?null:taxi.state==='pickup'?taxi.ped:taxi.state==='ride'?{x:taxi.dx,z:taxi.dz}:null;
+  ribMat.uniforms.time.value=tAll;
+  if(!tgt){if(gps.route)clearRoute();setS('#gps','display','none');return}
+  let off=gps.route?routeProgress(T):0;gps.t-=dt;
+  const moved=!gps.tgt||Math.hypot(gps.tgt.x-tgt.x,gps.tgt.z-tgt.z)>3;
+  if(!gps.route||moved||(off>10&&gps.t<.35)||gps.t<=0){gps.t=.5;const r=findRoute(T.x,T.z,T.h,tgt.x,tgt.z,moved?null:gps.route),o=gps.route;
+    // keep the current route (and its ribbon) when the new one is just what's left of it
+    const same=o&&!moved&&(o.key===r.key||o.key.endsWith(','+r.key))&&Math.hypot(o.B.x-r.B.x,o.B.z-r.B.z)<1&&!(r.key===''&&o.key!=='');
+    if(!same){setRoute(r,T.h);gps.tgt={x:tgt.x,z:tgt.z};off=routeProgress(T)}}
+  ribbon.visible=true;ribMat.uniforms.carS.value=gps.s;
+  // facing against the route → U-turn; otherwise the next manoeuvre still ahead (a turn counts as passed once the car is past its middle)
+  const R=gps.route,p=R.path,a=p[gps.seg],b=p[gps.seg+1],sl=Math.hypot(b.x-a.x,b.z-a.z)||1,
+    back=((b.x-a.x)*Math.sin(T.h)+(b.z-a.z)*Math.cos(T.h))/sl<-.3&&R.len-gps.s>12,
+    m=back?{type:'uturn',s:gps.s}:R.man.find(m=>m.s>gps.s-2)||R.man[R.man.length-1],D=Math.max(0,m.s-gps.s);
+  let txt;
+  if(m.type==='arrive')txt=D<20?`Arriving · on the ${m.side}`:`Arrive on the ${m.side} in ${r5(D)} m`;
+  else if(m.type==='uturn')txt='Make a U-turn';
+  else txt=D<12?`Turn ${m.type} now`:`Turn ${m.type} in ${r5(D)} m`;
+  if(m.type!=='arrive'&&m.type!=='uturn'&&D<45&&gps.chimed!==m){gps.chimed=m;blip(988,.1,'triangle',.11);blip(1319,.16,'triangle',.11,.09)}
+  setS('#gps','display','flex');setT('#gpsi',GL[m.type]);setT('#gpst',txt)}
+
+// ---------- route line painted on the street
+// A flat ribbon along the lane path. Attribute sv = (distance along route, side -1..1) drives scrolling chevrons and fades out
+// the stretch the car has already passed, so the geometry is only rebuilt when the route itself changes.
+const ribMat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,fog:true,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4,
+  uniforms:THREE.UniformsUtils.merge([THREE.UniformsLib.fog,{col:{value:new THREE.Color(YEL)},carS:{value:0},time:{value:0},op:{value:.75}}]),
+  vertexShader:`attribute vec2 sv;varying vec2 vS;
+#include <fog_pars_vertex>
+void main(){vS=sv;vec4 mvPosition=modelViewMatrix*vec4(position,1.);gl_Position=projectionMatrix*mvPosition;
+#include <fog_vertex>
+}`,
+  fragmentShader:`uniform vec3 col;uniform float carS,time,op;varying vec2 vS;
+#include <fog_pars_fragment>
+void main(){float s=vS.x,u=abs(vS.y),a=op*smoothstep(carS+1.5,carS+7.,s)*smoothstep(1.,.8,u);
+  float ch=fract((s+u*.8-time*6.)/4.);float m=smoothstep(0.,.06,ch)*(1.-smoothstep(.3,.36,ch));
+  gl_FragColor=vec4(mix(col,vec3(1.,.97,.86),m*.8),a*(.8+.2*m));
+#include <fog_fragment>
+}`});
+const ribbon=new THREE.Mesh(new THREE.BufferGeometry(),ribMat);ribbon.visible=false;ribbon.renderOrder=1;scene.add(ribbon);
+function buildRibbon(p){const n=p.length,W=.6,pos=new Float32Array(n*6),sv=new Float32Array(n*4),idx=[];
+  for(let i=0;i<n;i++){const a=p[Math.max(0,i-1)],b=p[Math.min(n-1,i+1)];let tx=b.x-a.x,tz=b.z-a.z;const l=Math.hypot(tx,tz)||1;tx/=l;tz/=l;
+    pos.set([p[i].x-tz*W,.09,p[i].z+tx*W,p[i].x+tz*W,.09,p[i].z-tx*W],i*6);sv.set([p[i].s,1,p[i].s,-1],i*4);
+    if(i<n-1){const q=i*2;idx.push(q,q+1,q+2,q+1,q+3,q+2)}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(pos,3));g.setAttribute('sv',new THREE.BufferAttribute(sv,2));g.setIndex(idx);g.computeBoundingSphere();
+  ribbon.geometry.dispose();ribbon.geometry=g}
+
 // ---------- input
 const keys={},K=(...a)=>a.some(k=>keys[k]);
 function pressed(k){if(!started)return;
   if(k==='p'||k==='escape'){paused=!paused;if(paused)big('PAUSED','pause');else $('#big').classList.remove('show');return}
   if(paused)return;
   if(k==='e')enterExit();else if(k==='f')punch();else if(k==='c')cam.far=!cam.far;else if(k==='i')$('#help').classList.toggle('off');
+  else if(k==='n'){mapV.rot=!mapV.rot;map.classList.toggle('rot',mapV.rot);toast(mapV.rot?'Map: heading-up':'Map: whole city')}
   else if(k==='m'){muted=!muted;if(master)master.gain.value=muted?0:.5;toast(muted?'Sound off':'Sound on')}
   else if(k==='h'&&player.mode==='car'){horn(player.car);const c=player.car;for(const o of peds)if(dist(o,c)<14)flee(o,c.x,c.z)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(k))e.preventDefault();
