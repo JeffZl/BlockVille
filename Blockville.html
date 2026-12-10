@@ -54,7 +54,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#2e2338;bor
     <div>🎮 controller: <kbd>RT</kbd><kbd>LT</kbd>gas &amp; brake, <kbd>Y</kbd>car, <kbd>RB</kbd>shoot</div>
   </div>
   <button id="play" disabled>Loading city…</button> <button id="newgame" hidden>New game</button>
-  <p class="note">Pull up next to anyone with a yellow ◆ to take a taxi fare. Buy guns, cars and side jobs at the places on the map (<kbd>G</kbd>). Your progress saves in this browser. Hitting people or ramming police raises your wanted level. Stay out of sight to lose the stars.</p>
+  <p class="note">Want taxi fares? Press <kbd>J</kbd>, then pull up next to anyone with a yellow ◆. Buy guns, cars and side jobs at the places on the map (<kbd>G</kbd>). Your progress saves in this browser. Hitting people or ramming police raises your wanted level. Stay out of sight to lose the stars.</p>
 </div></div>
 
 <style>
@@ -140,7 +140,7 @@ body.touch #map{bottom:auto;top:14px;width:120px;height:120px}body.touch #help{d
 </style>
 <div id="hud">
   <div id="hurt"></div>
-  <div id="help">Find the orange car in the lot · <kbd>E</kbd> to get in<br>Green <b style="color:#3ddc84">$</b> on the map = cash <br>Yellow ◆ = taxi passenger · <kbd>G</kbd> city map<br>Gun store is across the road · <kbd>T</kbd> phone: story, races, property<br><kbd>I</kbd> hide tips</div>
+  <div id="help">Find the orange car in the lot · <kbd>E</kbd> to get in<br>Green <b style="color:#3ddc84">$</b> on the map = cash <br><kbd>J</kbd> taxi fares on/off · <kbd>G</kbd> city map<br>Gun store is across the road · <kbd>T</kbd> phone: story, races, property<br><kbd>I</kbd> hide tips</div>
   <div class="tr"><div id="money">$0</div><div id="stars"></div><div class="bar"><i id="hpb"></i></div><div class="bar" id="armw" style="display:none"><i id="armb" style="background:#4ea3ff"></i></div><div id="wpn">FISTS</div><div id="clock"></div></div><div id="reticle"></div><div id="scope"></div><div id="spec"></div>
   <canvas id="map" class="rot" width="360" height="360"></canvas>
   <div id="speedo"><b id="spd">0</b><span>km/h</span><div class="bar"><i id="chp"></i></div><div class="bar nos" id="nosb"><i id="nos"></i></div><div id="radio"></div></div>
@@ -183,7 +183,7 @@ const $=s=>document.querySelector(s);
 if(!window.THREE){ $('#play').textContent='Could not load the 3D engine'; throw new Error('three missing'); }
 
 // ---------- helpers & constants
-const BLOCK=64, ROAD=14, N=6, HALF=N*BLOCK/2, SW=BLOCK-ROAD, LANE=3.4, RING=HALF+40, LIMIT=RING+30, SEA_X=RING+34, PZ=40, TRAFFIC=14, PEDS=50;
+const BLOCK=64, ROAD=14, N=8, HALF=N*BLOCK/2, SW=BLOCK-ROAD, LANE=3.4, RING=HALF+40, LIMIT=RING+30, SEA_X=RING+34, PZ=40, TRAFFIC=22, PEDS=78;
 // The world is built from a seed: your own (kept in the save) or, when joining someone's game, the host's (?seed= in the URL).
 // Math.random is swapped for a seeded generator while the city is built, so the same seed always gives the same city.
 const URLQ=new URLSearchParams(location.search),SAVE='blockville-save-v1';
@@ -201,10 +201,10 @@ const laneWP=(k,l,d)=>({x:nodePos(k)-DIRS[d][1]*LANE,z:nodePos(l)+DIRS[d][0]*LAN
 const local=(c,x,z)=>{const dx=x-c.x,dz=z-c.z,fx=Math.sin(c.h),fz=Math.cos(c.h);return [-dx*fz+dz*fx,dx*fx+dz*fz]};
 // Palm Island out in the bay (+x), joined to the city by a raised bridge that carries the z=nodePos(1) road.
 // It has hills (islandH), a dirt track and an airstrip with a plane. Boats pass under the bridge's middle span.
-const ISL={x0:335,x1:450,z0:-200,z1:20},BZ=nodePos(1),BW=12,BX0=244,BX1=339,BH=3.5,HILLS=[[362,-150,20,9],[378,-70,24,12],[355,-25,14,6]],AIRX=425,AIRZ=-180;
+const OX=SEA_X-266,ISL={x0:335+OX,x1:450+OX,z0:-200,z1:20},BZ=nodePos(2),BW=12,BX0=244+OX,BX1=339+OX,BH=3.5,HILLS=[[362+OX,-150,20,9],[378+OX,-70,24,12],[355+OX,-25,14,6]],AIRX=425+OX,AIRZ=-180;
 function onIsland(x,z){return x>ISL.x0&&x<ISL.x1&&z>ISL.z0&&z<ISL.z1}
 function islandH(x,z){let h=.35;const e=clamp(Math.min(x-ISL.x0,ISL.x1-x,z-ISL.z0,ISL.z1-z)/14,0,1);for(const[hx,hz,r,ht]of HILLS){const d2=((x-hx)**2+(z-hz)**2)/(r*r);if(d2<5)h+=ht*e*Math.exp(-d2*1.6)}return h}
-function bridgeH(x,z){if(Math.abs(z-BZ)>BW/2||x<BX0||x>BX1)return -1;if(x<262)return(x-BX0)/18*BH;if(x<317)return BH;return BH+(x-317)/(BX1-317)*(.35-BH)}
+function bridgeH(x,z){if(Math.abs(z-BZ)>BW/2||x<BX0||x>BX1)return -1;if(x<262+OX)return(x-BX0)/18*BH;if(x<317+OX)return BH;return BH+(x-317-OX)/(BX1-317-OX)*(.35-BH)}
 // open water you would swim in (not the pier, the bridge or the island)
 function isSea(x,z){return x>SEA_X+.3&&!onPier(x,z)&&bridgeH(x,z)<0&&!onIsland(x,z)}
 // the wooden pier on the beach at z=PZ, where the boats are moored
@@ -300,8 +300,8 @@ function lot(x,z){const p=new THREE.Mesh(boxG,LM('#55565c'));p.scale.set(20,.33,
   for(const o of[-5,0,5]){const s=new THREE.Mesh(boxG,LM('#e8e8e8'));s.scale.set(.18,.02,8);s.position.set(x+o,.34,z-4);scene.add(s)}}
 // districts: each block belongs to one, which decides what gets built there and the banner you see on entering
 const DISTRICTS={down:{name:'DOWNTOWN',sw:'#bdbab3',map:'#b9b4ab'},docks:{name:'THE DOCKS',sw:'#a8a397',map:'#a39b8c'},old:{name:'OLD TOWN',sw:'#c9b89e',map:'#c2ad8e'},
-  green:{name:'GREENHILL',sw:'#b9bba2',map:'#adb592'},mid:{name:'MIDTOWN',sw:'#b9b2a6',map:'#b5ab9c'}};
-const districtOf=(i,j)=>i===N-1?'docks':j===0?'old':j===N-1?'green':i>=2&&i<=3&&j>=2&&j<=3?'down':'mid';
+  green:{name:'GREENHILL',sw:'#b9bba2',map:'#adb592'},mid:{name:'MIDTOWN',sw:'#b9b2a6',map:'#b5ab9c'},fun:{name:'FUNLAND',sw:'#d8c4d6',map:'#d9a8d2'}};
+const districtOf=(i,j)=>i>=N-2?'docks':j<=1?'old':j>=N-2?'green':i===0&&j>=2&&j<=4?'fun':i>=3&&i<=4&&j>=3&&j<=4?'down':'mid';
 function districtAt(x,z){const i=Math.floor((x+HALF)/BLOCK),j=Math.floor((z+HALF)/BLOCK);if(onIsland(x,z))return'PALM ISLAND';if(x>SEA_X&&bridgeH(x,z)>=0)return'BAY BRIDGE';if(x>SEA_X)return'THE BAY';if(x>RING+7)return'BEACH';if(i<0||j<0||i>=N||j>=N)return'OUTSKIRTS';return DISTRICTS[districtOf(i,j)].name}
 // a roof shaped like a tent along x: unit size, base at y=0
 const prismG=(()=>{const P=[[-.5,0,-.5],[.5,0,-.5],[.5,1,0],[-.5,1,0],[-.5,0,.5],[.5,0,.5]],T=[[0,2,1],[0,3,2],[4,5,2],[4,2,3],[0,1,5],[0,5,4],[0,4,3],[1,2,5]],v=[];
@@ -322,24 +322,24 @@ function quad(dist,qx,qz){
 // places you can visit: each takes one lot of a fixed block, with its door (or garage) facing the road along x.
 // dx,dz = the door marker on the sidewalk (garage centre for the paint shop); h = heading facing out of the door.
 const PLACES=[
-  {id:'gun',name:'GUN STORE',short:'G',col:'#ff4d5e',i:3,j:2,q:0},
-  {id:'hospital',name:'HOSPITAL',short:'H',col:'#ffffff',txt:'#e63946',i:1,j:4,q:1},
-  {id:'paint',name:'PAINT & REPAIR',short:'R',col:'#ff7a1a',i:5,j:4,q:0,drive:1},
-  {id:'police',name:'POLICE',short:'P',col:'#3d7bff',i:4,j:0,q:3},
-  {id:'dealer',name:'AUTO DEALER',short:'$',col:'#3ddc84',txt:'#0b3d22',i:2,j:3,q:2},
-  {id:'clothes',name:'THREADS',short:'C',col:'#c86bff',i:0,j:2,q:1},
-  {id:'safe',name:'SAFEHOUSE',short:'Z',col:'#9ad1ff',txt:'#14304a',i:1,j:1,q:2},
-  {id:'wash',name:'CAR WASH',short:'W',col:'#29c7e8',txt:'#08303a',i:4,j:4,q:0},
-  {id:'club',name:'NIGHT CLUB',short:'N',col:'#a66bff',i:3,j:3,q:1},
-  {id:'taco',name:'DOCK TACOS',short:'T',col:'#ffb020',txt:'#3a2600',i:5,j:1,q:3},
-  {id:'store1',name:'24/7',short:'7',col:'#ffd23f',txt:'#3a2600',i:0,j:4,q:2},
-  {id:'store2',name:'24/7',short:'7',col:'#ffd23f',txt:'#3a2600',i:4,j:2,q:0},
-  {id:'store3',name:'24/7',short:'7',col:'#ffd23f',txt:'#3a2600',i:2,j:5,q:1},
-  {id:'bank',name:'BANK',short:'B',col:'#e0b84a',txt:'#2a1d00',i:3,j:2,q:2},
-  {id:'fire',name:'FIRE STATION',short:'F',col:'#ff5a1f',i:1,j:2,q:0},
-  {id:'casino',name:'CASINO',short:'♠',col:'#ff2e88',i:2,j:2,q:3},
-  {id:'bus',name:'BUS DEPOT',short:'U',col:'#2ec4b6',txt:'#06302c',i:4,j:5,q:1},
-  {id:'export',name:'EXPORT YARD',short:'X',col:'#b8c0cc',txt:'#1a1420',i:5,j:3,q:0,drive:1}];
+  {id:'gun',name:'GUN STORE',short:'G',col:'#ff4d5e',i:4,j:3,q:0},
+  {id:'hospital',name:'HOSPITAL',short:'H',col:'#ffffff',txt:'#e63946',i:2,j:5,q:1},
+  {id:'paint',name:'PAINT & REPAIR',short:'R',col:'#ff7a1a',i:6,j:5,q:0,drive:1},
+  {id:'police',name:'POLICE',short:'P',col:'#3d7bff',i:5,j:1,q:3},
+  {id:'dealer',name:'AUTO DEALER',short:'$',col:'#3ddc84',txt:'#0b3d22',i:3,j:4,q:2},
+  {id:'clothes',name:'THREADS',short:'C',col:'#c86bff',i:1,j:3,q:1},
+  {id:'safe',name:'SAFEHOUSE',short:'Z',col:'#9ad1ff',txt:'#14304a',i:2,j:2,q:2},
+  {id:'wash',name:'CAR WASH',short:'W',col:'#29c7e8',txt:'#08303a',i:5,j:5,q:0},
+  {id:'club',name:'NIGHT CLUB',short:'N',col:'#a66bff',i:4,j:4,q:1},
+  {id:'taco',name:'DOCK TACOS',short:'T',col:'#ffb020',txt:'#3a2600',i:6,j:2,q:3},
+  {id:'store1',name:'24/7',short:'7',col:'#ffd23f',txt:'#3a2600',i:1,j:5,q:2},
+  {id:'store2',name:'24/7',short:'7',col:'#ffd23f',txt:'#3a2600',i:5,j:3,q:0},
+  {id:'store3',name:'24/7',short:'7',col:'#ffd23f',txt:'#3a2600',i:3,j:6,q:1},
+  {id:'bank',name:'BANK',short:'B',col:'#e0b84a',txt:'#2a1d00',i:4,j:3,q:2},
+  {id:'fire',name:'FIRE STATION',short:'F',col:'#ff5a1f',i:2,j:3,q:0},
+  {id:'casino',name:'CASINO',short:'♠',col:'#ff2e88',i:3,j:3,q:3},
+  {id:'bus',name:'BUS DEPOT',short:'U',col:'#2ec4b6',txt:'#06302c',i:5,j:6,q:1},
+  {id:'export',name:'EXPORT YARD',short:'X',col:'#b8c0cc',txt:'#1a1420',i:6,j:4,q:0,drive:1}];
 const placeOf=id=>PLACES.find(p=>p.id===id);
 function signTex(pl){return canvasTex(256,64,(g,w,h)=>{g.fillStyle='#1a1420';g.fillRect(0,0,w,h);g.strokeStyle=pl.col;g.lineWidth=8;g.strokeRect(4,4,w-8,h-8);
   g.fillStyle=pl.col==='#ffffff'?'#fff':pl.col;g.font='800 30px Inter,Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(pl.name,w/2,h/2+2)})}
@@ -358,7 +358,8 @@ function makePlace(pl,qx,qz){const sx=CS[pl.q][0],garage=!!pl.drive,add=(m,x,y,z
   const b=new THREE.Sprite(new THREE.SpriteMaterial({map:badgeTex(pl)}));b.scale.set(1.1,1.1,1);b.position.set(pl.dx,2.6,pl.dz);scene.add(b);pl.ring=r;pl.badge=b}
 {const swGeo=new THREE.BoxGeometry(SW,.3,SW);
  for(let i=0;i<N;i++){grid[i]=[];for(let j=0;j<N;j++){const cx=blockC(i),cz=blockC(j),dist=districtOf(i,j),sw=new THREE.Mesh(swGeo,LM(DISTRICTS[dist].sw));sw.position.set(cx,.15,cz);sw.receiveShadow=true;scene.add(sw);
-  const forced=i===2&&j===2,pls=PLACES.filter(p=>p.i===i&&p.j===j),pl=pls[0],r=forced||pl?.9:Math.random(),pk=dist==='green'?.4:dist==='down'?.04:dist==='docks'?0:.14,tw=dist==='down'?.62:dist==='mid'?.36:dist==='green'?.5:0;
+  if(dist==='fun'){grid[i][j]='fun';continue}
+  const forced=i===3&&j===3,pls=PLACES.filter(p=>p.i===i&&p.j===j),pl=pls[0],r=forced||pl?.9:Math.random(),pk=dist==='green'?.4:dist==='down'?.04:dist==='docks'?0:.14,tw=dist==='down'?.62:dist==='mid'?.36:dist==='green'?.5:0;
   if(r<pk){grid[i][j]='park';park(cx,cz)}
   else if(r<tw){grid[i][j]='tower';building(cx,cz,rnd(28,40),rnd(28,40),dist==='down'?rnd(55,95):rnd(36,70),dist==='down'&&Math.random()<.6?pick(glassMats):pick(wallMats))}
   else{grid[i][j]='lots';for(let q=0;q<4;q++){const qx=cx+CS[q][0]*10.5,qz=cz+CS[q][1]*10.5;
@@ -566,7 +567,7 @@ function boatBounds(c){const fx=Math.sin(c.h),fz=Math.cos(c.h);
     if(x>SEA_X-5&&x<SEA_X+16.6&&Math.abs(z-PZ)<2.7){const sd=Math.sign(z-PZ)||1,pen=2.7-Math.abs(z-PZ);c.z+=sd*pen;const vn=c.vz*sd;if(vn<0){c.vz-=sd*vn*1.3;if(vn<-6){hurtCar(c,-vn);crash(c,-vn)}}}}
   // keep boats off the island and out from under the low end of the bridge
   for(const s2 of[1.6,-1.6]){const x=c.x+fx*s2,z=c.z+fz*s2,X0=ISL.x0-2,X1=ISL.x1+2,Z0=ISL.z0-2,Z1=ISL.z1+2;let rx0=X0,inI=x>X0&&x<X1&&z>Z0&&z<Z1;
-    if(!inI&&Math.abs(z-BZ)<BW/2+2&&x>312&&x<X1){inI=true;rx0=312}
+    if(!inI&&Math.abs(z-BZ)<BW/2+2&&x>312+OX&&x<X1){inI=true;rx0=312+OX}
     if(inI){const a=[x-rx0,X1-x,z-Z0,Z1-z],m=Math.min(...a),k=a.indexOf(m);if(k===0){c.x-=m;if(c.vx>0)c.vx*=-.3}else if(k===1){c.x+=m;if(c.vx<0)c.vx*=-.3}else if(k===2){c.z-=m;if(c.vz>0)c.vz*=-.3}else{c.z+=m;if(c.vz<0)c.vz*=-.3}}}
   c.x=Math.min(c.x,SEA_X+330);if(Math.abs(c.z)>LIMIT+150){c.z=Math.sign(c.z)*(LIMIT+150);c.vz*=-.3}}
 // thrown off a bike in a hard crash
@@ -696,14 +697,14 @@ const clockText=()=>`${String(Math.floor(hour)).padStart(2,'0')}:${String(Math.f
 // Striped ramps on the centre line of four roads, clear of the traffic lanes. Fly off the lip fast for a cash bonus;
 // the first jump off each ramp pays a one-off unique-stunt bonus.
 const rampTex=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#ffd23f';g.fillRect(0,0,w,h);g.fillStyle='#1a1420';for(let y=0;y<h;y+=16)g.fillRect(0,y,w,7)});
-const doneRamps=new Set();
-for(const[ax,k,s,d]of[[0,1,2,1],[0,5,3,3],[1,2,4,0],[1,5,1,2]]){const len=9,ht=1.7,w=3.2,mid=nodePos(s)+BLOCK/2,[dx,dz]=DIRS[d],cx=ax?mid:nodePos(k),cz=ax?nodePos(k):mid;
+const doneRamps=new Set();let UR=4;
+for(const[ax,k,s,d]of[[0,2,3,1],[0,6,4,3],[1,3,5,0],[1,6,2,2]]){const len=9,ht=1.7,w=3.2,mid=nodePos(s)+BLOCK/2,[dx,dz]=DIRS[d],cx=ax?mid:nodePos(k),cz=ax?nodePos(k):mid;
   const r={id:ramps.length,x:cx-dx*len/2,z:cz-dz*len/2,d,len,ht,w,cx,cz};ramps.push(r);
   const g=new THREE.Group();g.position.set(cx,0,cz);g.rotation.y=Math.atan2(dx,dz);const ang=Math.atan2(ht,len),hyp=Math.hypot(len,ht);
   const p=new THREE.Mesh(boxG,new THREE.MeshLambertMaterial({map:rampTex}));p.scale.set(w,.22,hyp);p.position.y=ht/2;p.rotation.x=-ang;p.castShadow=p.receiveShadow=true;
   const b=new THREE.Mesh(boxG,LM('#3a3340'));b.scale.set(w,ht,.3);b.position.set(0,ht/2,len/2-.15);b.castShadow=true;g.add(p,b);scene.add(g)}
 function landCar(c){const v=-c.vy;c.vy=0;c.pitch*=.3;if(v>13)hurtCar(c,(v-13)*3);if(c!==player.car||c.airT<.6||over)return;phone.stats.jumps++;phone.stats.bestAir=Math.max(phone.stats.bestAir,c.airT);if(net.conns.size&&c.airT>=1)netEv({k:'stunt',air:+c.airT.toFixed(1)});
-  let pay=Math.round(c.airT*c.airT*90/10)*10,extra='';const r=c.jumpR;if(r&&!doneRamps.has(r.id)){doneRamps.add(r.id);pay+=250;extra=' · UNIQUE STUNT'}
+  let pay=Math.round(c.airT*c.airT*90/10)*10,extra='';const r=c.jumpR;if(r&&!r.park&&!doneRamps.has(r.id)){doneRamps.add(r.id);pay+=250;extra=' · UNIQUE STUNT'}
   player.money+=pay;toast(`STUNT ${c.airT.toFixed(1)}s +$${pay}${extra}`);blip(660,.1,'square',.1);blip(990,.14,'square',.1,.1)}
 
 // ---------- radio
@@ -774,7 +775,7 @@ function exitCar(force){const P=player,c=P.car;if(!c)return;let ex=c.x+Math.cos(
   if(c.boat){if(Math.abs(c.z-PZ)<7&&c.x<SEA_X+19){ex=clamp(c.x,SEA_X-3,SEA_X+15);ez=PZ}else if(c.x<SEA_X+9||force){ex=SEA_X-1.5;ez=clamp(c.z,-LIMIT,LIMIT)}else{ex=c.x+Math.cos(c.h)*2.4;ez=c.z-Math.sin(c.h)*2.4;splash(ex,ez,10)}}
   if(!c.wreck)c.kind='parked';P.car=null;P.mode='foot';P.p.g.visible=true;
   P.x=ex;P.z=ez;P.h=c.h;P.y=0;P.vy=0;if(c.plane&&c.fly){P.y=Math.max(0,c.y-groundH(ex,ez));toast('Bailed out! Space opens your parachute')}const r=wallPush(P.x,P.z,.5,groundH(ex,ez)+P.y);if(r){P.x+=r.px;P.z+=r.pz}}
-function punch(){const P=player;if(!started||P.ride==='in'||P.mode!=='foot'||P.downT>0||over)return;P.punchT=.28;const fx=Math.sin(P.h),fz=Math.cos(P.h);blip(150,.08,'square',.06);
+function punch(){const P=player;if(!started||P.ride==='in'||P.ride==='fun'||P.mode!=='foot'||P.downT>0||over)return;P.punchT=.28;const fx=Math.sin(P.h),fz=Math.cos(P.h);blip(150,.08,'square',.06);
   const bat=P.wpn==='bat',RR=bat?2.4:1.9,F=bat?9:5;if(bat)noise(.12,.12,1200);
   for(const o of peds){if(o.state==='down'||o.state==='ride')continue;const dx=o.x-P.x,dz=o.z-P.z,f=dx*fx+dz*fz;if(f>0&&f<RR&&Math.abs(-dx*fz+dz*fx)<(bat?1.2:.9)){knock(o,fx*F,fz*F,bat?5:3.5);takedown(o);
     if(bat&&o.gang&&(o.ghp-=1.5)<=0)o.dead=true;thud(o);panic(o.x,o.z,18);if(o.gang){if(o.turf)angry(o.turf)}else addWanted(1);return}}
@@ -847,7 +848,7 @@ function playerShoot(){const P=player,W=WEAP[P.wpn],c=P.car,A=P.aim;P.trig=false
   if(!P.wanted&&cars.some(q=>q.kind==='police'&&dist(q,focus())<45))addWanted(1)}
 function cycleWeapon(){const P=player,own=WORDER.filter(id=>id==='fist'||P.guns[id]!=null);if(own.length<2){toast('No guns yet: visit the gun store');return}
   P.wpn=own[(own.indexOf(P.wpn)+1)%own.length];P.aim=null;P.aimT=0;blip(300,.05,'square',.06);toast(WEAP[P.wpn].name)}
-function combatTick(dt,ctl){const P=player,W=WEAP[P.wpn],c=P.car,foot=P.mode==='foot';P.fireT-=dt;if(P.ride==='in'||foot&&(P.swim||P.chute)){P.aim=null;P.trig=false;gunMesh.visible=false;return}if(!W.gun)P.trig=false;
+function combatTick(dt,ctl){const P=player,W=WEAP[P.wpn],c=P.car,foot=P.mode==='foot';P.fireT-=dt;if(P.ride==='in'||P.ride==='fun'||foot&&(P.swim||P.chute)){P.aim=null;P.trig=false;gunMesh.visible=false;return}if(!W.gun)P.trig=false;
   const A=P.aim;if(A&&(A.o.wreck||A.o.state==='down'||A.o.state==='ride'||!(A.kind==='heli'?heli.state==='in'||heli.state==='hover':A.kind==='rp'?[...net.remotes.values()].some(r=>r.pp===A.o&&!r.m):(A.kind==='ped'?peds:cars).includes(A.o))))P.aim=null;
   P.aimT-=dt;if(P.aimT<=0){P.aimT=.1;P.aim=!(W.gun||W.thrown)||over||(foot&&P.downT>0)?null:foot?findTarget(P.x,P.z,[P.h],K('r')?1.1:.7,W.range,null):findTarget(c.x,c.z,[c.h+Math.PI/2,c.h-Math.PI/2],.8,W.range,c)}
   if(foot&&P.aim&&K('r')&&ctl&&P.downT<=0){P.h+=wrapA(Math.atan2(P.aim.o.x-P.x,P.aim.o.z-P.z)-P.h)*Math.min(1,dt*12);P.p.g.rotation.y=P.h}
@@ -863,7 +864,7 @@ function policeFire(dt){const P=player;if(!started||over||P.wanted<3)return;cons
 
 // ---------- grenades, shattering glass, cover (more weapons code)
 const nades=[],nadeG=new THREE.SphereGeometry(.16,8,6),nadeM=LM('#3d5a2a');
-function throwGrenade(){const P=player;if(!started||over||P.mode!=='foot'||P.downT>0||P.ride==='in'||P.fireT>0)return;if(!(P.guns.grenade>0)){toast('Out of grenades');return}
+function throwGrenade(){const P=player;if(!started||over||P.mode!=='foot'||P.downT>0||P.ride==='in'||P.ride==='fun'||P.fireT>0)return;if(!(P.guns.grenade>0)){toast('Out of grenades');return}
   P.guns.grenade--;P.fireT=.8;P.punchT=.28;const A=P.aim,h=A?Math.atan2(A.o.x-P.x,A.o.z-P.z):P.h,d=A?clamp(Math.hypot(A.o.x-P.x,A.o.z-P.z),4,26):16;P.h=h;
   const y0=groundH(P.x,P.z)+P.y+1.6,vy=6.5,tf=(vy+Math.sqrt(vy*vy+2*20*Math.max(.2,y0-.2)))/20,v=d/tf,m=new THREE.Mesh(nadeG,nadeM);m.castShadow=true;scene.add(m);
   nades.push({m,x:P.x+Math.sin(h)*.6,z:P.z+Math.cos(h)*.6,y:y0,vx:Math.sin(h)*v,vz:Math.cos(h)*v,vy,t:2.2});blip(400,.06,'triangle',.06)}
@@ -968,8 +969,8 @@ function heliTick(dt){const P=player,T=focus(),want=started&&!over&&P.wanted>=4;
    const d=new THREE.Mesh(boxG,dm);d.scale.set(L+.1,.4,BW);d.position.set((x0+x1)/2,(y0+y1)/2-.2,BZ);d.rotation.z=a;d.receiveShadow=d.castShadow=true;scene.add(d);
    const ln=new THREE.Mesh(boxG,LM('#f2c230'));ln.scale.set(L,.02,.25);ln.position.set((x0+x1)/2,(y0+y1)/2+.02,BZ);ln.rotation.z=a;scene.add(ln);
    for(const sd of[-1,1]){const r=new THREE.Mesh(boxG,rm);r.scale.set(L+.1,.9,.3);r.position.set((x0+x1)/2,(y0+y1)/2+.45,BZ+sd*(BW/2-.15));r.rotation.z=a;r.castShadow=true;scene.add(r)}};
- seg(BX0,0,262,BH);seg(262,BH,317,BH);seg(317,BH,BX1,.35);
- for(const x of[270,286,302])for(const sd of[-1,1]){const q=new THREE.Mesh(boxG,rm);q.scale.set(1.2,BH+2,1.2);q.position.set(x,BH/2-1.2,BZ+sd*4);scene.add(q)}
+ seg(BX0,0,262+OX,BH);seg(262+OX,BH,317+OX,BH);seg(317+OX,BH,BX1,.35);
+ for(const x of[270+OX,286+OX,302+OX])for(const sd of[-1,1]){const q=new THREE.Mesh(boxG,rm);q.scale.set(1.2,BH+2,1.2);q.position.set(x,BH/2-1.2,BZ+sd*4);scene.add(q)}
  for(const sd of[-1,1])walls.push({x0:BX0,x1:BX1,z0:BZ+sd*BW/2-(sd>0?0:.6),z1:BZ+sd*BW/2+(sd>0?.6:0),low:1,y0:2,h:BH+1})}
 {// the island: hilly ground, a sand rim, rocks, palms, a dirt track loop, the airstrip and a hangar
  const W=ISL.x1-ISL.x0,D=ISL.z1-ISL.z0,cx=(ISL.x0+ISL.x1)/2,cz=(ISL.z0+ISL.z1)/2,g=new THREE.PlaneGeometry(W,D,Math.round(W/2),Math.round(D/2));g.rotateX(-Math.PI/2);const pa=g.attributes.position;
@@ -988,13 +989,13 @@ function heliTick(dt){const P=player,T=focus(),want=started&&!over&&P.wanted>=4;
      for(const s of[1,-1]){const x=p.x-dz/l*w/2*s,z=p.z+dx/l*w/2*s;pos.push(x,groundH(x,z)+.07,z)}if(closed||i<n-1){const k=i*2,m=((i+1)%n)*2;idx.push(k,m,k+1,k+1,m,m+1)}}
    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));geo.setIndex(idx);geo.computeVertexNormals();
    const m=new THREE.Mesh(geo,new THREE.MeshLambertMaterial({color:'#a47a4f',side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-2}));m.receiveShadow=true;scene.add(m)};
- const loop=[];for(let i=0;i<120;i++){const a=i/120*Math.PI*2;loop.push({x:372+Math.sin(a)*25,z:-95+Math.cos(a)*80})}ribbon(loop,7,true);
+ const loop=[];for(let i=0;i<120;i++){const a=i/120*Math.PI*2;loop.push({x:372+OX+Math.sin(a)*25,z:-95+Math.cos(a)*80})}ribbon(loop,7,true);
  const spur=[];for(let x=BX1;x<=AIRX-8;x+=2)spur.push({x,z:BZ});ribbon(spur,8,false);
  const rw=new THREE.Mesh(new THREE.PlaneGeometry(16,-AIRZ+2),new THREE.MeshLambertMaterial({map:(()=>{const t=canvasTex(64,256,(g,w,h)=>{g.fillStyle='#34343a';g.fillRect(0,0,w,h);g.fillStyle='#f3f3f3';for(let y=8;y<h;y+=32)g.fillRect(w/2-2,y,4,16);g.fillRect(3,0,3,h);g.fillRect(w-6,0,3,h)});t.repeat.set(1,4);return t})(),polygonOffset:true,polygonOffsetFactor:-3}));
  rw.rotation.x=-Math.PI/2;rw.position.set(AIRX,.38,(AIRZ-8)/2+4);rw.receiveShadow=true;scene.add(rw);
- const hg=new THREE.Mesh(boxG,LM('#b8c0cc'));hg.scale.set(12,8,20);hg.position.set(442,4.3,-130);hg.castShadow=hg.receiveShadow=true;scene.add(hg);walls.push({x0:436,x1:448,z0:-140,z1:-120,h:8.3});
- const dr=new THREE.Mesh(boxG,LM('#2a2430'));dr.scale.set(.1,6,14);dr.position.set(435.95,3.3,-130);scene.add(dr);
- for(let n=0;n<40&&rk.length;n++){const x=ISL.x0+8+ir()*(W-16),z=ISL.z0+8+ir()*(D-16);if(Math.abs(x-AIRX)<14||Math.abs(z-BZ)<7||x>434||Math.abs(((x-372)/25)**2+((z+95)/80)**2-1)<.25)continue;
+ const hg=new THREE.Mesh(boxG,LM('#b8c0cc'));hg.scale.set(12,8,20);hg.position.set(442+OX,4.3,-130);hg.castShadow=hg.receiveShadow=true;scene.add(hg);walls.push({x0:436+OX,x1:448+OX,z0:-140,z1:-120,h:8.3});
+ const dr=new THREE.Mesh(boxG,LM('#2a2430'));dr.scale.set(.1,6,14);dr.position.set(435.95+OX,3.3,-130);scene.add(dr);
+ for(let n=0;n<40&&rk.length;n++){const x=ISL.x0+8+ir()*(W-16),z=ISL.z0+8+ir()*(D-16);if(Math.abs(x-AIRX)<14||Math.abs(z-BZ)<7||x>434+OX||Math.abs(((x-372-OX)/25)**2+((z+95)/80)**2-1)<.25)continue;
    const y=islandH(x,z),tr=new THREE.Mesh(trunkG,LM('#8a6a45'));tr.scale.set(1,2.4,1);tr.position.set(x,y+2.4,z);tr.castShadow=true;scene.add(tr);
    for(let a=0;a<6;a++){const l=new THREE.Mesh(boxG,LM('#4e9a3f'));l.scale.set(.7,.12,3.2);l.position.set(x+Math.sin(a)*1.3,y+5.3,z+Math.cos(a)*1.3);l.rotation.set(-.35,a,0,'YXZ');l.castShadow=true;scene.add(l)}
    walls.push({x0:x-.4,x1:x+.4,z0:z-.4,z1:z+.4,tree:1})}}
@@ -1014,7 +1015,7 @@ function fly(c,thr,brk,str,dt,ctl){const up=ctl?clamp((K(' ')?1:0)-(K('shift')?1
     if(v>30&&up>.3){c.fly=true;c.vy=3;c.y=gh+.3;if(c===player.car)toast('Airborne!')}}
   else{v+=clamp(26+c.thr*42-v,-6*dt,4*dt)-up*2.5*dt;c.roll+=(str*.85-c.roll)*Math.min(1,dt*2.5);c.h+=c.roll*.95*dt;
     const sink=v<24?(24-v)*1.6:0;c.vy+=((up*13-sink)-c.vy)*Math.min(1,dt*1.8);c.y+=c.vy*dt;if(c.y>170){c.y=170;c.vy=Math.min(0,c.vy)}
-    if(Math.hypot(c.x-80,c.z)>620){c.h+=clamp(wrapA(Math.atan2(80-c.x,-c.z)-c.h),-1,1)*dt;if(c===player.car&&!c.warned){c.warned=1;toast('Turning back toward the city')}}else c.warned=0;
+    if(Math.hypot(c.x-80-OX,c.z)>660){c.h+=clamp(wrapA(Math.atan2(80+OX-c.x,-c.z)-c.h),-1,1)*dt;if(c===player.car&&!c.warned){c.warned=1;toast('Turning back toward the city')}}else c.warned=0;
     let top=gh;for(const w of walls)if(c.x>w.x0&&c.x<w.x1&&c.z>w.z0&&c.z<w.z1)top=Math.max(top,w.tree?7:w.h||14);
     if(c.y<top+.4){const wet=isSea(c.x,c.z),ground=top===gh&&!wet;
       if(ground&&c.vy>-7&&v<52&&Math.abs(c.roll)<.45){c.fly=false;c.y=gh;c.vy=0;c.roll=0;if(c===player.car)toast('Touchdown')}
@@ -1043,9 +1044,108 @@ function chuteTick(){const P=player,on=!!P.chute&&P.mode==='foot';chuteG.visible
 function floorAt(x,z,y){let f=groundH(x,z);for(const w of walls)if(w.h&&!w.tree&&!w.low&&!w.car&&x>w.x0&&x<w.x1&&z>w.z0&&z<w.z1&&w.h<=y+.6&&w.h>f)f=w.h;return f}
 function splash(x,z,n){for(let i=0;i<n;i++)spawnP(x+rnd(-.5,.5),.1,z+rnd(-.5,.5),rnd(-1.5,1.5),rnd(1,3),rnd(-1.5,1.5),rnd(.3,.6),.25,.08,0xffffff,.8)}
 
+// ---------- funland: stunt park, the Sky Screamer coaster and the big wheel (west blocks, districtOf 'fun')
+const fun={kind:'',k:0,t:0,rodeC:0,rodeW:0,spawnT:0};
+const SPK={x:blockC(0),z:blockC(2)},CK={x:blockC(0),z:blockC(3)},WK={x:blockC(0),z:blockC(4)};
+const funSign=(name,col,x,y,z,w=8)=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:signTex({name,col})}));s.scale.set(w,w/4,1);s.position.set(x,y,z);scene.add(s);return s};
+const funRing=(x,z,col)=>{const r=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,32),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.85,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.set(x,groundH(x,z)+.06,z);scene.add(r);return r};
+const funBox=(m,x,y,z,w,h,d,wall)=>{const o=new THREE.Mesh(boxG,m);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=o.receiveShadow=true;scene.add(o);if(wall)walls.push({x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:y+h/2});return o};
+// colourful paving on all three blocks, and a FUNLAND arch over the sidewalk facing the city
+{const tx=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#e9d6e6';g.fillRect(0,0,w,h);const C=['#ff2e88','#29c7e8','#ffd23f','#3ddc84'];for(let i=0;i<14;i++){g.fillStyle=C[i%4];g.globalAlpha=.35;g.beginPath();g.arc(Math.random()*w,Math.random()*h,6+Math.random()*14,0,7);g.fill()}});
+  tx.repeat.set(5,5);for(const K of[SPK,CK,WK]){const q=new THREE.Mesh(new THREE.PlaneGeometry(SW-1,SW-1),new THREE.MeshLambertMaterial({map:tx,polygonOffset:true,polygonOffsetFactor:-1}));q.rotation.x=-Math.PI/2;q.position.set(K.x,.31,K.z);q.receiveShadow=true;scene.add(q)}
+  const am=LM('#ff2e88'),ax=CK.x+SW/2-1.2;for(const dz of[-4,4])funBox(am,ax,3,CK.z+16+dz,.8,6,.8,true);funBox(LM('#29c7e8'),ax,6.3,CK.z+16,.9,.8,9.6);funSign('FUNLAND','#ff2e88',ax+.6,7.9,CK.z+16,10)}
+// stunt park: four ramps that work like the street ramps (onRamp/landCar) but pay no unique bonus, and a few vehicles to play with
+for(const[x,z,d,len,ht,w]of[[-13,20,3,14,4.2,5],[-21,-15,0,7,1.6,3.6],[21,-15,2,7,1.6,3.6],[13,20,3,9,2.5,4],[0,-4,1,8,2,4]]){const[dx,dz]=DIRS[d],lx=SPK.x+x,lz=SPK.z+z,cx=lx+dx*len/2,cz=lz+dz*len/2;
+  ramps.push({id:ramps.length,x:lx,z:lz,d,len,ht,w,cx,cz,park:1});const g=new THREE.Group();g.position.set(cx,.3,cz);g.rotation.y=Math.atan2(dx,dz);const ang=Math.atan2(ht,len),hyp=Math.hypot(len,ht);
+  const pl=new THREE.Mesh(boxG,new THREE.MeshLambertMaterial({map:rampTex}));pl.scale.set(w,.22,hyp);pl.position.y=ht/2;pl.rotation.x=-ang;pl.castShadow=pl.receiveShadow=true;
+  const bk=new THREE.Mesh(boxG,LM('#3a3340'));bk.scale.set(w,ht,.3);bk.position.set(0,ht/2,len/2-.15);bk.castShadow=true;g.add(pl,bk);scene.add(g)}
+funSign('STUNT PARK','#ff9a3d',SPK.x+SW/2-1,4.5,SPK.z+2);
+function parkCar(){const kits=[['bike',0xff2e88],['bike',0x29c7e8],['muscle',0xff7a1a],['sports',0xffd23f],[null,0x3ddc84]],[kit,col]=pick(kits),
+  spots=[[SPK.x-13,SPK.z+23.5,Math.PI],[SPK.x+13,SPK.z+23.5,Math.PI],[SPK.x-22,SPK.z-8,Math.PI/2],[SPK.x+22,SPK.z-8,-Math.PI/2]],sp=spots.find(([x,z])=>!cars.some(c=>Math.hypot(c.x-x,c.z-z)<4));
+  if(!sp)return;const c=newCar('parked',col,sp[0],sp[1],sp[2],kit);c.funPark=true}
+// the Sky Screamer: a closed spline, sampled every metre. A chain lift, then gravity (energy from the top of the lift), brakes into the station.
+const CO=(()=>{const pts=[[-16,-19,2.2],[2,-19,2.2],[10,-18,5],[17,-14,15],[20,-6,21],[20,3,5],[15,13,2.6],[5,20,11],[-6,20,4],[-16,16,9],[-20,6,3.2],[-13,-1,8],[-4,3,3],[3,-4,7],[-7,-9,3.5],[-19,-9,3],[-22,-15,2.4]]
+    .map(([x,z,y])=>new THREE.Vector3(CK.x+x,y+.3,CK.z+z)),curve=new THREE.CatmullRomCurve3(pts,true,'centripetal'),n=Math.ceil(curve.getLength()),sp=curve.getSpacedPoints(n).slice(0,n);
+  for(const q of sp)q.y=Math.max(1.3,q.y);const near=v=>{let b=0,bd=1e9;sp.forEach((q,i)=>{const d=q.distanceToSquared(v);if(d<bd){bd=d;b=i}});return b};
+  const P=sp.map((q,i)=>{const a=sp[(i-1+n)%n],b=sp[(i+1)%n],tx=b.x-a.x,ty=b.y-a.y,tz=b.z-a.z,l=Math.hypot(tx,ty,tz)||1;return{x:q.x,y:q.y,z:q.z,tx:tx/l,ty:ty/l,tz:tz/l,yaw:Math.atan2(tx,tz),pitch:Math.asin(ty/l)}});
+  P.forEach((q,i)=>{q.k=wrapA(P[(i+1)%n].yaw-P[(i-1+n)%n].yaw)/2});
+  return{pts,P,n,st0:0,st1:near(pts[1]),lift1:near(pts[4]),top:sp[near(pts[4])].y}})();
+const coAt=s=>{const n=CO.n,u=((s%n)+n)%n,i=Math.floor(u),f=u-i,a=CO.P[i],b=CO.P[(i+1)%n];return{x:a.x+(b.x-a.x)*f,y:a.y+(b.y-a.y)*f,z:a.z+(b.z-a.z)*f,yaw:a.yaw+wrapA(b.yaw-a.yaw)*f,pitch:a.pitch+(b.pitch-a.pitch)*f,k:a.k}};
+{// track: two rails and sleepers per metre, a support every 4 m (supports are walls for cars)
+ const n=CO.n,rails=new THREE.InstancedMesh(boxG,LM('#ff2e88'),n*2),sl=new THREE.InstancedMesh(boxG,LM('#3a3340'),n),sup=[],M4=new THREE.Matrix4(),Q=new THREE.Quaternion(),E=new THREE.Euler(0,0,0,'YXZ'),V=new THREE.Vector3(),S=new THREE.Vector3();
+ for(let i=0;i<n;i++){const a=CO.P[i],b=CO.P[(i+1)%n],L=Math.hypot(b.x-a.x,b.y-a.y,b.z-a.z),mx=(a.x+b.x)/2,my=(a.y+b.y)/2,mz=(a.z+b.z)/2,yaw=Math.atan2(b.x-a.x,b.z-a.z),pit=Math.asin((b.y-a.y)/(L||1));
+   Q.setFromEuler(E.set(-pit,yaw,0));const rx=Math.cos(yaw),rz=-Math.sin(yaw);
+   for(const sd of[-1,1])rails.setMatrixAt(i*2+(sd>0?1:0),M4.compose(V.set(mx+rx*.55*sd,my,mz+rz*.55*sd),Q,S.set(.14,.14,L+.05)));
+   sl.setMatrixAt(i,M4.compose(V.set(mx,my-.12,mz),Q,S.set(1.5,.1,.25)));
+   if(i%4===0&&a.y>1.6&&!(i>=CO.st0&&i<=CO.st1))sup.push([a.x,a.y,a.z])}
+ rails.frustumCulled=sl.frustumCulled=false;rails.castShadow=true;scene.add(rails,sl);
+ const pm=LM('#d9d4cc'),pi=new THREE.InstancedMesh(boxG,pm,sup.length);sup.forEach(([x,y,z],i)=>{pi.setMatrixAt(i,M4.compose(V.set(x,(y-.2)/2+.15,z),Q.identity(),S.set(.32,y-.2,.32)));walls.push({x0:x-.25,x1:x+.25,z0:z-.25,z1:z+.25,h:y})});
+ pi.frustumCulled=false;pi.castShadow=true;scene.add(pi);
+ // station platform and roof on the south side of the station straight
+ const a=CO.P[CO.st0],b=CO.P[CO.st1],mx=(a.x+b.x)/2,mz=(a.z+b.z)/2,L=Math.hypot(b.x-a.x,b.z-a.z);funBox(LM('#5b5560'),mx,.75,mz-2.3,L+2,.9,2.6);
+ funBox(LM('#29c7e8'),mx,5.6,mz-1.6,L+3,.3,4.4);for(const dx of[-L/2,L/2])funBox(LM('#29c7e8'),mx+dx,3,mz-3.4,.3,5.2,.3);
+ CO.ring=funRing(mx,mz-4.6,0xff2e88);CO.rx=mx;CO.rz=mz-4.6;funSign('SKY SCREAMER · $15','#ff2e88',mx,7.3,mz-3.4,9)}
+// the train: three cars on the track, NPC riders, and your seat at the front
+function coCar(col,front){const g=new THREE.Group(),m=LM(col);const add=(mm,x,y,z,w,h,d)=>{const o=new THREE.Mesh(boxG,mm);o.position.set(x,y,z);o.scale.set(w,h,d);o.castShadow=true;g.add(o);return o};
+  add(m,0,.35,0,1.7,.5,2.3);add(LM('#1b1b1f'),0,.75,-.55,1.5,.6,.2);add(LM('#1b1b1f'),0,.75,.45,1.5,.6,.2);if(front)add(m,0,.6,1.25,1.5,.5,.4);
+  const riders=[];for(const x of[-.4,.4]){const r=makePerson(pick(SHIRTS),pick(PANTS),pick(SKINS),pick(HAIRS),true);r.g.scale.setScalar(.8);r.g.position.set(x,-.1,-.05);r.lL.rotation.x=r.rL.rotation.x=-1.45;g.add(r.g);riders.push(r)}
+  scene.add(g);return{g,riders}}
+const coT={s:CO.st1-2,v:0,state:'wait',t:4,d:0,cars:[coCar('#ff2e88',1),coCar('#ffd23f'),coCar('#29c7e8')],lap:CO.n};
+const youSeat=coT.cars[0].riders[0];
+function coTick(dt){const T=coT,n=CO.n;
+  if(T.state==='wait'){T.t-=dt;T.v=0;if(T.t<=0){T.state='run';T.d=0;for(const c of coT.cars)for(const r of c.riders)r.g.visible=Math.random()<.6;if(fun.kind==='coaster')youSeat.g.visible=true}}
+  else{const liftEnd=((CO.lift1-T.s0)%n+n)%n,left=n-T.d;let v;
+    if(T.d<liftEnd)v=T.d<CO.st1-T.s0+6?Math.min(5,T.v+3*dt):4.5;else{const y=coAt(T.s).y;v=Math.sqrt(Math.max(9,4.5*4.5+2*9.8*(CO.top-y)*.93))}
+    if(left<22)v=Math.min(v,1.2+left*.55);T.v=v;T.s+=v*dt;T.d+=v*dt;if(T.d>=n){T.s=T.s0+n;T.state='wait';T.t=7;T.v=0;if(fun.kind==='coaster')funEnd()}}
+  if(T.state==='wait')T.s0=T.s;
+  T.cars.forEach((c,i)=>{const q=coAt(T.s-i*2.7),bank=clamp(-q.k*T.v*T.v*.09,-.45,.45);c.g.position.set(q.x,q.y+.08,q.z);c.g.rotation.set(-q.pitch,q.yaw,bank,'YXZ');
+    const up=q.pitch<-.3&&T.v>8;for(const r of c.riders){r.lA.rotation.x=r.rA.rotation.x=up?-2.9:-.4}})}
+coT.s0=coT.s;
+// the big wheel: twelve gondolas that stay upright, one full turn per ride
+const WH=(()=>{const R=14,x=WK.x-4,y=R+2.8,z=WK.z,wheel=new THREE.Group();wheel.position.set(x,y,z);scene.add(wheel);
+  const rimG=new THREE.TorusGeometry(R,.32,6,64);rimG.rotateY(Math.PI/2);const rim=new THREE.Mesh(rimG,LM('#f3f3f3'));rim.castShadow=true;wheel.add(rim);
+  for(let k=0;k<12;k++){const sp=new THREE.Mesh(boxG,LM('#d9d4cc'));sp.scale.set(.18,.18,2*R);sp.rotation.x=k*Math.PI/12;wheel.add(sp)}
+  const bulbs=new THREE.InstancedMesh(new THREE.SphereGeometry(.22,6,4),new THREE.MeshBasicMaterial({color:0xffe08a}),48),M4=new THREE.Matrix4();
+  for(let k=0;k<48;k++){const a=k/48*Math.PI*2;bulbs.setMatrixAt(k,M4.makeTranslation(0,Math.sin(a)*R,Math.cos(a)*R));bulbs.setColorAt(k,new THREE.Color([0xff2e88,0xffd23f,0x29c7e8,0x3ddc84][k%4]))}
+  bulbs.frustumCulled=false;wheel.add(bulbs);
+  const legM=LM('#ff2e88');for(const sx of[-1,1])for(const sz of[-1,1]){const fx=x+sx*2.4,fz=z+sz*8,tx=x+sx*.6,L=Math.hypot(fx-tx,.3-y,fz-z),o=new THREE.Mesh(boxG,legM);o.scale.set(.5,.5,L);o.position.set((fx+tx)/2,(y+.3)/2,(fz+z)/2);o.lookAt(tx,y,z);o.castShadow=true;scene.add(o);walls.push({x0:fx-.4,x1:fx+.4,z0:fz-.4,z1:fz+.4,h:4})}
+  const gon=[],GC=['#ff2e88','#ffd23f','#29c7e8','#3ddc84','#a66bff','#ff7a1a'];for(let k=0;k<12;k++){const g=new THREE.Group(),m=LM(GC[k%6]);
+    const add=(mm,px,py,pz,w,h,d)=>{const o=new THREE.Mesh(boxG,mm);o.position.set(px,py,pz);o.scale.set(w,h,d);o.castShadow=true;g.add(o)};add(m,0,-1.6,0,1.9,.9,2);add(m,0,-.25,0,2.1,.18,2.2);add(LM('#3a3340'),0,-.9,0,.12,1.2,.12);scene.add(g);gon.push(g)}
+  const ring=funRing(x+5.5,z,0xffd23f);funBox(LM('#5b5560'),x+2.6,.55,z,3,.5,3.4);funSign('BIG WHEEL · $10','#ffd23f',x+5.5,4.2,z+3.2,8);
+  // carnival stalls in the corners
+  const aw=canvasTex(64,32,(g,w,h)=>{for(let i=0;i<8;i++){g.fillStyle=i%2?'#ffffff':'#ff2e88';g.fillRect(i*8,0,8,h)}});
+  for(const[sx,sz]of[[-1,-1],[1,-1],[-1,1],[1,1]]){const px=WK.x+sx*17,pz=WK.z+sz*18;funBox(LM(pick(['#ffd23f','#29c7e8','#3ddc84'])),px,1.4,pz,4,2.2,3,true);
+    const a=new THREE.Mesh(prismG,new THREE.MeshLambertMaterial({map:aw}));a.scale.set(4.6,1.2,3.6);a.position.set(px,2.5,pz);a.castShadow=true;scene.add(a)}
+  return{R,x,y,z,wheel,gon,ring,ang:0,w:.14}})();
+function whGon(k){const a=k/12*Math.PI*2-WH.ang;return{x:WH.x,y:WH.y+Math.sin(a)*WH.R,z:WH.z+Math.cos(a)*WH.R,a}}
+function funTick(dt){WH.ang+=WH.w*dt;WH.wheel.rotation.x=WH.ang;WH.gon.forEach((g,k)=>{const q=whGon(k);g.position.set(q.x,q.y,q.z)});coTick(dt);
+  const op=.55+.3*Math.sin(tAll*4);CO.ring.material.opacity=WH.ring.material.opacity=op;
+  // stunt park vehicles come back while you are away
+  if((fun.spawnT-=dt)<=0){fun.spawnT=12;const P=player,d=Math.hypot(P.x-SPK.x,P.z-SPK.z);if(d>60&&d<260&&cars.filter(c=>c.funPark&&!c.wreck&&Math.hypot(c.x-SPK.x,c.z-SPK.z)<30).length<3)parkCar()}
+  // boarding: step on a ring
+  const P=player;if(P.mode!=='foot'||P.ride||over||!started)return;
+  if(Math.hypot(CO.rx-P.x,CO.rz-P.z)<1.3&&coT.state==='wait'&&coT.t>1.5&&!fun.usedC){fun.usedC=1;if(funPay(15)){fun.kind='coaster';P.ride='fun';youSeat.g.visible=true;setLook(youSeat,P.look);P.p.g.visible=false;coT.t=Math.min(coT.t,3);toast('Hold on tight! · C switches view');fun.rodeC=1}}
+  else if(Math.hypot(CO.rx-P.x,CO.rz-P.z)>2.4)fun.usedC=0;
+  if(Math.hypot(WH.ring.position.x-P.x,WH.ring.position.z-P.z)<1.3&&!fun.usedW){fun.usedW=1;if(funPay(10)){let k=0,b=9;for(let i=0;i<12;i++){const q=whGon(i);if(q.y<b){b=q.y;k=i}}
+    Object.assign(fun,{kind:'wheel',k,t:Math.PI*2/WH.w,rodeW:1});P.ride='fun';P.p.g.visible=false;toast('Enjoy the view · drag to look around')}}
+  else if(Math.hypot(WH.ring.position.x-P.x,WH.ring.position.z-P.z)>2.4)fun.usedW=0}
+function funPay(n){if(player.money<n){toast(`A ride costs $${n}`);return false}player.money-=n;blip(660,.08,'triangle',.1);return true}
+function funRide(dt){const P=player;let q;
+  if(fun.kind==='wheel'){fun.t-=dt;q=whGon(fun.k);q.y-=1.2;if(fun.t<=0){funEnd();return}}else q=coAt(coT.s);
+  P.x=q.x;P.z=q.z;P.y=Math.max(0,q.y-groundH(q.x,q.z));P.vy=0;P.p.g.visible=false;P.aim=null}
+function funEnd(){const P=player,wheel=fun.kind==='wheel';fun.kind='';P.ride=null;youSeat.g.visible=false;P.p.g.visible=true;
+  const[x,z]=wheel?[WH.ring.position.x+1.6,WH.z]:[CO.rx,CO.rz-1.6];Object.assign(P,{x,z,y:0,vy:0,h:wheel?Math.PI/2:Math.PI});fun.usedC=fun.usedW=1;toast(wheel?'What a view!':'Again? Again!')}
+function funCam(dt){let pos,look;
+  if(fun.kind==='wheel'){const q=whGon(fun.k),yaw=Math.PI/2+cam.drag;pos=tmp.set(q.x+.6,q.y-.4,q.z);look=[q.x+Math.sin(yaw)*40,q.y-7,q.z+Math.cos(yaw)*40]}
+  else{const q=coAt(coT.s),a=coAt(coT.s+9);youSeat.g.visible=!!cam.far;if(cam.far){pos=tmp.set(q.x-Math.sin(q.yaw)*12,q.y+6,q.z-Math.cos(q.yaw)*12);look=[q.x,q.y+1,q.z]}else{const g=coT.cars[0].g;g.updateMatrixWorld();pos=g.localToWorld(tmp.set(-.4,1.45,0));const L=g.localToWorld(new THREE.Vector3(-.4,1.2,12));look=[L.x,L.y,L.z]}}
+  camera.position.copy(pos);camera.lookAt(...look);const fov=fun.kind==='coaster'&&!cam.far?78:62;if(Math.abs(camera.fov-fov)>.1){camera.fov+=(fov-camera.fov)*Math.min(1,dt*4);camera.updateProjectionMatrix()}}
+function funPrompt(){const P=player;if(P.ride||over)return'';
+  if(Math.hypot(CO.rx-P.x,CO.rz-P.z)<5)return coT.state==='wait'?'SKY SCREAMER · step on the ring to ride · $15':'SKY SCREAMER · the coaster is out, wait for it';
+  if(Math.hypot(WH.ring.position.x-P.x,WH.ring.position.z-P.z)<5)return'BIG WHEEL · step on the ring to ride · $10';return''}
+
 // ---------- elevated train: three cars loop the city on a viaduct between the last blocks and the ring road, stopping at four stations.
 // Walk onto a station's blue ring while the train is in to ride. On board: E gets off at a station, Space climbs onto the roof (Space again jumps off).
-const TR=214,TRC=22,TY=9,TP=[];
+const TR=HALF+22,TRC=22,TY=9,TP=[];
 {const a=TR-TRC,C=[[a,a],[-a,a],[-a,-a],[a,-a]],D=[];
  for(let k=0;k<4;k++){const th=k*Math.PI/2,cs=Math.cos(th),sn=Math.sin(th),p=C[(k+3)%4],q=C[k];
    for(let t=0;t<1;t+=1/(2*a))D.push([p[0]+cs*TRC+(q[0]-p[0])*t,p[1]+sn*TRC+(q[1]-p[1])*t]);
@@ -1097,17 +1197,17 @@ function stationTick(){const P=player,T=train;if(P.mode!=='foot'||P.ride||over)r
   for(let i=0;i<STA.length;i++){const st=STA[i],d=Math.hypot(st.gx-P.x,st.gz-P.z);if(d>2.4){st.used=false;continue}if(d>1.4||st.used)continue;st.used=true;
     if(T.state==='dwell'&&T.at===i){P.ride='in';P.rideU=-13;P.aim=null;P.vy=0;toast('All aboard! E gets off at a station · Space climbs on the roof');blip(660,.1,'triangle',.1);blip(880,.12,'triangle',.1,.1)}
     else toast(`Next train in ${trainEta(st)} s`)}}
-function rideTick(dt,ctl){const P=player,T=train;
+function rideTick(dt,ctl){const P=player,T=train;if(P.ride==='fun'){funRide(dt);return}
   if(P.ride==='in'){const p=trackAt(T.s+P.rideU);Object.assign(P,{x:p.x,z:p.z,h:p.h,y:TY+1.4,vy:0});P.p.g.visible=false;return}
   const p=trackAt(T.s+P.rideU),mv=ctl?clamp((K('w','arrowup')?1:0)-(K('s','arrowdown')?1:0)-pad.ly,-1,1):0,turn=ctl?clamp((K('a','arrowleft')?1:0)-(K('d','arrowright')?1:0)-pad.lx,-1,1):0;
   P.h+=turn*3*dt;P.rideU=clamp(P.rideU+mv*Math.cos(wrapA(P.h-p.h))*3.4*dt,-31.5,5.5);const q=trackAt(T.s+P.rideU);
   Object.assign(P,{x:q.x,z:q.z,y:TY+3.62,vy:0});P.p.g.visible=true;P.ph+=Math.abs(mv)*dt*7;swing(P.p,P.ph,mv?.65:0);P.p.b.rotation.x=0;P.p.g.position.set(P.x,P.y,P.z);P.p.g.rotation.y=P.h}
-function trainExit(){const P=player,T=train;
+function trainExit(){const P=player,T=train;if(P.ride==='fun'){toast('Keep your arms inside the ride!');return}
   if(P.ride==='roof'){P.ride='in';toast('Back inside');return}
   if(T.state!=='dwell'){toast('Wait for the next station');return}
   const st=STA[T.at];P.ride=null;Object.assign(P,{x:st.gx+st.ox*1.8,z:st.gz+st.oz*1.8,y:0,vy:0,h:Math.atan2(st.ox,st.oz)});P.p.g.visible=true;st.used=true;
   toast(st.name.charAt(0)+st.name.slice(1).toLowerCase()+' station')}
-function trainSpace(){const P=player,T=train;
+function trainSpace(){const P=player,T=train;if(P.ride==='fun')return;
   if(P.ride==='in'){P.ride='roof';toast('On the roof! W/S walk · Space jumps off · E goes back inside');return}
   const p=trackAt(T.s+P.rideU),sd=Math.sin(wrapA(P.h-p.h))>=0?1:-1;P.ride=null;P.x+=Math.cos(p.h)*sd*3.4;P.z-=Math.sin(p.h)*sd*3.4;P.vy=5;toast('Geronimo!')}
 function trainPrompt(){const P=player,T=train;
@@ -1157,7 +1257,7 @@ function stepPlayer(dt){const P=player,ctl=!over;wantedCD-=dt;
   for(const k of cash)if(!over&&Math.hypot(k.x-T.x,k.z-T.z)<2.6){const v=ri(5,25)*10;P.money+=v;toast(`+$${v}`);blip(880,.09,'triangle',.15);blip(1320,.14,'triangle',.15,.08);placeCash(k)}}
 
 // ---------- per-frame world
-function stepWorld(dt){trainTick(dt);nadeTick(dt);
+function stepWorld(dt){trainTick(dt);nadeTick(dt);funTick(dt);
   for(const c of cars){if(c.pboat&&c.kind==='police')pboatDrive(c,dt);else if((c.kind==='traffic'||c.kind==='police')&&c.ai)aiDrive(c,dt);else if(c.plane&&c.fly&&c.kind!=='player'&&c.kind!=='remote')fly(c,0,0,0,dt,false);else if(c.kind!=='player'&&c.kind!=='remote'&&c.kind!=='racer'&&!c.towed)drive(c,0,0,0,false,dt)}
   carCollide();for(const c of cars)carWalls(c);
   for(const c of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<1||c.fly)continue;
@@ -1195,7 +1295,7 @@ function stepWorld(dt){trainTick(dt);nadeTick(dt);
 
 // ---------- camera, HUD, minimap
 const cam={yaw:SPAWN.h,drag:0,far:false,dragging:false},tmp=new THREE.Vector3();
-function camTick(dt){const P=player,car=P.mode==='car',T=focus();
+function camTick(dt){const P=player,car=P.mode==='car',T=focus();if(P.ride==='fun'){funCam(dt);return}
   const sc=!car&&P.wpn==='sniper'&&K('r')&&!over&&P.downT<=0&&!P.ride&&!paused;if(sc){scope(dt);return}
   if(over&&over.why==='WASTED'&&spectate(dt))return;if(spec.id){spec.id='';setT('#spec','')}
   if(car&&cam.fp&&!T.plane){hoodCam(T,dt);return}if(P.scoped){P.scoped=false;document.body.classList.remove('scope');if(P.mode==='foot'&&!P.ride)P.p.g.visible=true}if(!cam.dragging&&!pad.rx)cam.drag*=Math.exp(-1.2*dt);
@@ -1219,6 +1319,7 @@ function hudTick(){const P=player;setT('#money','$'+P.money.toLocaleString('en-U
     if(best)msg=best.kind==='parked'?(best.plane?'<kbd>E</kbd>Get in the plane':best.boat?'<kbd>E</kbd>Get in the boat':best.bike?'<kbd>E</kbd>Get on the bike':'<kbd>E</kbd>Get in'):best.kind==='police'?'<kbd>E</kbd>Take the police car':'<kbd>E</kbd>Jack this car'}
   if(!msg&&!over)for(const pl of PLACES){const d=Math.hypot(pl.dx-P.x,pl.dz-P.z);
     if(pl.drive?(car?d<16&&!pl.used:pl.id==='export'&&d<7&&d>1.3):!car&&d<7&&d>1.3){msg=pl.drive&&car?(pl.id==='paint'?'Drive into the garage · repair &amp; respray':'EXPORT YARD · drive onto the ring to sell this car'):`${pl.name} · walk in`;break}}
+  if(!msg&&!car)msg=funPrompt();
   if(!msg&&canChute())msg='<kbd>Space</kbd>Open your parachute';
   if(!msg&&!car&&ROOF&&Math.hypot(ROOF.gx-P.x,ROOF.gz-P.z)<5&&P.y<1)msg='ROOF ACCESS · step on the ring to ride up';
   if(!msg&&P.crouch&&(P.wanted>0||hostiles.length))msg='In cover · shots from the other side miss';
@@ -1242,6 +1343,10 @@ const BGS=6,bg=document.createElement('canvas');bg.width=bg.height=MS*BGS;{const
  const[a2,c2]=M(ISL.x1,ISL.z1);b.fillStyle='#6f9a4c';b.fillRect(a2,c2,(ISL.x1-ISL.x0)*ms,(ISL.z1-ISL.z0)*ms);
  b.fillStyle='#86b35c';for(const[hx,hz,r]of HILLS){const[x,y]=M(hx,hz);b.beginPath();b.arc(x,y,r*ms*.9,0,7);b.fill()}
  b.fillStyle='#2e2f36';{const[x,y]=M(BX1,BZ+BW/2);b.fillRect(x,y,(BX1-BX0)*ms,BW*ms)}{const[x,y]=M(AIRX+8,-8);b.fillRect(x,y,16*ms,(-8-AIRZ+12)*ms)}}
+// Funland on the map background: the coaster track, the wheel and the stunt park ramps
+{const b=bg.getContext('2d');b.strokeStyle='#ff2e88';b.lineWidth=1.6*ms;b.beginPath();CO.pts.forEach((q,i)=>{const[x,y]=M(q.x,q.z);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath();b.stroke();
+ const[wx,wy]=M(WH.x,WH.z);b.strokeStyle='#ffd23f';b.lineWidth=1.2*ms;b.beginPath();b.moveTo(wx,wy-WH.R*ms);b.lineTo(wx,wy+WH.R*ms);b.stroke();
+ b.fillStyle='#ff9a3d';for(const r of ramps.filter(q=>q.park)){const[x,y]=M(r.cx,r.cz);b.fillRect(x-1.5*ms,y-1.5*ms,3*ms,3*ms)}}
 // the train line and its stations, drawn once onto the map background
 {const b=bg.getContext('2d');b.strokeStyle='#8f86a0';b.lineWidth=2.4*ms;b.beginPath();for(const p of TP){const[x,y]=M(p.x,p.z);b.lineTo(x,y)}b.closePath();b.stroke();
  for(const st of STA){const[x,y]=M(st.gx,st.gz);b.fillStyle='#29c7e8';b.strokeStyle='#1a1420';b.lineWidth=.4;b.beginPath();b.arc(x,y,1.9,0,7);b.fill();b.stroke()}}
@@ -1285,20 +1390,22 @@ function audioTick(){if(!AC)return;const t=AC.currentTime,car=player.mode==='car
   let d=1e9;if(player.wanted>0)for(const c of cars)if(c.kind==='police'&&c.chase)d=Math.min(d,dist(c,focus()));sir.g.gain.setTargetAtTime(d<120?.045*(1-d/120):0,t,.2)}
 
 // ---------- taxi jobs
-const YEL=0xffd23f,taxi={state:'idle',ped:null,car:null,dx:0,dz:0,t:0,cd:3,streak:0,hp0:100,dist:0};
+const YEL=0xffd23f,taxi={on:false,state:'idle',ped:null,car:null,dx:0,dz:0,t:0,cd:3,streak:0,hp0:100,dist:0};
 const custMk=new THREE.Mesh(new THREE.OctahedronGeometry(.42,0),new THREE.MeshBasicMaterial({color:YEL}));
 const destMk=new THREE.Group();{const b=new THREE.Mesh(new THREE.CylinderGeometry(3,3,7,24,1,true),new THREE.MeshBasicMaterial({color:YEL,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));b.position.y=3.5;
   const r=new THREE.Mesh(new THREE.RingGeometry(2.4,3.1,32),new THREE.MeshBasicMaterial({color:YEL,side:THREE.DoubleSide}));r.rotation.x=-Math.PI/2;r.position.y=.4;destMk.add(b,r)}
 const arrG=new THREE.ConeGeometry(.5,1.3,4);arrG.rotateX(Math.PI/2);const arrow=new THREE.Mesh(arrG,new THREE.MeshBasicMaterial({color:YEL}));
 custMk.visible=destMk.visible=arrow.visible=false;scene.add(custMk,destMk,arrow);
 function dropPed(o,c){o.taxi=false;o.p.g.visible=true;o.x=c.x+Math.cos(c.h)*2.3;o.z=c.z-Math.sin(c.h)*2.3;const r=wallPush(o.x,o.z,.5);if(r){o.x+=r.px;o.z+=r.pz}o.y=0;o.state='walk';pedPath(o)}
+function taxiToggle(){taxi.on=!taxi.on;if(!taxi.on&&taxi.state==='pickup')taxiCancel('');toast(taxi.on?'Taxi fares ON · passengers will wave you down':'Taxi fares OFF');if(phone.open)renderPhone()}
 function taxiCancel(msg){const o=taxi.ped;
   if(o){if(taxi.state==='ride'){dropPed(o,taxi.car);flee(o,taxi.car.x,taxi.car.z)}else{o.taxi=false;if(o.state==='wait'){o.state='walk';pedPath(o)}}}
   Object.assign(taxi,{state:'idle',ped:null,car:null,cd:6,streak:0});if(msg){toast(msg);blip(180,.3,'sawtooth',.08)}}
 function taxiTick(dt){const P=player,car=P.mode==='car'?P.car:null;
-  if(taxi.state==='idle'){taxi.cd-=dt;if(taxi.cd<=0&&car&&!over&&!busy()&&!car.boat&&!car.plane){taxi.cd=2;const T=focus(),c=peds.filter(o=>o.state==='walk'&&!o.taxi&&dist(o,T)>35&&dist(o,T)<110);
+  if(taxi.state==='idle'){taxi.cd-=dt;if(taxi.cd<=0&&taxi.on&&!wp.on&&car&&!over&&!busy()&&!car.boat&&!car.plane){taxi.cd=2;const T=focus(),c=peds.filter(o=>o.state==='walk'&&!o.taxi&&dist(o,T)>35&&dist(o,T)<110);
     if(c.length){const o=pick(c);o.taxi=true;o.state='wait';Object.assign(taxi,{state:'pickup',ped:o});toast('Taxi fare nearby!');blip(660,.12,'triangle',.12);blip(990,.16,'triangle',.12,.1)}}}
-  else if(taxi.state==='pickup'){const o=taxi.ped;if(o.state!=='wait'||!peds.includes(o)||(car&&car.boat)||busy()){taxiCancel(o.state!=='wait'||!peds.includes(o)?'Passenger ran off':'');return}
+  else if(taxi.state==='pickup'){const o=taxi.ped;if(!taxi.on||wp.on){taxiCancel('');return}
+    if(o.state!=='wait'||!peds.includes(o)||(car&&car.boat)||busy()){taxiCancel(o.state!=='wait'||!peds.includes(o)?'Passenger ran off':'');return}
     if(car&&dist(car,o)<6.5&&Math.abs(car.fs)<3){let q=null;for(let i=0;i<40;i++){const w=walkPoint(),m=Math.abs(w.x-o.x)+Math.abs(w.z-o.z);if(m>130&&m<320){q=w;q.m=m;break}}if(!q)return;
       o.state='ride';o.p.g.visible=false;Object.assign(taxi,{state:'ride',car,dx:q.x,dz:q.z,dist:q.m,t:Math.round(14+q.m/10.5),hp0:car.hp});
       toast('Drive to the yellow marker');blip(520,.1,'square',.08);blip(780,.12,'square',.08,.1)}}
@@ -1621,7 +1728,7 @@ function flash(t,cls){big(t,cls);setTimeout(()=>{if(!over&&!paused&&$('#big').te
 // The Vipers hold two corners at the docks, the Kings two in Old Town. Each crew stands on a block corner and opens fire
 // when you get close or hurt one of them. Take a whole crew down and the corner is yours: $40 every game hour.
 const GANGS={vipers:{name:'VIPERS',shirt:'#2f9e44',pants:'#1b1b1f'},kings:{name:'KINGS',shirt:'#7b3fd6',pants:'#2b2d42'}};
-const TURFS=[{id:'v1',gang:'vipers',i:5,j:2,c:3},{id:'v2',gang:'vipers',i:5,j:5,c:0},{id:'k1',gang:'kings',i:1,j:0,c:1},{id:'k2',gang:'kings',i:2,j:0,c:2}];
+const TURFS=[{id:'v1',gang:'vipers',i:6,j:3,c:3},{id:'v2',gang:'vipers',i:6,j:6,c:0},{id:'k1',gang:'kings',i:2,j:1,c:1},{id:'k2',gang:'kings',i:3,j:1,c:2}];
 for(const t of TURFS){const q=corner(t.i,t.j,t.c);Object.assign(t,{x:q.x,z:q.z,owner:t.gang,members:[],angry:false,spawned:false})}
 // an armed person who stands (or runs to hx,hz) and shoots back: gang crews, bank guards, SWAT. t = their crew {gang, angry, owner}
 function hostilePed(x,z,sh,pa,t,hp){const p=makePerson(sh,pa,pick(SKINS),pick(HAIRS));scene.add(p.g);
@@ -1672,7 +1779,7 @@ function econTick(){const h=Math.floor(hour);if(econH===null||h===econH){econH=h
 // A step has start(), tick(dt) → 'done' | 'fail:why' | 'hint:text' | '', and tgt() for the GPS and the marker.
 const mis={set:'story',hdone:0,on:false,i:0,step:0,t:0,done:0,steps:null,car:null,tgt:null,npc:null,turf:null,data:{},lostT:0};
 const misMk=ringMk(0xff2e88,3,9),misArrow=new THREE.Mesh(new THREE.OctahedronGeometry(.6,0),new THREE.MeshBasicMaterial({color:0xff2e88}));misArrow.visible=false;scene.add(misArrow);
-const RS=()=>({x:blockC(N-1)+23,z:blockC(3)+2}),RD=()=>({x:nodePos(N)-LANE,z:blockC(3)});
+const RS=()=>({x:blockC(N-2)+23,z:blockC(4)+2}),RD=()=>({x:nodePos(N-1)-LANE,z:blockC(4)});
 function npcPed(x,z,sh,pa,sk,ha){const p=makePerson(sh,pa,sk,ha);scene.add(p.g);const o={p,x,z,h:0,y:0,vx:0,vy:0,vz:0,state:'npc',npc:true,t:0,ph:0,spd:0,spin:0,cool:0,i:0,j:0,c:0,dir:1};peds.push(o);return o}
 function spawnRosa(){if(mis.npc&&peds.includes(mis.npc))return;const q=RS();mis.npc=npcPed(q.x,q.z,'#ff7a1a','#2b2d42','#c68642','#111111')}
 function lotFar(minD){const T=focus(),L=lots.filter(l=>!l.start&&Math.hypot(l.x-T.x,l.z-T.z)>minD);return L.length?pick(L):lots[0]}
@@ -1700,7 +1807,7 @@ const STORY=[
    go(RD,"Bring it to Rosa's garage at the docks",{mcar:1,say:'Rosa: Nice. Now bring it home.'})]},
  {name:'Special Delivery',pay:800,intro:'Rosa has a package that has to cross town fast.',steps:[
    go(()=>mis.data.pkg,'Pick up the package',{foot:1,r:2.5,on:()=>{const l=lotFar(90);mis.data.pkg={x:l.x,z:l.z}},say:'Rosa: The package is in a parking lot. Go on foot, nice and quiet.'}),
-   go({x:LANE,z:blockC(2)},'Deliver it downtown before time runs out',{car:1,time:110,on:()=>{wantedCD=0;addWanted(2)},say:'Rosa: Someone tipped off the cops. Move!'})]},
+   go({x:LANE,z:blockC(3)},'Deliver it downtown before time runs out',{car:1,time:110,on:()=>{wantedCD=0;addWanted(2)},say:'Rosa: Someone tipped off the cops. Move!'})]},
  {name:'The Tail',pay:1000,intro:'The Vipers have been stealing from Rosa. Find out where they go.',steps:[
    tail('Follow the Vipers car. Stay close',45,"Rosa: That green car is Vipers. Follow it and don't lose it."),
    wreck('Take their car out',60,null,'Rosa: Seen enough. Wreck it!')]},
@@ -1743,8 +1850,8 @@ function misTick(dt){if(!mis.on)return;if(over){misFail('');return}const st=mis.
 
 // ---------- street races: gold checkpoints on the road grid, three rivals (or other players online)
 const RN=(k,l)=>({x:nodePos(k),z:nodePos(l)});
-const RACES={downtown:{name:'Downtown Sprint',prize:700,laps:2,pts:[RN(2,4),RN(2,2),RN(4,2),RN(4,4)]},
-  docks:{name:'Docks Dash',prize:900,laps:2,pts:[RN(5,5),RN(5,1),RN(6,1),RN(6,5)]},
+const RACES={downtown:{name:'Downtown Sprint',prize:700,laps:2,pts:[RN(3,5),RN(3,3),RN(5,3),RN(5,5)]},
+  docks:{name:'Docks Dash',prize:900,laps:2,pts:[RN(6,6),RN(6,2),RN(7,2),RN(7,6)]},
   ring:{name:'Ring Road',prize:1400,laps:1,pts:[{x:RING,z:-RING},{x:RING,z:RING},{x:-RING,z:RING},{x:-RING,z:-RING}]}};
 const race={on:false,state:'',id:null,R:null,cars:[],t:0,cd:0,s:0,total:0,result:null,online:false,story:false,rid:0,best:{},fin:[],finOnline:[],winners:new Set(),car:null,offT:0,doneT:0,lastCd:4,slot:0,place:1};
 const cpMk=ringMk(0xffd23f,5,12),cpMk2=ringMk(0xffd23f,3,4),startMk=ringMk(0xffd23f,4,10);
@@ -2030,8 +2137,8 @@ function renderPhone(){const B=$('#phB'),P=player,v=phone.view;$('#phT').textCon
   else if(v==='contacts')h='<h3>Contacts</h3>'+CONTACTS.map((c,i)=>`<button class="row" data-call="${i}"><kbd>${i+1}</kbd><span><b>${c.n}</b><small>${c.d}</small></span></button>`).join('');
   else if(v==='call')h=`<div class="call"><div class="av">${esc(phone.callee.n[0])}</div><b>${esc(phone.callee.n)}</b><p>${esc(phone.callText)}</p></div>`;
   else if(v==='garage')h='<h3>Garage</h3>'+(P.owned.length?P.owned.map((o,i)=>`<div class="msg"><b>${DEALER[o.model].name}</b><small>slot ${o.slot+1}</small><p>${cars.includes(o.car)&&o.car.wreck?'Wrecked: back at your lot soon':o.car===P.car?'You are driving it':'Parked'}</p><button data-deliver="${i}">Bring it here · $150</button> <button data-locate="${i}">Locate</button></div>`).join(''):'<p class="dim">No cars yet. The auto dealer downtown sells them.</p><button class="row" data-route="dealer"><span><b>Route to the dealer</b></span></button>');
-  else if(v==='jobs')h='<h3>Jobs</h3>'+JOBLIST.map(([id,n,w],i)=>`<button class="row" data-route="${id}"><kbd>${i+1}</kbd><span><b>${n}</b><small>${w} · tap to set GPS</small></span></button>`).join('')+'<p class="dim">Taxi fares appear by themselves while you drive.</p>';
-  else if(v==='stats'){const S=phone.stats,t=Math.floor(S.time/60);h='<h3>Stats</h3><table>'+[['Time played',`${Math.floor(t/60)}h ${t%60}m`],['Driven',(S.driven/1000).toFixed(1)+' km'],['Walked',(S.walked/1000).toFixed(1)+' km'],['Stunt jumps',S.jumps],['Best airtime',S.bestAir.toFixed(1)+' s'],['Unique jumps',`${doneRamps.size} / ${ramps.length}`],['Props smashed',S.smashed],['Taxi fares',S.fares],['Job pay',`$${S.jobs.toLocaleString('en-US')}`],['Missions',`${mis.done} / ${STORY.length}`],['Races won',S.won],['Robberies',`$${(S.robbed||0).toLocaleString('en-US')}`],['Heists',`${mis.hdone} / ${HEISTS.length}`],['Turf held',`${TURFS.filter(t=>t.owner==='you').length} / ${TURFS.length}`],['Cars owned',P.owned.length],['Hidden packages',`${pk.got.size} / ${PKG.length}`],['Rampages',`${rm.done.size} / ${RAMPS.length}`],['Achievements',`${ach.got.size} / ${ACH.length}`],['City seed','#'+SEED]].map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')+'</table>'+
+  else if(v==='jobs')h='<h3>Jobs</h3>'+`<button class="row" data-taxi="1"><kbd>1</kbd><span><b>Taxi fares · ${taxi.on?'ON':'OFF'}</b><small>${taxi.on?'Passengers wave you down while you drive · tap to stop':'Tap to pick up passengers while you drive'} · or press J</small></span></button>`+JOBLIST.map(([id,n,w],i)=>`<button class="row" data-route="${id}"><kbd>${i+2}</kbd><span><b>${n}</b><small>${w} · tap to set GPS</small></span></button>`).join('')+'<p class="dim">Setting a pin on the map turns off passenger pickups until you reach it.</p>';
+  else if(v==='stats'){const S=phone.stats,t=Math.floor(S.time/60);h='<h3>Stats</h3><table>'+[['Time played',`${Math.floor(t/60)}h ${t%60}m`],['Driven',(S.driven/1000).toFixed(1)+' km'],['Walked',(S.walked/1000).toFixed(1)+' km'],['Stunt jumps',S.jumps],['Best airtime',S.bestAir.toFixed(1)+' s'],['Unique jumps',`${doneRamps.size} / ${UR}`],['Props smashed',S.smashed],['Taxi fares',S.fares],['Job pay',`$${S.jobs.toLocaleString('en-US')}`],['Missions',`${mis.done} / ${STORY.length}`],['Races won',S.won],['Robberies',`$${(S.robbed||0).toLocaleString('en-US')}`],['Heists',`${mis.hdone} / ${HEISTS.length}`],['Turf held',`${TURFS.filter(t=>t.owner==='you').length} / ${TURFS.length}`],['Cars owned',P.owned.length],['Hidden packages',`${pk.got.size} / ${PKG.length}`],['Rampages',`${rm.done.size} / ${RAMPS.length}`],['Achievements',`${ach.got.size} / ${ACH.length}`],['City seed','#'+SEED]].map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')+'</table>'+
     `<h3>Completion · ${completion()}%</h3>`+ACH.map(([id,n,dd])=>`<div class="msg ach${ach.got.has(id)?' got':''}"><b>${ach.got.has(id)?'🏆':'○'} ${esc(n)}</b><p>${esc(dd)}</p></div>`).join('')}
   else if(v==='story')h='<h3>Story</h3>'+(mis.on?`<div class="msg"><b>${esc((mis.set==='heist'?HEISTS:STORY)[mis.i].name)}</b><p>${esc(mis.steps[mis.step].txt)}</p><button data-quit="1">Quit mission</button></div>`:'')+
     STORY.map((S,i)=>`<button class="row" data-mis="${i}"${i>mis.done||mis.on?' disabled':''}><kbd>${i+1}</kbd><span><b>${i<mis.done?'✓ ':''}${esc(S.name)}</b><small>${i<mis.done?'Done · replay for a smaller reward':i===mis.done?`From Rosa · $${S.pay.toLocaleString('en-US')} · ${esc(S.intro)}`:'Locked'}</small></span></button>`).join('')+heistRows();
@@ -2046,10 +2153,10 @@ function renderPhone(){const B=$('#phB'),P=player,v=phone.view;$('#phT').textCon
     <div class="chips"><button data-set="mute" class="${muted?'on':''}">Sound ${muted?'off':'on'}</button><button data-set="maprot" class="${mapV.rot?'on':''}">Map turns with you</button></div>
     <p class="lbl">Graphics</p><div class="chips">${['low','med','high'].map(q=>`<button data-gfx="${q}" class="${gfx===q?'on':''}">${{low:'Low',med:'Medium',high:'High'}[q]}</button>`).join('')}<button data-set="fps" class="${showFps?'on':''}">FPS</button></div><p class="dim">City seed #${SEED}. A new game builds a new city.</p>`;
   B.innerHTML=h;$('#phN').textContent=phone.unread||'';$('#phN').style.display=phone.unread?'grid':'none'}
-function phoneSelect(n){const v=phone.view;if(v==='home'&&APPS[n])openApp(APPS[n][0]);else if(v==='contacts'&&CONTACTS[n])callContact(n);else if(v==='story'&&STORY[n]&&n<=mis.done&&!mis.on){misStart(n);togglePhone(false)}else if(v==='races'){const id=Object.keys(RACES)[n];if(id&&!busy())raceFromPhone(id)}else if(v==='jobs'){const id=(JOBLIST[n]||[])[0];if(id){routeTo(id);togglePhone(false)}}}
+function phoneSelect(n){const v=phone.view;if(v==='home'&&APPS[n])openApp(APPS[n][0]);else if(v==='contacts'&&CONTACTS[n])callContact(n);else if(v==='story'&&STORY[n]&&n<=mis.done&&!mis.on){misStart(n);togglePhone(false)}else if(v==='races'){const id=Object.keys(RACES)[n];if(id&&!busy())raceFromPhone(id)}else if(v==='jobs'){if(n===0){taxiToggle();return}const id=(JOBLIST[n-1]||[])[0];if(id){routeTo(id);togglePhone(false)}}}
 function openApp(id){if(id==='map'){togglePhone(false);openBig(true);return}if(id==='camera'){photoMode(true);return}phone.view=id;renderPhone()}
 $('#phB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if(D.app)openApp(D.app);else if(D.call)callContact(+D.call);else if(D.route){routeTo(D.route);togglePhone(false)}
+  if(D.app)openApp(D.app);else if(D.call)callContact(+D.call);else if(D.route){routeTo(D.route);togglePhone(false)}else if(D.taxi)taxiToggle()
   else if(D.msg){const m=phone.msgs[+D.msg];if(m&&m.act){m.act.f();togglePhone(false)}}
   else if(D.deliver){const o=player.owned[+D.deliver];if(o){if(player.mode!=='foot')toast('Get out of your car first');else if(!pay(150))toast('Delivery is $150');else toast(deliverCar(o))}renderPhone()}
   else if(D.locate){const o=player.owned[+D.locate];if(o&&cars.includes(o.car)){setWP(o.car.x,o.car.z);togglePhone(false)}}
@@ -2094,7 +2201,7 @@ function pkTick(dt){const T=focus(),ty=player.mode==='car'?T.y:groundH(T.x,T.z)+
     if(n===10)player.money+=2500;else if(n===25)player.money+=10000;else if(n===PKG.length)player.money+=50000;
     if(gift)flash(`PACKAGE ${n} / ${PKG.length}`,gift.slice(3));toast(`Hidden package ${n} / ${PKG.length} · +$100${gift}`)});pkMesh.instanceMatrix.needsUpdate=true}
 // rampages: step on a red token, then take down enough people (or wreck enough cars) before the clock runs out
-const RAMPS=[{id:'pistol',name:'Pistol frenzy',w:'pistol',ammo:999,need:12,dur:60,i:1,j:1},{id:'bat',name:'Batter up',w:'bat',need:10,dur:60,i:4,j:1},{id:'nade',name:'Grenade blitz',w:'grenade',ammo:999,need:12,dur:60,i:1,j:4},{id:'cars',name:'Car carnage',cars:1,w:'grenade',ammo:999,need:6,dur:75,i:4,j:4}];
+const RAMPS=[{id:'pistol',name:'Pistol frenzy',w:'pistol',ammo:999,need:12,dur:60,i:2,j:2},{id:'bat',name:'Batter up',w:'bat',need:10,dur:60,i:5,j:2},{id:'nade',name:'Grenade blitz',w:'grenade',ammo:999,need:12,dur:60,i:2,j:5},{id:'cars',name:'Car carnage',cars:1,w:'grenade',ammo:999,need:6,dur:75,i:5,j:5}];
 const rm={on:null,t:0,n:0,hit:new Set(),seen:new Set(),had:null,done:new Set()};
 {const tex=canvasTex(64,64,(g,w,h)=>{g.fillStyle='#e63946';g.beginPath();g.arc(32,32,29,0,7);g.fill();g.strokeStyle='#fff';g.lineWidth=4;g.stroke();g.fillStyle='#fff';g.font='bold 36px Arial,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText('☠',32,35)});
   for(const q of RAMPS){const opts=[[1,1],[-1,1],[1,-1],[-1,-1]].map(([a,b])=>[blockC(q.i)+a*PE,blockC(q.j)+b*PE]);const sp=opts.find(([x,z])=>!inWall(x,z)&&PLACES.every(pl=>Math.hypot(pl.dx-x,pl.dz-z)>8))||opts[0];
@@ -2117,14 +2224,14 @@ const ACH=[['fare','First fare','Drop off a taxi passenger',()=>phone.stats.fare
   ['race','Podium','Win a street race',()=>phone.stats.won>0],['car','Wheels','Buy a car',()=>player.owned.length>0],['car3','Collector','Own three cars',()=>player.owned.length>=3],
   ['style','Pimped','Fit neon to a car',()=>player.owned.some(o=>o.tune&&o.tune.neon)||!!(player.car&&player.car.tune&&player.car.tune.neon)],
   ['prop','Landlord','Buy a property',()=>Object.keys(player.props).length>0],['turf','Turf war','Take a gang corner',()=>TURFS.some(t=>t.owner==='you')],['stars5','Most wanted','Reach five stars',()=>player.wanted>=5],
-  ['jump','Airtime','Clear every unique stunt jump',()=>doneRamps.size>=ramps.length],['island','Islander','Set foot on Palm Island',()=>onIsland(player.x,player.z)],
+  ['jump','Airtime','Clear every unique stunt jump',()=>doneRamps.size>=UR],['island','Islander','Set foot on Palm Island',()=>onIsland(player.x,player.z)],
   ['fly','Wings','Take off in the plane',()=>!!(player.car&&player.car.plane&&player.car.fly)],['chute','Skydiver','Land with a parachute',()=>!!ach.chuted],
   ['pk10','Treasure hunter','Find 10 hidden packages',()=>pk.got.size>=10],['pk50','Every last one','Find all 50 hidden packages',()=>pk.got.size>=PKG.length],
-  ['ramp','Rampage!','Finish a rampage',()=>rm.done.size>0],['ramp4','Unstoppable','Finish every rampage',()=>rm.done.size>=RAMPS.length],['rich','Big money','Have $100,000 at once',()=>player.money>=100000],['kart','Karting champ',"Beat par at the go-kart track",()=>kt.best>0&&kt.best<=KART.par],
+  ['ramp','Rampage!','Finish a rampage',()=>rm.done.size>0],['ramp4','Unstoppable','Finish every rampage',()=>rm.done.size>=RAMPS.length],['rich','Big money','Have $100,000 at once',()=>player.money>=100000],['coaster','Thrill seeker','Ride the Sky Screamer coaster',()=>!!fun.rodeC],['wheel','Top of the world','Ride the big wheel',()=>!!fun.rodeW],['kart','Karting champ',"Beat par at the go-kart track",()=>kt.best>0&&kt.best<=KART.par],
   ['jackpot','Jackpot!','Hit three 7s on the slots',()=>!!mini.jackpot],['bull','Bullseye','Hit a bullseye at the club',()=>!!mini.bull]];
 const ach={got:new Set(),t:1,chuted:0};
 function achTick(dt){if((ach.t-=dt)>0||!started)return;ach.t=1;for(const[id,n,,ok]of ACH)if(!ach.got.has(id)&&ok()){ach.got.add(id);toast(`🏆 Achievement: ${n}`);blip(784,.1,'triangle',.12);blip(1175,.2,'triangle',.12,.1)}}
-function completion(){const f=[kt.best>0&&kt.best<=KART.par?1:0,mis.done/STORY.length,mis.hdone/HEISTS.length,Object.keys(race.best).length/Object.keys(RACES).length,doneRamps.size/Math.max(1,ramps.length),pk.got.size/PKG.length,
+function completion(){const f=[kt.best>0&&kt.best<=KART.par?1:0,mis.done/STORY.length,mis.hdone/HEISTS.length,Object.keys(race.best).length/Object.keys(RACES).length,doneRamps.size/Math.max(1,UR),pk.got.size/PKG.length,
   rm.done.size/RAMPS.length,TURFS.filter(t=>t.owner==='you').length/TURFS.length,Object.keys(player.props).length/Object.keys(PROPS).length,ach.got.size/ACH.length];
   return Math.floor(f.reduce((a,b)=>a+Math.min(1,b),0)/f.length*100)}
 
@@ -2178,7 +2285,7 @@ function clubItems(it){it.push({n:'Darts · three darts',d:'60+ points wins $40,
 function casinoItems(it){it.push({n:'Slot machine',d:`$${SLOT} a spin · three 7s pays 50×`,p:0,go:'PLAY',ok:'',f:()=>{closeShop();miniOpen('slots','SLOTS')}});
   it.push({n:'Roulette',d:`$${ROUL} on red, black or lucky 7`,p:0,go:'PLAY',ok:'',f:()=>{closeShop();miniOpen('roul','ROULETTE')}})}
 // ---------- go-kart track on Palm Island: three laps of the dirt loop against the clock
-const KART={cx:372,cz:-95,rx:25,rz:80,laps:3,par:52,fee:50},KPT=a=>({x:KART.cx+Math.sin(a)*KART.rx,z:KART.cz+Math.cos(a)*KART.rz}),KCP=[...Array(10)].map((_,i)=>KPT(Math.PI/2+i/10*Math.PI*2));
+const KART={cx:372+OX,cz:-95,rx:25,rz:80,laps:3,par:52,fee:50},KPT=a=>({x:KART.cx+Math.sin(a)*KART.rx,z:KART.cz+Math.cos(a)*KART.rz}),KCP=[...Array(10)].map((_,i)=>KPT(Math.PI/2+i/10*Math.PI*2));
 const kt={on:false,car:null,cp:0,lap:0,t:0,cd:0,lapT:0,bestLap:0,best:0};
 const ktRing=new THREE.Mesh(new THREE.RingGeometry(3.2,3.8,36),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.85,side:THREE.DoubleSide}));ktRing.rotation.x=-Math.PI/2;ktRing.visible=false;scene.add(ktRing);
 const ktStart=(()=>{const p=KPT(Math.PI/2),x=p.x+7,z=p.z,r=new THREE.Mesh(new THREE.RingGeometry(1.1,1.5,32),new THREE.MeshBasicMaterial({color:0xff2e88,transparent:true,opacity:.85,side:THREE.DoubleSide}));
@@ -2321,7 +2428,7 @@ function drawBig(){const S=bmS,g=bx;g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,
   if(gps.route){const p=gps.route.path;g.beginPath();const[x0,y0]=M(gps.cx,gps.cz);g.moveTo(x0,y0);for(let i=gps.seg+1;i<p.length;i++){const[x,y]=M(p[i].x,p[i].z);g.lineTo(x,y)}
     g.lineJoin=g.lineCap='round';g.strokeStyle='#1a1420';g.lineWidth=2.4;g.stroke();g.strokeStyle='#ffd23f';g.lineWidth=1.4;g.stroke()}
   for(const pl of PLACES){const[x,y]=M(pl.dx,pl.dz);placeIcon(g,x,y,3.4,pl);g.font='800 3.3px Inter,sans-serif';g.lineWidth=.9;g.strokeStyle='rgba(20,14,28,.9)';g.fillStyle='#fff';g.strokeText(pl.name,x,y+6.2);g.fillText(pl.name,x,y+6.2)}
-  g.fillStyle='#ff9a3d';for(const r of ramps){const[x,y]=M(r.cx,r.cz);g.beginPath();g.moveTo(x,y-2);g.lineTo(x+1.8,y+1.4);g.lineTo(x-1.8,y+1.4);g.closePath();g.fill()}
+  g.fillStyle='#ff9a3d';for(const r of ramps.filter(q=>!q.park)){const[x,y]=M(r.cx,r.cz);g.beginPath();g.moveTo(x,y-2);g.lineTo(x+1.8,y+1.4);g.lineTo(x-1.8,y+1.4);g.closePath();g.fill()}
   {const jt=jobTarget();if(jt){const[x,y]=M(jt.x,jt.z);g.fillStyle=job.type==='del'?'#3ddc84':'#ff4d5e';g.strokeStyle='#1a1420';g.lineWidth=.6;g.beginPath();g.arc(x,y,2.2+Math.sin(tAll*6)*.4,0,7);g.fill();g.stroke()}}
   if(taxi.state!=='idle'){const t=taxi.state==='pickup'?taxi.ped:{x:taxi.dx,z:taxi.dz},[x,y]=M(t.x,t.z);g.fillStyle='#ffd23f';g.strokeStyle='#1a1420';g.lineWidth=.6;g.beginPath();g.arc(x,y,2.2+Math.sin(tAll*6)*.4,0,7);g.fill();g.stroke()}
   {const t=misTarget()||raceTarget()||cvrTarget()||atkTarget();if(t){const[x,y]=M(t.x,t.z);g.fillStyle=race.on?'#ffd23f':mis.on?'#ff2e88':'#ff2244';g.strokeStyle='#1a1420';g.lineWidth=.6;g.beginPath();g.arc(x,y,2.4+Math.sin(tAll*6)*.4,0,7);g.fill();g.stroke()}}
@@ -2339,12 +2446,12 @@ $('#bigmap').addEventListener('pointerdown',e=>{if(e.target.id==='bigmap')openBi
 // ---------- save game: money, guns, owned cars, clock, radio station and unique jumps, kept in this browser
 let lastSave='',saveT=3;
 function saveGame(){if(!started)return;const P=player,s=JSON.stringify({money:P.money,guns:P.guns,wpn:P.wpn,owned:P.owned.map(o=>({model:o.model,color:o.color,slot:o.slot,tune:o.tune})),
-  hour:Math.round(hour*10)/10,station,ramps:[...doneRamps],seed:SAVE_SEED,stats:phone.stats,story:mis.done,rbest:race.best,kbest:kt.best,turfs:TURFS.filter(t=>t.owner==='you').map(t=>t.id),props:player.props,look:player.look,heists:mis.hdone,armor:Math.round(player.armor||0),pkg:[...pk.got],ramp:[...rm.done],ach:[...ach.got]});if(s!==lastSave){lastSave=s;try{localStorage.setItem(SAVE,s)}catch(e){}}}
+  hour:Math.round(hour*10)/10,station,taxi:taxi.on?1:0,ramps:[...doneRamps],seed:SAVE_SEED,stats:phone.stats,story:mis.done,rbest:race.best,kbest:kt.best,turfs:TURFS.filter(t=>t.owner==='you').map(t=>t.id),props:player.props,look:player.look,heists:mis.hdone,armor:Math.round(player.armor||0),pkg:[...pk.got],ramp:[...rm.done],ach:[...ach.got]});if(s!==lastSave){lastSave=s;try{localStorage.setItem(SAVE,s)}catch(e){}}}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}
 if(saved&&typeof saved==='object'){const P=player;P.money=Math.max(0,saved.money|0);
   for(const id in saved.guns||{})if(WEAP[id]&&(WEAP[id].gun||WEAP[id].melee||WEAP[id].thrown))P.guns[id]=Math.max(0,saved.guns[id]|0);P.wpn=P.guns[saved.wpn]!=null?saved.wpn:'fist';
   for(const o of saved.owned||[])if(DEALER[o.model]&&[0,1,2].includes(o.slot)&&!P.owned.some(q=>q.slot===o.slot)){const q={model:o.model,color:o.color|0,slot:o.slot,tune:cleanTune(o.tune)};P.owned.push(q);spawnOwned(q)}
-  if(saved.stats&&typeof saved.stats==='object')for(const k in phone.stats)phone.stats[k]=Math.max(0,+saved.stats[k]||0);if(typeof saved.hour==='number'&&!URLQ.get('join'))hour=((saved.hour%24)+24)%24;if(STATIONS[saved.station])station=saved.station;for(const r of saved.ramps||[])doneRamps.add(r);loadExtra(saved)}
+  if(saved.stats&&typeof saved.stats==='object')for(const k in phone.stats)phone.stats[k]=Math.max(0,+saved.stats[k]||0);if(typeof saved.hour==='number'&&!URLQ.get('join'))hour=((saved.hour%24)+24)%24;if(STATIONS[saved.station])station=saved.station;taxi.on=!!saved.taxi;for(const r of saved.ramps||[])doneRamps.add(r);loadExtra(saved)}
 addEventListener('pagehide',saveGame);
 setLook(player.p,player.look);
 
@@ -2359,7 +2466,7 @@ function pressed(k){if(!started)return;
   if(paused)return;
   if(k===' '&&player.ride)trainSpace();else if(k===' '&&canChute())openChute();else if(k==='e')enterExit();else if(k==='f'){const W=WEAP[player.wpn];if(W.gun)player.trig=true;else if(W.thrown)throwGrenade();else punch()}
   else if(k==='t'&&!over)togglePhone(true);else if(k==='q')cycleWeapon();else if(k==='r'&&player.mode==='car')nextStation();else if(k==='g'||k==='tab')openBig(true);
-  else if(k==='c')cam.far=!cam.far;else if(k==='v'){cam.fp=!cam.fp;toast(cam.fp?'Hood camera · V to switch back':'Chase camera')}else if(k==='i')$('#help').classList.toggle('off');
+  else if(k==='c')cam.far=!cam.far;else if(k==='j'&&started&&!over)taxiToggle();else if(k==='v'){cam.fp=!cam.fp;toast(cam.fp?'Hood camera · V to switch back':'Chase camera')}else if(k==='i')$('#help').classList.toggle('off');
   else if(k==='n'){mapV.rot=!mapV.rot;map.classList.toggle('rot',mapV.rot);toast(mapV.rot?'Map: heading-up':'Map: whole city')}
   else if(k==='m'){muted=!muted;if(master)master.gain.value=muted?0:.5;toast(muted?'Sound off':'Sound on')}
   else if(k==='h'&&player.mode==='car'){horn(player.car);const c=player.car;for(const o of peds)if(dist(o,c)<14)flee(o,c.x,c.z)}}
