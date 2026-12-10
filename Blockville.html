@@ -50,7 +50,7 @@ kbd{display:inline-block;min-width:26px;text-align:center;background:#2e2338;bor
     <div><kbd>T</kbd>phone &nbsp;<kbd>1</kbd>–<kbd>9</kbd>pick on the phone</div>
     <div><kbd>Shift</kbd>nitro (tuned cars) &nbsp;bikes &amp; boats: <kbd>E</kbd></div>
     <div><kbd>C</kbd>camera &nbsp;<kbd>V</kbd>hood cam &nbsp;<kbd>M</kbd>mute &nbsp;<kbd>N</kbd>map</div>
-    <div><kbd>P</kbd>pause &nbsp;drag mouse to look</div>
+    <div><kbd>P</kbd>pause &nbsp;mouse: click the game, then <b>right</b> aim, <b>left</b> shoot</div>
     <div>🎮 controller: <kbd>RT</kbd><kbd>LT</kbd>gas &amp; brake, <kbd>Y</kbd>car, <kbd>RB</kbd>shoot</div>
   </div>
   <button id="play" disabled>Loading city…</button> <button id="newgame" hidden>New game</button>
@@ -72,6 +72,17 @@ body.on #hud{opacity:1}
 #clock{margin-top:4px;font:700 13px Inter,sans-serif;opacity:.85;font-variant-numeric:tabular-nums;text-shadow:0 1px 2px #000}
 #radio{margin-top:6px;font:700 13px Inter,sans-serif;color:var(--gold);text-shadow:0 1px 2px #000}
 #wpn{margin-top:8px;font:400 20px/1 Anton,Impact,sans-serif;letter-spacing:.5px;text-shadow:0 2px 0 rgba(0,0,0,.5);font-variant-numeric:tabular-nums}
+#xhair{position:absolute;left:50%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;display:none;pointer-events:none}#xhair i{position:absolute;background:#fff;box-shadow:0 0 0 1px rgba(0,0,0,.55)}#xhair .h{left:0;top:12px;width:9px;height:2px}#xhair .h2{right:0;left:auto}#xhair .v{left:12px;top:0;width:2px;height:9px}#xhair .v2{bottom:0;top:auto}#xhair .d{left:11px;top:11px;width:4px;height:4px;border-radius:50%;background:#ff2e88}#xhair.hit .d{background:#3ddc84}
+#cre{position:fixed;inset:0;display:none;z-index:7;pointer-events:none}#cre.show{display:block}
+#cre .cp{pointer-events:auto;position:absolute;right:16px;top:16px;bottom:16px;width:min(380px,calc(100vw - 32px));overflow:auto;background:rgba(20,14,28,.9);border:1px solid #4b3a5a;border-radius:18px;padding:16px 18px;color:#fff;font:14px Inter,system-ui,sans-serif;box-sizing:border-box}
+#cre h2{margin:0 0 4px;font:400 34px/1 Anton,Impact,sans-serif;color:#ffd23f}#cre .dim{opacity:.7;margin:0 0 6px}#cre .lbl{margin:12px 0 6px;font-weight:700;font-size:13px;letter-spacing:.06em;text-transform:uppercase;opacity:.8}
+#cre .crow{display:flex;flex-wrap:wrap;gap:6px}#cre .crow button{background:#2e2338;color:#fff;border:1px solid #4b3a5a;border-radius:10px;padding:8px 11px;font:600 13px Inter,sans-serif;cursor:pointer;min-height:38px}
+#cre .crow button.on{border-color:#ffd23f;background:#4a3a1a}#cre .crow .sw{width:38px;height:38px;padding:0;border-radius:50%;border:3px solid rgba(255,255,255,.15)}#cre .crow .sw.on{border-color:#fff;background-clip:padding-box}
+#cre input[type=range]{width:100%;accent-color:#ff2e88}#cre .cb{display:flex;gap:8px;margin-top:16px;position:sticky;bottom:-16px;background:rgba(20,14,28,.95);padding:10px 0}
+#cre .cb button{flex:1;min-height:46px;border-radius:12px;font:700 15px Inter,sans-serif;cursor:pointer;border:2px solid rgba(255,255,255,.3);background:transparent;color:#fff}#cre #creOk{background:#ff2e88;border-color:#ff2e88;flex:1.4}
+#cre button:focus-visible{outline:3px solid #ffd23f;outline-offset:2px}
+@media (max-width:700px){#cre .cp{left:8px;right:8px;top:auto;bottom:8px;width:auto;height:54vh}}
+body.cre #hud,body.cre #phone,body.cre #touch{display:none}
 #reticle{position:absolute;left:0;top:0;width:34px;height:34px;display:none;border:2px solid #ff3355;border-radius:50%;box-shadow:0 0 0 2px rgba(0,0,0,.35)}
 #reticle::after{content:'';position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;background:#ff3355;border-radius:50%}
 #speedo{position:absolute;right:18px;bottom:16px;text-align:right;display:none}
@@ -140,8 +151,8 @@ body.touch #map{bottom:auto;top:14px;width:120px;height:120px}body.touch #help{d
 </style>
 <div id="hud">
   <div id="hurt"></div>
-  <div id="help">Find the orange car in the lot · <kbd>E</kbd> to get in<br>Green <b style="color:#3ddc84">$</b> on the map = cash <br><kbd>J</kbd> taxi fares on/off · <kbd>G</kbd> city map<br>Gun store is across the road · <kbd>T</kbd> phone: story, races, property<br><kbd>I</kbd> hide tips</div>
-  <div class="tr"><div id="money">$0</div><div id="stars"></div><div class="bar"><i id="hpb"></i></div><div class="bar" id="armw" style="display:none"><i id="armb" style="background:#4ea3ff"></i></div><div class="bar" id="jetw" style="display:none"><i id="jetb" style="background:#ff9a3d"></i></div><div id="wpn">FISTS</div><div id="clock"></div></div><div id="reticle"></div><div id="scope"></div><div id="spec"></div>
+  <div id="help">Find the orange car in the lot · <kbd>E</kbd> to get in<br>Green <b style="color:#3ddc84">$</b> on the map = cash <br><kbd>J</kbd> taxi fares on/off · <kbd>G</kbd> city map<br>Gun store is across the road · <kbd>T</kbd> phone: story, races, property<br>Click the game for mouse aim: hold <b>right</b> to aim, <b>left</b> to shoot<br><kbd>I</kbd> hide tips</div>
+  <div class="tr"><div id="money">$0</div><div id="stars"></div><div class="bar"><i id="hpb"></i></div><div class="bar" id="armw" style="display:none"><i id="armb" style="background:#4ea3ff"></i></div><div class="bar" id="jetw" style="display:none"><i id="jetb" style="background:#ff9a3d"></i></div><div id="wpn">FISTS</div><div id="clock"></div></div><div id="reticle"></div><div id="xhair"><i class="h"></i><i class="h h2"></i><i class="v"></i><i class="v v2"></i><i class="d"></i></div><div id="scope"></div><div id="spec"></div>
   <canvas id="map" class="rot" width="360" height="360"></canvas>
   <div id="speedo"><b id="spd">0</b><span>km/h</span><div class="bar"><i id="chp"></i></div><div class="bar nos" id="nosb"><i id="nos"></i></div><div id="radio"></div></div>
   <div id="district"></div><div id="sub"></div><div id="fps"></div><button id="phoneBtn" aria-label="Phone">📱<i id="phN"></i></button><div id="job"><b id="jobb">TAXI</b><span id="jobt"></span></div><div id="gps"><i id="gpsi"></i><span id="gpst"></span></div><div id="prompt"></div><div id="toast"></div><div id="big"></div>
@@ -171,6 +182,8 @@ body.touch #map{bottom:auto;top:14px;width:120px;height:120px}body.touch #help{d
 .bmh{font-size:14px;color:#e9dcef;text-align:center}.bmh b{font:400 30px/1 Anton,Impact,sans-serif;color:var(--gold);letter-spacing:1px;display:block;margin-bottom:4px}
 #bmc{border-radius:18px;border:3px solid rgba(255,255,255,.85);box-shadow:0 20px 60px rgba(0,0,0,.5);cursor:crosshair;touch-action:none}
 </style>
+<div id="cre"><div class="cp"><h2 id="creT">CREATE YOUR CHARACTER</h2><p class="dim" id="creS"></p><div id="creL"></div>
+<div class="cb"><button id="creR" type="button">🎲 Random</button><button id="creX" type="button">Cancel</button><button id="creOk" type="button">Let's go</button></div></div></div>
 <div id="mini"><div class="card"><h2 id="miniT"></h2><canvas id="miniC" width="320" height="320"></canvas><p id="miniS"></p><button id="miniX">Leave · <kbd>Esc</kbd></button></div></div><div id="shop"><div class="card"><h2 id="shopT"></h2><p id="shopS"></p><div id="shopL"></div><button id="shopX">Leave · <kbd>E</kbd></button></div></div>
 <div id="bigmap"><div class="bmw"><div class="bmh"><b>CITY MAP</b>Click to set a waypoint · click it again or right-click to clear · click a place to route there · <kbd>G</kbd> close</div><canvas id="bmc"></canvas></div></div>
 
@@ -424,12 +437,44 @@ function makePerson(sh,pa,sk,ha,own){const g=new THREE.Group(),b=new THREE.Group
   add(legG,pa,0,0,0,lL,'pants');add(legG,pa,0,0,0,rL,'pants');add(armG,sh,0,0,0,lA,'shirt');add(armG,sh,0,0,0,rA,'shirt');
   add(torG,sh,0,1.22,0,b,'shirt').castShadow=true;add(headG,sk,0,1.85,0,b,'skin');add(hairG,ha,0,2.1,0,b,'hair');add(eyeG,'#1a1a1a',-.1,1.9,.215);add(eyeG,'#1a1a1a',.1,1.9,.215);
   let hat=null;if(own){hat=new THREE.Group();hat.position.set(0,2.12,0);const cr=new THREE.Mesh(boxG,mat.hat),br=new THREE.Mesh(boxG,mat.hat);hat.add(cr,br);hat.visible=false;b.add(hat);hat.userData={cr,br}}
-  return {g,b,lL,rL,lA,rA,mat,hat}}
-// look = {shirt, pants, hat:'none'|'cap'|'beanie', hatCol, skin, hair}
+  const x=own?personExtras(b,lL,rL,lA,rA,mat):null;
+  return {g,b,lL,rL,lA,rA,mat,hat,x}}
+// extra parts for people with their own materials (the player, other players, ride seats). setLook shows the ones the look asks for.
+const darkM=LM('#1b1b1f'),goldM=LM('#e0b84a'),specM=LM('#d4a017');
+function personExtras(b,lL,rL,lA,rA,M){const mk=(par,m,x,y,z,w,h,d)=>{const o=new THREE.Mesh(boxG,m);o.position.set(x,y,z);o.scale.set(w,h,d);par.add(o);return o};
+  M.sleeve=new THREE.MeshLambertMaterial({color:M.shirt.color});M.shoe=new THREE.MeshLambertMaterial({color:'#1b1b1f'});M.jk=new THREE.MeshLambertMaterial({color:'#2b2d42'});
+  M.stub=new THREE.MeshLambertMaterial({color:M.hair.color,transparent:true,opacity:.5});
+  for(const a of[lA,rA])a.children[0].material=M.sleeve;
+  const tor=b.children.find(o=>o.geometry===torG),base=b.children.find(o=>o.geometry===hairG),X={tor,base};
+  X.shoes=[lL,rL].map(l=>mk(l,M.shoe,0,-.77,.03,.28,.1,.34));X.shins=[lL,rL].map(l=>mk(l,M.skin,0,-.58,0,.27,.4,.29));
+  X.shell=mk(tor,M.jk,0,0,0,.66,.8,.4);X.strip=mk(tor,M.shirt,0,0,.205,.2,.74,.02);X.hood=mk(tor,M.shirt,0,.36,-.2,.46,.26,.16);X.pocket=mk(tor,darkM,0,-.2,.185,.4,.15,.02);
+  X.chain=[mk(tor,goldM,0,.24,.185,.26,.035,.02),mk(tor,goldM,0,.15,.19,.07,.09,.02)];X.bag=mk(tor,M.jk,0,-.02,-.3,.46,.52,.22);
+  X.hairs={long:[mk(b,M.hair,0,1.86,-.2,.46,.5,.1)],mohawk:[mk(b,M.hair,0,2.17,0,.1,.22,.46)],afro:[mk(b,M.hair,0,2.1,-.02,.6,.36,.6)],bun:[mk(b,M.hair,0,2.24,-.14,.2,.18,.2)],
+    spiky:[-.14,0,.14].map((x,i)=>{const o=mk(b,M.hair,x,2.22,i===1?.04:-.02,.13,.18,.13);o.rotation.set(.5,.78,x*3);return o})};
+  X.beards={full:[mk(b,M.hair,0,1.7,.17,.44,.18,.12)],stubble:[mk(b,M.stub,0,1.72,.214,.4,.14,.01)],moustache:[mk(b,M.hair,0,1.79,.22,.2,.05,.02)]};
+  X.gl={shades:[mk(b,darkM,0,1.9,.225,.38,.09,.02)],specs:[...[-.1,.1].flatMap(x=>[mk(b,specM,x,1.945,.222,.15,.025,.015),mk(b,specM,x,1.855,.222,.15,.025,.015),mk(b,specM,x-.065,1.9,.222,.025,.1,.015),mk(b,specM,x+.065,1.9,.222,.025,.1,.015)]),mk(b,specM,0,1.93,.222,.06,.025,.015)]};
+  return X}
+// what a look can hold; cleanLook checks every value (from the save, other players or outfits) and fills in the rest from a default
+const LOOKE={hat:['none','cap','beanie'],hs:['short','bald','long','mohawk','afro','bun','spiky'],beard:['none','stubble','full','moustache'],gl:['none','shades','specs'],top:['tee','hoodie','jacket','tank'],bot:['long','shorts'],acc:['none','chain','backpack']},
+  LOOKC=['shirt','pants','hatCol','skin','hair','jk','shoe'],LOOKN={ht:[.88,1.12],bw:[.8,1.25]},LOOKF=['shirt','pants','hat','hatCol','skin','hair','hs','beard','gl','top','jk','bot','shoe','acc','ht','bw'];
+const LOOK0={shirt:'#ff2e88',pants:'#1d2440',hat:'none',hatCol:'#1b1b1f',skin:'#e0ac85',hair:'#2a1a12',hs:'short',beard:'none',gl:'none',top:'tee',jk:'#2b2d42',bot:'long',shoe:'#1b1b1f',acc:'none',ht:1,bw:1};
+function cleanLook(L,base){const o={...(base||LOOK0)};if(!L||typeof L!=='object')return o;
+  for(const k of LOOKC)if(typeof L[k]==='string'&&/^#[0-9a-f]{6}$/i.test(L[k]))o[k]=L[k];
+  for(const k in LOOKE)if(LOOKE[k].includes(L[k]))o[k]=L[k];
+  for(const k in LOOKN){const v=+L[k];if(isFinite(v)&&v>0)o[k]=clamp(v,LOOKN[k][0],LOOKN[k][1])}return o}
+// look = {shirt, pants, hat:'none'|'cap'|'beanie', hatCol, skin, hair, hs (hair style), beard, gl (glasses), top, jk (jacket colour), bot, shoe, acc, ht (height), bw (build)}
 function setLook(p,L){if(!p.mat||!L)return;const M=p.mat;M.shirt.color.set(L.shirt);M.pants.color.set(L.pants);if(L.skin)M.skin.color.set(L.skin);if(L.hair)M.hair.color.set(L.hair);
   const h=p.hat,u=h.userData;h.visible=L.hat==='cap'||L.hat==='beanie';M.hat.color.set(L.hatCol||'#1b1b1f');
   if(L.hat==='cap'){u.cr.scale.set(.48,.16,.48);u.cr.position.set(0,.04,0);u.br.scale.set(.44,.05,.32);u.br.position.set(0,-.02,.36);u.br.visible=true}
-  else{u.cr.scale.set(.5,.28,.5);u.cr.position.set(0,.08,0);u.br.visible=false}}
+  else{u.cr.scale.set(.5,.28,.5);u.cr.position.set(0,.08,0);u.br.visible=false}
+  const X=p.x;if(!X)return;const sk=L.skin||'#e0ac85',hs=L.hs||'short',top=L.top||'tee';
+  M.sleeve.color.set(top==='tank'?sk:top==='jacket'?(L.jk||'#2b2d42'):L.shirt);M.jk.color.set(L.jk||'#2b2d42');M.shoe.color.set(L.shoe||'#1b1b1f');M.stub.color.set(L.hair||'#2a1a12');
+  X.shell.visible=X.strip.visible=top==='jacket';X.hood.visible=X.pocket.visible=top==='hoodie';
+  for(const m of X.shins)m.visible=L.bot==='shorts';for(const m of X.chain)m.visible=L.acc==='chain';X.bag.visible=L.acc==='backpack';
+  X.base.visible=['short','long','bun','spiky'].includes(hs);for(const k in X.hairs)for(const m of X.hairs[k])m.visible=k===hs;
+  for(const k in X.beards)for(const m of X.beards[k])m.visible=k===L.beard;for(const k in X.gl)for(const m of X.gl[k])m.visible=k===L.gl;
+  const bw=clamp(+L.bw||1,.8,1.25),ht=clamp(+L.ht||1,.88,1.12);X.tor.scale.set(bw,1,.55+.45*bw);p.lA.position.x=-(.31*bw+.11);p.rA.position.x=.31*bw+.11;
+  p.lL.position.x=-.16*Math.sqrt(bw);p.rL.position.x=.16*Math.sqrt(bw);p.b.scale.setScalar(ht);h.position.y=hs==='afro'?2.3:hs==='mohawk'?2.18:2.12}
 function swing(p,ph,a){const s=Math.sin(ph)*a*.75;p.lL.rotation.x=s;p.rL.rotation.x=-s;p.lA.rotation.x=-s*.8;p.rA.rotation.x=s*.8}
 const SHIRTS=['#e63946','#457b9d','#f4a261','#2a9d8f','#e9c46a','#8d5bd6','#f1f1f1','#264653','#ff8fab','#6cc04a'],PANTS=['#1d3557','#2b2d42','#5c4033','#3d405b','#6b705c','#151515'],
   SKINS=['#f1c9a5','#e0ac85','#c68642','#8d5524','#5a3a22','#ffdbac'],HAIRS=['#2a1a12','#111111','#6b4226','#d9b26f','#8a8a8a','#a33a2a'];
@@ -741,7 +786,7 @@ let started=false,paused=false,over=null,shake=0,tAll=0,wantedCD=0,maintT=0;
 const player={mode:'foot',car:null,x:0,z:0,h:0,y:0,vy:0,vx:0,vz:0,hp:100,money:0,wanted:0,seenT:0,bustT:0,downT:0,kx:0,kz:0,punchT:0,hurtT:9,ph:0,thr:0,
   guns:{},wpn:'fist',fireT:0,trig:false,aim:null,aimT:0,
   p:makePerson('#ff2e88','#1d2440','#e0ac85','#2a1a12',true)};
-player.look={shirt:'#ff2e88',pants:'#1d2440',hat:'none',hatCol:'#1b1b1f',skin:'#e0ac85',hair:'#2a1a12'};player.props={};
+player.look={...LOOK0};player.props={};player.outfits=[null,null,null];
 scene.add(player.p.g);
 const batMesh=new THREE.Mesh(boxG,LM('#8a5a2b'));batMesh.position.set(0,-.72,.42);batMesh.scale.set(.09,.09,.95);batMesh.visible=false;player.p.rA.add(batMesh);
 const gunMesh=new THREE.Mesh(boxG,LM('#22252b'));gunMesh.position.set(0,-.74,.04);gunMesh.scale.set(.1,.3,.15);gunMesh.visible=false;player.p.rA.add(gunMesh);
@@ -844,22 +889,22 @@ function playerShoot(){const P=player,W=WEAP[P.wpn],c=P.car,A=P.aim;P.trig=false
   if(!(P.guns[P.wpn]>0)){P.fireT=.3;blip(1200,.03,'square',.05);toast('Out of ammo');return}
   P.guns[P.wpn]--;P.fireT=W.rate;let ox,oy,oz,base;
   if(c){// drive-by: out of the window on the target's side (left = heading + 90°), the right window if nothing is locked on
-    const side=A?(wrapA(Math.atan2(A.o.x-c.x,A.o.z-c.z)-c.h)>0?1:-1):-1;base=A?Math.atan2(A.o.x-c.x,A.o.z-c.z):c.h+side*Math.PI/2;
+    const fa=!A&&P.ads?adsDir(c.x,c.z,W.range,c):null,side=A?(wrapA(Math.atan2(A.o.x-c.x,A.o.z-c.z)-c.h)>0?1:-1):fa!=null?(wrapA(fa-c.h)>0?1:-1):-1;base=A?Math.atan2(A.o.x-c.x,A.o.z-c.z):fa!=null?fa:c.h+side*Math.PI/2;
     ox=c.x+Math.sin(c.h+side*Math.PI/2)*1.2;oz=c.z+Math.cos(c.h+side*Math.PI/2)*1.2;oy=c.y+1.35}
-  else{base=A?Math.atan2(A.o.x-P.x,A.o.z-P.z):P.h;P.h=base;P.p.g.rotation.y=base;
+  else{base=A?Math.atan2(A.o.x-P.x,A.o.z-P.z):P.ads?adsDir(P.x,P.z,W.range,null):P.h;if(!P.ads){P.h=base;P.p.g.rotation.y=base}
     ox=P.x+Math.sin(base)*.55-Math.cos(base)*.3;oz=P.z+Math.cos(base)*.55+Math.sin(base)*.3;oy=groundH(P.x,P.z)+P.y+1.42}
-  shootHeli=!!(A&&A.kind==='heli');fireShot(ox,oy,oz,base,W,c,true);shootHeli=false;panic(P.x,P.z,40);
+  shootHeli=!!(A&&A.kind==='heli');fireShot(ox,oy,oz,base,P.ads?{...W,spread:W.spread*(c||P.still>.25?.45:.7)}:W,c,true);shootHeli=false;panic(P.x,P.z,40);
   if(!P.wanted&&cars.some(q=>q.kind==='police'&&dist(q,focus())<45))addWanted(1)}
 function cycleWeapon(){const P=player,own=WORDER.filter(id=>id==='fist'||P.guns[id]!=null);if(own.length<2){toast('No guns yet: visit the gun store');return}
   P.wpn=own[(own.indexOf(P.wpn)+1)%own.length];P.aim=null;P.aimT=0;blip(300,.05,'square',.06);toast(WEAP[P.wpn].name)}
 function combatTick(dt,ctl){const P=player,W=WEAP[P.wpn],c=P.car,foot=P.mode==='foot';P.fireT-=dt;if(P.ride==='in'||P.ride==='fun'||foot&&(P.swim||P.chute)){P.aim=null;P.trig=false;gunMesh.visible=false;return}
   if(c&&c.tank){P.aim=null;if(ctl&&(K('f')||P.trig)&&P.fireT<=0&&!c.wreck)fireShell(c);P.trig=false;gunMesh.visible=false;return}if(!W.gun)P.trig=false;
   const A=P.aim;if(A&&(A.o.wreck||A.o.state==='down'||A.o.state==='ride'||!(A.kind==='heli'?heli.state==='in'||heli.state==='hover':A.kind==='rp'?[...net.remotes.values()].some(r=>r.pp===A.o&&!r.m):(A.kind==='ped'?peds:cars).includes(A.o))))P.aim=null;
-  P.aimT-=dt;if(P.aimT<=0){P.aimT=.1;P.aim=!(W.gun||W.thrown)||over||(foot&&P.downT>0)?null:foot?findTarget(P.x,P.z,[P.h],K('r')?1.1:.7,W.range,null):findTarget(c.x,c.z,[c.h+Math.PI/2,c.h-Math.PI/2],.8,W.range,c)}
-  if(foot&&P.aim&&K('r')&&ctl&&P.downT<=0){P.h+=wrapA(Math.atan2(P.aim.o.x-P.x,P.aim.o.z-P.z)-P.h)*Math.min(1,dt*12);P.p.g.rotation.y=P.h}
+  P.aimT-=dt;if(P.ads){P.aim=freeHeli(W)}else if(P.aimT<=0){P.aimT=.1;P.aim=!(W.gun||W.thrown)||over||(foot&&P.downT>0)?null:foot?findTarget(P.x,P.z,[P.h],K('r')?1.1:.7,W.range,null):findTarget(c.x,c.z,[c.h+Math.PI/2,c.h-Math.PI/2],.8,W.range,c)}
+  if(foot&&P.aim&&K('r')&&!P.ads&&ctl&&P.downT<=0){P.h+=wrapA(Math.atan2(P.aim.o.x-P.x,P.aim.o.z-P.z)-P.h)*Math.min(1,dt*12);P.p.g.rotation.y=P.h}
   if(W.gun&&ctl&&(P.trig||(W.auto&&K('f')))&&P.fireT<=0&&!(foot&&P.downT>0)&&!(c&&c.kit==='fire'))playerShoot();
   gunMesh.visible=foot&&!!W.gun;batMesh.visible=foot&&P.wpn==='bat';gunMesh.scale.y=W.len||.3;
-  if(foot&&W.gun&&P.downT<=0&&(K('r')||P.fireT>-.4))P.p.rA.rotation.x=-1.5}
+  if(foot&&W.gun&&P.downT<=0&&(K('r')||P.ads||P.fireT>-.4))P.p.rA.rotation.x=-1.5-(P.ads?cam.pitch*.8:0)}
 // at 3+ stars, chasing cops fire at you when they have a clear line
 function policeFire(dt){const P=player;if(!started||over||P.wanted<3)return;const T=focus();
   for(const c of cars){if(c.kind!=='police'||!c.chase||c.wreck)continue;c.gunT=(c.gunT==null?rnd(.4,1.4):c.gunT)-dt;if(c.gunT>0)continue;c.gunT=rnd(.9,1.6);
@@ -870,7 +915,7 @@ function policeFire(dt){const P=player;if(!started||over||P.wanted<3)return;cons
 // ---------- grenades, shattering glass, cover (more weapons code)
 const nades=[],nadeG=new THREE.SphereGeometry(.16,8,6),nadeM=LM('#3d5a2a');
 function throwGrenade(){const P=player;if(!started||over||P.mode!=='foot'||P.downT>0||P.ride==='in'||P.ride==='fun'||P.fireT>0)return;if(!(P.guns.grenade>0)){toast('Out of grenades');return}
-  P.guns.grenade--;P.fireT=.8;P.punchT=.28;const A=P.aim,h=A?Math.atan2(A.o.x-P.x,A.o.z-P.z):P.h,d=A?clamp(Math.hypot(A.o.x-P.x,A.o.z-P.z),4,26):16;P.h=h;
+  P.guns.grenade--;P.fireT=.8;P.punchT=.28;const A=P.ads?null:P.aim,h=P.ads?cam.aimYaw:A?Math.atan2(A.o.x-P.x,A.o.z-P.z):P.h,d=P.ads?nadeDist():A?clamp(Math.hypot(A.o.x-P.x,A.o.z-P.z),4,26):16;P.h=h;
   const y0=groundH(P.x,P.z)+P.y+1.6,vy=6.5,tf=(vy+Math.sqrt(vy*vy+2*20*Math.max(.2,y0-.2)))/20,v=d/tf,m=new THREE.Mesh(nadeG,nadeM);m.castShadow=true;scene.add(m);
   nades.push({m,x:P.x+Math.sin(h)*.6,z:P.z+Math.cos(h)*.6,y:y0,vx:Math.sin(h)*v,vz:Math.cos(h)*v,vy,t:2.2});blip(400,.06,'triangle',.06)}
 function nadeTick(dt){for(const g of nades.slice()){g.t-=dt;g.vy-=20*dt;g.x+=g.vx*dt;g.y+=g.vy*dt;g.z+=g.vz*dt;
@@ -899,10 +944,85 @@ function unshatter(c){if(!c.glassBroken)return;c.glassBroken=false;for(const o o
 // is the crouching player hidden from a shooter at (sx,sz) by a wall or a car right next to them?
 function covered(sx,sz){const P=player;if(!P.crouch||P.mode!=='foot')return false;const dx=sx-P.x,dz=sz-P.z,d=Math.hypot(dx,dz)||1;
   for(const k of[.8,1.4,2]){const x=P.x+dx/d*k,z=P.z+dz/d*k;if(inWall(x,z))return true;for(const c of cars){if(c.wreck||Math.abs(c.x-x)>3||Math.abs(c.z-z)>3)continue;const[lx,lz]=local(c,x,z);if(Math.abs(lx)<1.1&&Math.abs(lz)<2.3)return true}}return false}
-function scope(dt){const P=player,A=P.aim,h=P.h,ey=groundH(P.x,P.z)+P.y+1.75;if(!P.scoped){P.scoped=true;document.body.classList.add('scope')}P.p.g.visible=false;
+function scope(dt){const P=player,A=P.aim,h=P.ads?cam.aimYaw:P.h,ey=groundH(P.x,P.z)+P.y+1.75;if(P.ads){P.h=h;P.p.g.rotation.y=h}if(!P.scoped){P.scoped=true;document.body.classList.add('scope')}P.p.g.visible=false;
   camera.position.set(P.x+Math.sin(h)*.4,ey,P.z+Math.cos(h)*.4);
-  if(A)camera.lookAt(A.o.x,A.kind==='ped'?groundH(A.o.x,A.o.z)+(A.o.y||0)+1.2:A.kind==='heli'?A.o.y:(A.o.y||0)+1.2,A.o.z);else camera.lookAt(P.x+Math.sin(h)*60,ey,P.z+Math.cos(h)*60);
-  if(Math.abs(camera.fov-22)>.1){camera.fov+=(22-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix()}cam.yaw=h}
+  if(P.ads)camera.lookAt(P.x+Math.sin(h)*60,ey+Math.tan(cam.pitch)*60,P.z+Math.cos(h)*60);else if(A)camera.lookAt(A.o.x,A.kind==='ped'?groundH(A.o.x,A.o.z)+(A.o.y||0)+1.2:A.kind==='heli'?A.o.y:(A.o.y||0)+1.2,A.o.z);else camera.lookAt(P.x+Math.sin(h)*60,ey,P.z+Math.cos(h)*60);
+  const zf=P.ads?cam.zoom:22;if(Math.abs(camera.fov-zf)>.1){camera.fov+=(zf-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix()}cam.yaw=h}
+
+// ---------- character creator: on a new game, and the barber chair at THREADS. The camera swings round to face you; drag (or A/D) to turn.
+const cre={open:false,mode:'new',orig:null,rot:0,drag:false};
+const CRE_SKIN=['#ffdbac','#f1c9a5','#e0ac85','#c68642','#a0673c','#8d5524','#5a3a22','#3b2414'],CRE_HAIR=['#111111','#2a1a12','#6b4226','#a33a2a','#d9b26f','#f3e3b0','#8a8a8a','#ff2e88','#29c7e8','#3ddc84'],
+  CRE_COL=['#ff2e88','#e63946','#ff7a1a','#ffd23f','#3ddc84','#2a9d8f','#29c7e8','#1d7fd6','#7b3fd6','#f3f3f3','#8a8a8a','#1b1b1f'],CRE_PANTS=['#1d2440','#151515','#a89268','#3b5a8a','#5a3a20','#2b3d2b','#8a8a8a','#f3f3f3'];
+const CRE_NAMES={short:'Short',bald:'Bald',long:'Long',mohawk:'Mohawk',afro:'Afro',bun:'Bun',spiky:'Spiky',none:'None',stubble:'Stubble',full:'Full beard',moustache:'Moustache',shades:'Shades',specs:'Specs',tee:'T-shirt',hoodie:'Hoodie',tank:'Tank top',jacket:'Jacket',long2:'Trousers',shorts:'Shorts'};
+// what the barber charges per part you change
+const CRE_PRICE=[['body',['skin','ht','bw'],250],['hair',['hs','hair'],40],['face',['beard','gl'],30]];
+function lookDesc(L){return[CRE_NAMES[L.hs]+' hair',L.beard!=='none'?CRE_NAMES[L.beard].toLowerCase():'',CRE_NAMES[L.top].toLowerCase(),L.bot==='shorts'?'shorts':'',L.acc!=='none'?L.acc:''].filter(Boolean).join(' · ')}
+function creCost(){if(cre.mode!=='barber')return 0;const L=player.look,o=cre.orig;let c=0;for(const[,ks,p]of CRE_PRICE)if(ks.some(k=>L[k]!==o[k]))c+=p;return c}
+function creOpen(mode){const P=player;if(P.mode!=='foot'||P.ride)return;cre.open=true;cre.mode=mode;cre.orig={...P.look};cre.rot=0;P.h=creFace();for(const k in keys)keys[k]=false;P.ads=false;
+  if(document.pointerLockElement)document.exitPointerLock();document.body.classList.add('cre');$('#cre').classList.add('show');
+  $('#creT').textContent=mode==='new'?'CREATE YOUR CHARACTER':'BARBER CHAIR';$('#creX').hidden=mode==='new';creRender();setTimeout(()=>{const b=$('#creOk');if(b)b.focus()},50)}
+function creClose(ok){const P=player;if(!cre.open)return;if(ok&&cre.mode==='barber'){const c=creCost();if(c>P.money){toast('Not enough cash');blip(180,.25,'sawtooth',.08);return}
+    P.money-=c;if(c){toast(`Fresh look! -$${c}`);blip(880,.09,'triangle',.15);blip(1320,.14,'triangle',.15,.08)}}
+  if(!ok)wear(cre.orig);cre.open=false;document.body.classList.remove('cre');$('#cre').classList.remove('show');if(ok&&cre.mode==='new')toast('Welcome to Blockville!');saveGame()}
+function creRender(){const L=player.look,nw=cre.mode==='new',row=(k,list,names)=>`<div class="crow">${list.map(v=>`<button type="button" data-k="${k}" data-v="${v}" class="${L[k]===v?'on':''}">${names?names[v]||v:v}</button>`).join('')}</div>`,
+  sw=(k,list)=>`<div class="crow">${list.map(c=>`<button type="button" class="sw${L[k]===c?' on':''}" data-k="${k}" data-v="${c}" style="background:${c}" aria-label="${k} ${c}"></button>`).join('')}</div>`,
+  rng=(k,a,b,lab)=>`<label class="lbl">${lab}</label><input type="range" data-k="${k}" min="${a}" max="${b}" step=".01" value="${L[k]}">`;
+  let h=`<p class="lbl">Skin</p>${sw('skin',CRE_SKIN)}${rng('ht',.88,1.12,'Height')}${rng('bw',.8,1.25,'Build')}
+    <p class="lbl">Hair</p>${row('hs',LOOKE.hs,CRE_NAMES)}${sw('hair',CRE_HAIR)}<p class="lbl">Face</p>${row('beard',LOOKE.beard,CRE_NAMES)}${row('gl',LOOKE.gl,CRE_NAMES)}`;
+  if(nw)h+=`<p class="lbl">Top</p>${row('top',['tee','hoodie','tank'],CRE_NAMES)}${sw('shirt',CRE_COL)}<p class="lbl">Trousers</p>${row('bot',['long','shorts'],{long:'Trousers',shorts:'Shorts'})}${sw('pants',CRE_PANTS)}<p class="lbl">Shoes</p>${sw('shoe',['#1b1b1f','#f3f3f3','#e63946','#1d7fd6'])}`;
+  $('#creL').innerHTML=h;const c=creCost();$('#creS').textContent=nw?'Pick a look. You can change your hair and face later at the barber chair in THREADS, and buy more clothes there.':`Body $250 · hair $40 · face $30 · you have $${player.money.toLocaleString('en-US')}`;
+  $('#creOk').textContent=nw?"Let's go":c?`Pay $${c}`:'Done'}
+function creSet(k,v){if(LOOKN[k])v=+v;wear({[k]:v});if(LOOKN[k]){const c=creCost();$('#creOk').textContent=cre.mode==='new'?"Let's go":c?`Pay $${c}`:'Done'}else creRender()}
+function creRandom(){const nw=cre.mode==='new',o={skin:pick(CRE_SKIN),hair:pick(CRE_HAIR.slice(0,7)),hs:pick(LOOKE.hs),beard:Math.random()<.35?pick(['stubble','full','moustache']):'none',gl:Math.random()<.2?pick(['shades','specs']):'none',ht:+rnd(.92,1.08).toFixed(2),bw:+rnd(.85,1.2).toFixed(2)};
+  if(nw)Object.assign(o,{shirt:pick(CRE_COL),pants:pick(CRE_PANTS),top:pick(['tee','tee','hoodie','tank']),bot:Math.random()<.25?'shorts':'long',shoe:pick(['#1b1b1f','#f3f3f3','#e63946','#1d7fd6'])});wear(o);creRender();blip(660,.05,'square',.06)}
+function creKey(k){if(k==='escape'){creClose(cre.mode==='new');return}if(k==='enter'){creClose(true);return}if(k==='r'){creRandom();return}
+  if(k==='a'||k==='arrowleft')cre.rot+=.35;else if(k==='d'||k==='arrowright')cre.rot-=.35}
+// the heading with the most room in front of you (no walls or cars), so the camera can stand there
+function creFace(){const P=player,gy=groundH(P.x,P.z)+P.y;let best=P.h,bd=-1;
+  for(let k=0;k<16;k++){const a=P.h+k*Math.PI/8;let d=0;for(;d<7;d+=.5){const x=P.x+Math.sin(a)*d,z=P.z+Math.cos(a)*d;if(inWallY(x,z,gy+1.3)||cars.some(c=>!c.wreck&&Math.hypot(c.x-x,c.z-z)<2.2))break}if(d>bd+.01){bd=d;best=a}}return best}
+function creCam(dt){const P=player,a=P.h+cre.rot,narrow=innerWidth<=700,dist=narrow?6.6:3.6,gy=groundH(P.x,P.z)+P.y,fx=Math.sin(a),fz=Math.cos(a),rx=Math.cos(a),rz=-Math.sin(a),off=narrow?0:.85;
+  tmp.set(P.x+fx*dist,gy+(narrow?1.3:1.35),P.z+fz*dist);camera.position.lerp(tmp,1-Math.exp(-dt*8));camera.lookAt(P.x+rx*off,gy+(narrow?-.3:1.05),P.z+rz*off);
+  if(Math.abs(camera.fov-50)>.1){camera.fov+=(50-camera.fov)*Math.min(1,dt*6);camera.updateProjectionMatrix()}P.p.g.visible=true;P.p.g.rotation.y=P.h;swing(P.p,0,0)}
+$('#creL').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(b){creSet(b.dataset.k,b.dataset.v);blip(520,.04,'square',.05)}});
+$('#creL').addEventListener('input',e=>{const t=e.target;if(t.dataset&&t.dataset.k)creSet(t.dataset.k,t.value)});
+$('#creOk').addEventListener('click',()=>creClose(true));$('#creX').addEventListener('click',()=>creClose(false));$('#creR').addEventListener('click',creRandom);
+
+// ---------- mouse aiming: hold the right button for a shoulder camera and a crosshair; shots go where it points (no auto-aim)
+const mouse={l:false,r:false,sens:1,invY:false,noLock:false,touchT:-1e9,told:0};
+try{const m=JSON.parse(localStorage.getItem('blockville-mouse')||'{}');if(m.sens)mouse.sens=clamp(+m.sens||1,.3,3);mouse.invY=!!m.invY}catch(_){}
+function mouseSave(){try{localStorage.setItem('blockville-mouse',JSON.stringify({sens:mouse.sens,invY:mouse.invY}))}catch(_){}}
+const mouseLocked=()=>document.pointerLockElement===cv;
+const uiOpen=()=>phone.open||bigOpen||shop.open||mini.open||paused||!started||cre.open||document.body.classList.contains('photo');
+function mouseBtn(b,down){if(b===0){mouse.l=down;if(down){if(!keys.f)pressed('f');keys.f=true}else keys.f=false}else if(b===2)mouse.r=down}
+function mouseLook(mx,my){const P=player,k=.0022*mouse.sens*(P.scoped?camera.fov/62:1);
+  if(P.ads){cam.aimYaw-=mx*k;cam.pitch=clamp(cam.pitch-(mouse.invY?-my:my)*k,-.5,.65)}else{cam.drag=clamp(cam.drag-mx*k*1.2,-Math.PI,Math.PI);cam.mT=tAll}}
+// P.ads: aiming with the mouse. On foot with any weapon; in a car only with a gun (drive-by); not in the tank, plane or balloon.
+function adsTick(dt){const P=player,c=P.car,W=WEAP[P.wpn],foot=P.mode==='foot',was=P.ads;
+  P.ads=mouse.r&&!over&&!paused&&!uiOpen()&&!P.ride&&(foot?!P.swim&&!P.chute&&P.downT<=0:!!(c&&W.gun&&!c.tank&&!c.plane&&!c.balloon&&!c.wreck));
+  if(P.ads&&!was){cam.aimYaw=foot?cam.yaw:cam.yaw;cam.pitch=0;P.aim=null}
+  if(!P.ads&&was){cam.drag=foot?0:clamp(wrapA(cam.aimYaw-(c?c.h:P.h)),-Math.PI,Math.PI);cam.mT=tAll;if(arcLine)arcLine.visible=arcEnd.visible=false}
+  if(P.ads&&foot&&P.wpn==='grenade')drawArc();else if(arcLine.visible)arcLine.visible=arcEnd.visible=false}
+function shoulderCam(dt){const P=player,a=cam.aimYaw,fx=Math.sin(a),fz=Math.cos(a),rx=-Math.cos(a),rz=Math.sin(a),ey=groundH(P.x,P.z)+P.y+1.72+(P.crouch?-.4:0),back=P.sewer?2.4:3.5,side=.95;
+  tmp.set(P.x-fx*back+rx*side,ey+.35,P.z-fz*back+rz*side);
+  for(let s=1;s<=10;s++){const k=s/10;if(inWallY(P.x+(tmp.x-P.x)*k,P.z+(tmp.z-P.z)*k,ey)){const k2=Math.max(.1,(s-1.5)/10);tmp.x=P.x+(tmp.x-P.x)*k2;tmp.z=P.z+(tmp.z-P.z)*k2;break}}
+  camera.position.lerp(tmp,1-Math.exp(-dt*18));if(shake>0){camera.position.x+=rnd(-1,1)*shake*.5;camera.position.y+=rnd(-1,1)*shake*.5;shake=Math.max(0,shake-dt*1.5)}
+  camera.lookAt(P.x+fx*30+rx*side,ey+.12+Math.tan(cam.pitch)*30,P.z+fz*30+rz*side);cam.yaw=a;cam.drag=0;
+  const fov=P.wpn==='grenade'?58:50;if(Math.abs(camera.fov-fov)>.1){camera.fov+=(fov-camera.fov)*Math.min(1,dt*8);camera.updateProjectionMatrix()}}
+// where the crosshair points on the ground plane: the first person, car or wall along the camera's line of sight. Returns the heading from (ox,oz) to it.
+const tmp2=new THREE.Vector3();
+function adsDir(ox,oz,range,skip){camera.getWorldDirection(tmp2);const l=Math.hypot(tmp2.x,tmp2.z)||1,dx=tmp2.x/l,dz=tmp2.z/l,cx=camera.position.x,cz=camera.position.z,r=rayHit(cx,cz,dx,dz,range+8,skip),
+  t=Math.max(r.t,Math.hypot(ox-cx,oz-cz)+4);return Math.atan2(cx+dx*t-ox,cz+dz*t-oz)}
+// the police helicopter counts as aimed at when it sits under the crosshair
+function freeHeli(W){if(!(W.gun)||!(heli.state==='in'||heli.state==='hover'))return null;const P=player,f=focus();if(Math.hypot(heli.x-f.x,heli.z-f.z)>W.range+10)return null;
+  tmp.set(heli.x,heli.y,heli.z).project(camera);return tmp.z<1&&Math.abs(tmp.x)<.12&&Math.abs(tmp.y)<.16?{o:heli,kind:'heli'}:null}
+// grenades: mouse up throws farther; a dotted arc shows the flight and a ring the landing spot
+const nadeDist=()=>clamp(15+cam.pitch*28,4,30);
+const arcLine=new THREE.Line(new THREE.BufferGeometry().setAttribute('position',new THREE.BufferAttribute(new Float32Array(26*3),3)),new THREE.LineDashedMaterial({color:0xffd23f,dashSize:.35,gapSize:.25,depthTest:false,transparent:true}));
+const arcEnd=new THREE.Mesh(new THREE.RingGeometry(.7,.95,20),new THREE.MeshBasicMaterial({color:0xffd23f,side:THREE.DoubleSide,depthTest:false,transparent:true,opacity:.85}));
+arcLine.visible=arcEnd.visible=false;arcLine.frustumCulled=false;arcLine.renderOrder=arcEnd.renderOrder=5;arcEnd.rotation.x=-Math.PI/2;scene.add(arcLine,arcEnd);
+function drawArc(){const P=player,h=cam.aimYaw,d=nadeDist(),y0=groundH(P.x,P.z)+P.y+1.6,vy=6.5,tf=(vy+Math.sqrt(vy*vy+2*20*Math.max(.2,y0-.2)))/20,v=d/tf,x0=P.x+Math.sin(h)*.6,z0=P.z+Math.cos(h)*.6,a=arcLine.geometry.attributes.position;
+  for(let i=0;i<26;i++){const t=tf*i/25;a.setXYZ(i,x0+Math.sin(h)*v*t,y0+vy*t-10*t*t,z0+Math.cos(h)*v*t)}a.needsUpdate=true;arcLine.computeLineDistances();arcLine.visible=true;
+  const ex=x0+Math.sin(h)*v*tf,ez=z0+Math.cos(h)*v*tf;arcEnd.position.set(ex,groundH(ex,ez)+.12,ez);arcEnd.visible=true}
 
 // ---------- pickups: ammo crates and health packs, back 30 s after you take one
 const ammoTex=canvasTex(64,64,g=>{g.fillStyle='#ffd23f';g.beginPath();g.arc(32,32,28,0,7);g.fill();g.lineWidth=4;g.strokeStyle='#5a4300';g.stroke();g.fillStyle='#3a2b00';
@@ -1505,7 +1625,7 @@ function trainPrompt(){const P=player,T=train;
   for(let i=0;i<STA.length;i++){const st=STA[i];if(Math.hypot(st.gx-P.x,st.gz-P.z)<5)return T.state==='dwell'&&T.at===i?`${st.name} STATION · step on the ring to board`:`${st.name} STATION · next train in ${trainEta(st)} s`}return''}
 
 // ---------- per-frame player
-function stepPlayer(dt){const P=player,ctl=!over;wantedCD-=dt;
+function stepPlayer(dt){const P=player,ctl=!over;wantedCD-=dt;adsTick(dt);
   if(over){over.t-=dt;if(over.t<=0)respawn()}
   if(P.mode==='car'){const c=P.car,thr=ctl?Math.max(K('w','arrowup')?1:0,pad.rt):0,brk=ctl?Math.max(K('s','arrowdown')?1:0,pad.lt):0,str=ctl?clamp((K('a','arrowleft')?1:0)-(K('d','arrowright')?1:0)-pad.lx,-1,1):0;
     c.boost=!!(ctl&&thr&&c.tune&&c.tune.nos&&K('shift')&&c.nitro>.02);if(c.balloon)balloonFly(c,thr,brk,str,dt,ctl);else if(c.plane)fly(c,thr,brk,str,dt,ctl);else drive(c,thr,brk,str,(ctl&&K(' '))||!ctl,dt);P.thr=thr;
@@ -1518,7 +1638,8 @@ function stepPlayer(dt){const P=player,ctl=!over;wantedCD-=dt;
     else if(ctl){const turn=clamp((K('a','arrowleft')?1:0)-(K('d','arrowright')?1:0)-pad.lx,-1,1),mv=clamp((K('w','arrowup')?1:0)-(K('s','arrowdown')?1:0)-pad.ly,-1,1);
       P.still=mv||turn?0:(P.still||0)+dt;
       if(P.chute){P.h+=turn*1.6*dt;P.x+=Math.sin(P.h)*6.5*dt;P.z+=Math.cos(P.h)*6.5*dt;swing(P.p,0,0)}
-      else{P.h+=turn*3.3*dt;const jetAir=P.jet&&P.y>.6&&!P.swim,sp=mv*(P.swim?(K('shift')?3.6:2.6):jetAir?10:(K('shift')?8.5:4.8))*(mv<0?.55:1);P.x+=Math.sin(P.h)*sp*dt;P.z+=Math.cos(P.h)*sp*dt;
+      else{const jetAir=P.jet&&P.y>.6&&!P.swim;let sp;if(P.ads){P.h+=wrapA(cam.aimYaw-P.h)*Math.min(1,dt*20);sp=mv*(jetAir?7:3.4)*(mv<0?.8:1);const ss=turn*(jetAir?7:3.1);P.x+=Math.cos(P.h)*ss*dt;P.z-=Math.sin(P.h)*ss*dt;if(!sp&&ss)sp=Math.abs(ss)}
+        else{P.h+=turn*3.3*dt;sp=mv*(P.swim?(K('shift')?3.6:2.6):jetAir?10:(K('shift')?8.5:4.8))*(mv<0?.55:1)}P.x+=Math.sin(P.h)*(P.ads?mv*(jetAir?7:3.4)*(mv<0?.8:1):sp)*dt;P.z+=Math.cos(P.h)*(P.ads?mv*(jetAir?7:3.4)*(mv<0?.8:1):sp)*dt;
         const g0=groundH(P.x,P.z);if(K(' ')&&!P.swim&&P.y<=floorAt(P.x,P.z,g0+P.y)-g0+.01)P.vy=6.5;P.ph+=Math.abs(sp)*dt*(P.swim?3:2.2);swing(P.p,P.ph,sp?(Math.abs(sp)>6?1:.65):0);
         if(P.swim){P.p.lA.rotation.x=Math.sin(P.ph)*2.4;P.p.rA.rotation.x=-Math.sin(P.ph)*2.4;if(sp&&Math.random()<.25)splash(P.x,P.z,1)}}}
     // height: the ground, or a roof / deck you are standing on (floorAt); a hard landing hurts unless the parachute is open
@@ -1585,12 +1706,13 @@ function stepWorld(dt){trainTick(dt);nadeTick(dt);funTick(dt);armyTick(dt);jetTi
     if(peds.filter(o=>!o.dead).length<PEDS){const q=walkPoint();if(Math.hypot(q.x-T.x,q.z-T.z)>60){const o=newPed(q.x,q.z);Object.assign(o,{i:q.i,j:q.j,c:(q.c+1)%4})}}}}
 
 // ---------- camera, HUD, minimap
-const cam={yaw:SPAWN.h,drag:0,far:false,dragging:false},tmp=new THREE.Vector3();
-function camTick(dt){const P=player,car=P.mode==='car',T=focus();if(P.ride==='fun'){funCam(dt);return}
-  const sc=!car&&P.wpn==='sniper'&&K('r')&&!over&&P.downT<=0&&!P.ride&&!paused;if(sc){scope(dt);return}
+const cam={yaw:SPAWN.h,drag:0,far:false,dragging:false,aimYaw:0,pitch:0,mT:-9,zoom:22},tmp=new THREE.Vector3();
+function camTick(dt){const P=player,car=P.mode==='car',T=focus();if(cre.open){creCam(dt);return}if(P.ride==='fun'){funCam(dt);return}
+  const sc=!car&&P.wpn==='sniper'&&(K('r')||P.ads)&&!over&&P.downT<=0&&!P.ride&&!paused;if(sc){scope(dt);return}
+  if(P.ads&&!car){shoulderCam(dt);return}
   if(over&&over.why==='WASTED'&&spectate(dt))return;if(spec.id){spec.id='';setT('#spec','')}
-  if(car&&cam.fp&&!T.plane){hoodCam(T,dt);return}if(P.scoped){P.scoped=false;document.body.classList.remove('scope');if(P.mode==='foot'&&!P.ride)P.p.g.visible=true}if(!cam.dragging&&!pad.rx)cam.drag*=Math.exp(-1.2*dt);
-  cam.yaw+=wrapA(T.h+cam.drag-cam.yaw)*Math.min(1,dt*(car?3.2:4.5));
+  if(car&&cam.fp&&!T.plane){hoodCam(T,dt);return}if(P.scoped){P.scoped=false;document.body.classList.remove('scope');if(P.mode==='foot'&&!P.ride)P.p.g.visible=true}if(!cam.dragging&&!pad.rx&&!(mouseLocked()&&(tAll-cam.mT<2.5||car&&T.tank)))cam.drag*=Math.exp(-1.2*dt);
+  if(P.ads&&car)cam.yaw=cam.aimYaw;else cam.yaw+=wrapA(T.h+cam.drag-cam.yaw)*Math.min(1,dt*(car?3.2:4.5));
   const pl=car&&(T.plane||T.balloon),d=pl?(cam.far?28:17):car?(cam.far?17:10.5):P.sewer?4.5:(cam.far?11:6.5),hh=pl?(cam.far?9:5.5):car?(cam.far?7:4.3):P.sewer?1.9:(cam.far?5.5:3.1),ty=car?T.y:groundH(T.x,T.z)+P.y;
   tmp.set(T.x-Math.sin(cam.yaw)*d,ty+hh,T.z-Math.cos(cam.yaw)*d);
   for(let s=1;s<=10;s++){const k=s/10;if(inWallY(T.x+(tmp.x-T.x)*k,T.z+(tmp.z-T.z)*k,ty+hh*k)){const k2=Math.max(.15,(s-1.5)/10);tmp.x=T.x+(tmp.x-T.x)*k2;tmp.z=T.z+(tmp.z-T.z)*k2;break}}
@@ -1621,7 +1743,7 @@ function hudTick(){const P=player;setT('#money','$'+P.money.toLocaleString('en-U
   const A=P.aim&&!over?P.aim:null;let rs='none';
   if(A){tmp.set(A.o.x,A.kind==='ped'?groundH(A.o.x,A.o.z)+A.o.y+1.1:(A.o.y||0)+1.2,A.o.z).project(camera);
     if(tmp.z<1){rs='block';$('#reticle').style.transform=`translate(${(tmp.x+1)/2*innerWidth}px,${(1-tmp.y)/2*innerHeight}px) translate(-50%,-50%)`}}
-  setS('#reticle','display',rs)}
+  setS('#reticle','display',rs);setS('#xhair','display',P.ads&&!P.scoped&&!over?'block':'none')}
 const map=$('#map'),mx=map.getContext('2d'),MS=180,MR=(ISL.x1+LIMIT+24)/2,MCX=(ISL.x1-LIMIT)/2,ms=MS/(2*MR),M=(x,z)=>[(-(x-MCX)+MR)*ms,(-z+MR)*ms];mx.scale(2,2);
 const BGS=6,bg=document.createElement('canvas');bg.width=bg.height=MS*BGS;{const b=bg.getContext('2d');b.scale(BGS,BGS);b.fillStyle='#55703f';b.fillRect(0,0,MS,MS);
   for(let i=0;i<N;i++)for(let j=0;j<N;j++){const[a,c]=M(blockC(i)+SW/2,blockC(j)+SW/2);b.fillStyle=grid[i][j]==='park'?'#6aa553':DISTRICTS[districtOf(i,j)].map;b.fillRect(a,c,SW*ms,SW*ms)}
@@ -1832,7 +1954,7 @@ function buildRibbon(p){const n=p.length,W=.6,pos=new Float32Array(n*6),sv=new F
   ribbon.geometry.dispose();ribbon.geometry=g}
 
 // ---------- places: gun store, hospital, police station (walk in) and paint & repair (drive in)
-const shop={open:false,pl:null,items:[]},SHOPSUB={clothes:'Change your look. Other players see it online.',safe:'A place of your own. Sleep here to skip to morning, heal up and save.',wash:'A car wash that makes money while you play. Earnings pile up for 8 game hours.',club:'The busiest club in town. Earnings pile up for 8 game hours.',taco:'A little taco stand by the water. Earnings pile up for 8 game hours.',paint:'Repairs, a new colour and performance parts for the car you are in.',gun:'Guns and ammo. Aim locks on by itself: F fires, hold R to turn toward the target.',hospital:'Get patched up, or take an ambulance shift.',police:'Settle your fines, or sign up for vigilante work.',dealer:'Cars that are yours to keep. They wait at your home lot, where you started (3 spaces).'};
+const shop={open:false,pl:null,items:[]},SHOPSUB={clothes:'Change your look, or take the barber chair in the back. Other players see it online.',safe:'A place of your own. Sleep here to skip to morning, heal up and save.',wash:'A car wash that makes money while you play. Earnings pile up for 8 game hours.',club:'The busiest club in town. Earnings pile up for 8 game hours.',taco:'A little taco stand by the water. Earnings pile up for 8 game hours.',paint:'Repairs, a new colour and performance parts for the car you are in.',gun:'Guns and ammo. Aim locks on by itself: F fires, hold R to turn toward the target.',hospital:'Get patched up, or take an ambulance shift.',police:'Settle your fines, or sign up for vigilante work.',dealer:'Cars that are yours to keep. They wait at your home lot, where you started (3 spaces).'};
 function placesTick(dt){const P=player,T=focus();
   for(const pl of PLACES){pl.ring.material.opacity=.55+.35*Math.sin(tAll*4);pl.badge.position.y=2.6+Math.sin(tAll*3+pl.i)*.15;if(over)continue;
     const d=Math.hypot(pl.dx-T.x,pl.dz-T.z);
@@ -2058,6 +2180,13 @@ const OUTFIT={shirts:[['Magenta','#ff2e88'],['Teal','#2a9d8f'],['Gold','#ffd23f'
   pants:[['Navy','#1d2440'],['Black','#151515'],['Khaki','#a89268'],['Denim','#3b5a8a']],hats:[['No hat','none',0],['Black cap','cap',80,'#1b1b1f'],['Gold cap','cap',80,'#ffd23f'],['Red beanie','beanie',80,'#e63946']]};
 function wear(o){const P=player;Object.assign(P.look,o);setLook(P.p,P.look);if(P.car&&P.car.m.rider)setLook(P.car.m.rider,P.look)}
 function clothesItems(it){const L=player.look;
+  it.push({n:'Barber chair',d:'Hair, beard, glasses, skin, height and build',p:0,go:'SIT',f:()=>{closeShop();creOpen('barber')}});
+  for(const[n,t,p,c]of[['T-shirt','tee',0],['Hoodie','hoodie',120],['Tank top','tank',40],['Black jacket','jacket',250,'#2b2d42'],['Red jacket','jacket',250,'#b3122e'],['Denim jacket','jacket',220,'#3b5a8a']]){const on=L.top===t&&(t!=='jacket'||L.jk===c);
+    it.push({n,d:on?'You are wearing it':t==='jacket'?'Over your shirt':t==='hoodie'?'In your shirt colour, hood up for the cameras':'Cool in the summer heat',p,off:on,go:'FREE',ok:'Looking sharp',f:()=>wear(c?{top:t,jk:c}:{top:t})})}
+  for(const[n,b,p]of[['Long trousers','long',0],['Shorts','shorts',40]]){const on=(L.bot||'long')===b;it.push({n,d:on?'You are wearing them':'Same colour as your trousers',p,off:on,go:'FREE',ok:'Looking sharp',f:()=>wear({bot:b})})}
+  for(const[n,c,p]of[['Black sneakers','#1b1b1f',70],['White sneakers','#f3f3f3',70],['Red sneakers','#e63946',90],['Gold sneakers','#ffd23f',150]]){const on=L.shoe===c;it.push({n,d:on?'You are wearing them':'Fresh out of the box',p,off:on,ok:'Fresh kicks',f:()=>wear({shoe:c})})}
+  for(const[n,g,p]of[['No glasses','none',0],['Shades','shades',60],['Specs','specs',60]]){const on=(L.gl||'none')===g;it.push({n,d:on?'You are wearing it':'Look the part',p,off:on,go:'FREE',ok:'Nice',f:()=>wear({gl:g})})}
+  for(const[n,a,p]of[['No extras','none',0],['Gold chain','chain',500],['Backpack','backpack',90]]){const on=(L.acc||'none')===a;it.push({n,d:on?'You are wearing it':a==='chain'?'Real gold. Probably.':a==='backpack'?'In your jacket colour':'Take it off',p,off:on,go:'FREE',ok:'Nice',f:()=>wear({acc:a})})}
   for(const[n,c]of OUTFIT.shirts)it.push({n:n+' shirt',d:L.shirt===c?'You are wearing it':'Cotton, fits well',p:60,off:L.shirt===c,ok:'Looking sharp',f:()=>wear({shirt:c})});
   for(const[n,c]of OUTFIT.pants)it.push({n:n+' trousers',d:L.pants===c?'You are wearing them':'Comfy for running from the cops',p:50,off:L.pants===c,ok:'Looking sharp',f:()=>wear({pants:c})});
   for(const[n,h,p,c]of OUTFIT.hats){const on=L.hat===h&&(h==='none'||L.hatCol===c);it.push({n,d:on?'You are wearing it':h==='none'?'Take your hat off':'Other players see it online',p,off:on,go:'FREE',ok:h==='none'?'Hat off':'Nice hat',f:()=>wear({hat:h,hatCol:c||L.hatCol})})}}
@@ -2237,16 +2366,16 @@ function cvrDone(win,msg){const C=net.cvr;if(!C)return;net.cvr=null;setS('#job',
   else if(msg)toast(msg);if(C.me==='rob'){player.wanted=0;player.seenT=0}}
 function modesHTML(){return`<p class="lbl">Start for everyone</p><div class="chips">${Object.keys(RACES).map(id=>`<button data-mode="race:${id}">Race: ${RACES[id].name}</button>`).join('')}<button data-mode="cvr">Cops &amp; Robbers</button><button data-mode="dm">Deathmatch</button><button data-mode="tdm">Team deathmatch</button></div>`}
 function boardHTML(){const rows=Object.entries(net.board).sort((a,b)=>b[1].pts-a[1].pts);return rows.length?'<p class="lbl">Scoreboard</p><table>'+rows.map(([n,b])=>`<tr><td>${esc(n)}</td><td>${b.pts} pts · best jump ${b.air.toFixed(1)} s</td></tr>`).join('')+'</table>':''}
-const lookStr=()=>{const L=player.look;return[L.shirt,L.pants,L.hat,L.hatCol].join('|')};
+const lookStr=()=>{const L=player.look;return LOOKF.map(k=>L[k]).join('|')};
 function remoteExtra(r,m){r.cp=num(m.cp,-1e6,1e8);r.rid=m.rid|0;r.cop=!!m.cop;r.rob=!!m.rob;
-  if(typeof m.lk==='string'&&m.lk!==r.lk){r.lk=m.lk;const[a,b,c,d]=m.lk.split('|'),ok=v=>/^#[0-9a-f]{6}$/i.test(v||'');if(ok(a)&&ok(b))setLook(r.p,{shirt:a,pants:b,hat:['cap','beanie'].includes(c)?c:'none',hatCol:ok(d)?d:'#1b1b1f'})}}
+  if(typeof m.lk==='string'&&m.lk!==r.lk){r.lk=m.lk.slice(0,300);const v=r.lk.split('|'),o={};LOOKF.forEach((k,i)=>{if(v[i]!=null)o[k]=v[i]});const L=cleanLook(o);r.look=L;setLook(r.p,L);if(r.m&&r.m.rider)setLook(r.m.rider,L)}}
 function cleanTune(t){const o={eng:0,brk:0,arm:0,nos:0};if(t&&typeof t==='object'){for(const[k,m]of[['eng',3],['brk',2],['arm',3],['nos',1],['neon',4],['spoil',1],['wheel',4]])o[k]=clamp(t[k]|0,0,m);o.plate=cleanPlate(t.plate)}return o}
 function loadExtra(sv){mis.done=clamp(sv.story|0,0,STORY.length);mis.hdone=clamp(sv.heists|0,0,HEISTS.length);player.armor=clamp(+sv.armor||0,0,100);kt.best=num(sv.kbest,0,3600);
   for(const i of Array.isArray(sv.pkg)?sv.pkg:[])if(PKG[i|0])pk.got.add(i|0);for(const id of Array.isArray(sv.ramp)?sv.ramp:[])if(RAMPS.some(q=>q.id===id))rm.done.add(id);for(const id of Array.isArray(sv.ach)?sv.ach:[])if(ACH.some(a=>a[0]===id))ach.got.add(id);secret.cave=!!sv.cave;if(secret.cave)caveOpened();if(sv.rbest&&typeof sv.rbest==='object')for(const id in RACES){const v=+sv.rbest[id];if(v>0)race.best[id]=v}
   for(const id of Array.isArray(sv.turfs)?sv.turfs:[]){const t=TURFS.find(t=>t.id===id);if(t)t.owner='you'}
   if(sv.props&&typeof sv.props==='object')for(const id in PROPS)if(sv.props[id])player.props[id]={bank:clamp(+sv.props[id].bank||0,0,PROPS[id].inc*8)};
   const L=sv.look,ok=v=>typeof v==='string'&&/^#[0-9a-f]{6}$/i.test(v);
-  if(L&&typeof L==='object'){if(ok(L.shirt))player.look.shirt=L.shirt;if(ok(L.pants))player.look.pants=L.pants;if(['none','cap','beanie'].includes(L.hat))player.look.hat=L.hat;if(ok(L.hatCol))player.look.hatCol=L.hatCol}}
+  if(L&&typeof L==='object')player.look=cleanLook(L,player.look);if(Array.isArray(sv.outfits))player.outfits=[0,1,2].map(i=>sv.outfits[i]&&typeof sv.outfits[i]==='object'?cleanLook(sv.outfits[i]):null)}
 
 // ---------- robberies & the bank heist
 // The three 24/7 stores can be held up with a loaded gun: stay at the till while the clerk empties it. The bank job ("The Big Score")
@@ -2402,7 +2531,7 @@ function eventsTick(dt){weatherTick(dt);worksTick(dt);roadblockTick(dt);crashTic
 // ---------- phone (T): texts, contacts, your garage, jobs, stats, photo mode, online play and settings
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const phone={open:false,view:'home',msgs:[],unread:0,textT:rnd(70,110),stats:{driven:0,walked:0,jumps:0,bestAir:0,smashed:0,fares:0,jobs:0,won:0,time:0,robbed:0}};
-const APPS=[['msgs','💬','Messages'],['contacts','📞','Contacts'],['story','🎬','Story'],['races','🏁','Races'],['garage','🚗','Garage'],['props','🏠','Property'],['jobs','💼','Jobs'],['online','🌐','Online'],['stats','📊','Stats'],['map','🗺️','Map'],['camera','📷','Camera'],['settings','⚙️','Settings']];
+const APPS=[['msgs','💬','Messages'],['contacts','📞','Contacts'],['story','🎬','Story'],['races','🏁','Races'],['garage','🚗','Garage'],['props','🏠','Property'],['jobs','💼','Jobs'],['online','🌐','Online'],['stats','📊','Stats'],['map','🗺️','Map'],['camera','📷','Camera'],['settings','⚙️','Settings'],['wardrobe','👕','Wardrobe']];
 function phoneText(from,text,act){phone.msgs.unshift({from,text,act,time:clockText()});if(phone.msgs.length>30)phone.msgs.pop();if(!(phone.open&&phone.view==='msgs'))phone.unread++;
   if(started){blip(1320,.07,'sine',.09);blip(1760,.09,'sine',.09,.09);toast('💬 '+from)}if(phone.open)renderPhone()}
 function togglePhone(o=!phone.open){phone.open=o;$('#phone').classList.toggle('open',o);if(o){phone.view='home';renderPhone()}}
@@ -2440,18 +2569,19 @@ function renderPhone(){const B=$('#phB'),P=player,v=phone.view;$('#phT').textCon
   else if(v==='races')h='<h3>Races</h3>'+(race.on?`<div class="msg"><b>${esc(race.R.name)}</b><p>${race.state==='start'?'Drive to the start line':'Racing'}</p><button data-quit="1">Quit race</button></div>`:'')+
     Object.entries(RACES).map(([id,R],i)=>`<button class="row" data-race="${id}"${race.on||busy()?' disabled':''}><kbd>${i+1}</kbd><span><b>${R.name}</b><small>${R.laps} lap${R.laps>1?'s':''} · win $${R.prize} · best ${race.best[id]?fmtT(race.best[id]):'none yet'}</small></span></button>`).join('')+
     '<p class="dim">Three rivals. Drive through every gold checkpoint. Online races are in the Online app.</p>';
+  else if(v==='wardrobe')h='<h3>Wardrobe</h3><p class="dim">Save what you are wearing to a slot and change into it anywhere.</p>'+P.outfits.map((o,i)=>`<div class="msg"><b>Outfit ${i+1}</b><small>${o?'saved':'empty'}</small><p>${o?lookDesc(o):'Nothing saved yet'}</p>${o?`<button data-wear="${i}">Wear it</button> `:''}<button data-wsave="${i}">Save current look</button></div>`).join('');
   else if(v==='props')h='<h3>Property</h3>'+PLACES.filter(q=>PROPS[q.id]).map(q=>{const o=P.props[q.id],R=PROPS[q.id];return`<div class="msg"><b>${q.name}</b><small>${o?'yours':'$'+R.price.toLocaleString('en-US')}</small><p>${o?(R.inc?`$${Math.floor(o.bank)} waiting to collect`:'Sleep here to skip to morning'):(R.inc?`For sale · earns $${R.inc} an hour`:'For sale · sleep, heal and save')}</p><button data-route="${q.id}">Set GPS</button></div>`}).join('')+
     `<div class="msg"><b>Gang turf</b><p>${TURFS.filter(t=>t.owner==='you').length} of ${TURFS.length} corners held · $40 an hour each. Green and purple blocks on the map belong to gangs.</p></div>`;
   else if(v==='online')h=onlineHTML();
   else if(v==='settings')h=`<h3>Settings</h3><label>Your name (online)<input id="phName" maxlength="16" value="${esc(net.name)}"></label>
     <p class="lbl">Radio</p><div class="chips">${STATIONS.map((s,i)=>`<button data-st="${i}" class="${i===station?'on':''}">${esc(s.name.replace('RADIO ',''))}</button>`).join('')}</div>
     <div class="chips"><button data-set="mute" class="${muted?'on':''}">Sound ${muted?'off':'on'}</button><button data-set="maprot" class="${mapV.rot?'on':''}">Map turns with you</button></div>
-    <p class="lbl">Graphics</p><div class="chips">${['low','med','high'].map(q=>`<button data-gfx="${q}" class="${gfx===q?'on':''}">${{low:'Low',med:'Medium',high:'High'}[q]}</button>`).join('')}<button data-set="fps" class="${showFps?'on':''}">FPS</button></div><p class="dim">City seed #${SEED}. A new game builds a new city.</p>`;
+    <p class="lbl">Graphics</p><div class="chips">${['low','med','high'].map(q=>`<button data-gfx="${q}" class="${gfx===q?'on':''}">${{low:'Low',med:'Medium',high:'High'}[q]}</button>`).join('')}<button data-set="fps" class="${showFps?'on':''}">FPS</button></div><p class="lbl">Mouse aim</p><div class="chips">${[['.6','Slow'],['1','Normal'],['1.6','Fast']].map(([v,n])=>`<button data-sens="${v}" class="${mouse.sens==+v?'on':''}">${n}</button>`).join('')}<button data-set="invy" class="${mouse.invY?'on':''}">Invert Y</button></div><p class="dim">City seed #${SEED}. A new game builds a new city.</p>`;
   B.innerHTML=h;$('#phN').textContent=phone.unread||'';$('#phN').style.display=phone.unread?'grid':'none'}
-function phoneSelect(n){const v=phone.view;if(v==='home'&&APPS[n])openApp(APPS[n][0]);else if(v==='contacts'&&CONTACTS[n])callContact(n);else if(v==='story'&&STORY[n]&&n<=mis.done&&!mis.on){misStart(n);togglePhone(false)}else if(v==='races'){const id=Object.keys(RACES)[n];if(id&&!busy())raceFromPhone(id)}else if(v==='jobs'){if(n===0){taxiToggle();return}const id=(JOBLIST[n-1]||[])[0];if(id){routeTo(id);togglePhone(false)}}}
+function phoneSelect(n){const v=phone.view;if(v==='wardrobe'){const o=player.outfits[n];if(o){wear(o);toast('Changed outfit');renderPhone()}return}if(v==='home'&&APPS[n])openApp(APPS[n][0]);else if(v==='contacts'&&CONTACTS[n])callContact(n);else if(v==='story'&&STORY[n]&&n<=mis.done&&!mis.on){misStart(n);togglePhone(false)}else if(v==='races'){const id=Object.keys(RACES)[n];if(id&&!busy())raceFromPhone(id)}else if(v==='jobs'){if(n===0){taxiToggle();return}const id=(JOBLIST[n-1]||[])[0];if(id){routeTo(id);togglePhone(false)}}}
 function openApp(id){if(id==='map'){togglePhone(false);openBig(true);return}if(id==='camera'){photoMode(true);return}phone.view=id;renderPhone()}
 $('#phB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const D=b.dataset;
-  if(D.app)openApp(D.app);else if(D.call)callContact(+D.call);else if(D.route){routeTo(D.route);togglePhone(false)}else if(D.taxi)taxiToggle()
+  if(D.app)openApp(D.app);else if(D.wear!=null){const o=player.outfits[+D.wear];if(o){wear(o);toast('Changed outfit')}renderPhone()}else if(D.wsave!=null){player.outfits[+D.wsave]=cleanLook(player.look);toast('Outfit saved');saveGame();renderPhone()}else if(D.cre){togglePhone(false);creOpen('barber')}else if(D.call)callContact(+D.call);else if(D.route){routeTo(D.route);togglePhone(false)}else if(D.taxi)taxiToggle()
   else if(D.msg){const m=phone.msgs[+D.msg];if(m&&m.act){m.act.f();togglePhone(false)}}
   else if(D.deliver){const o=player.owned[+D.deliver];if(o){if(player.mode!=='foot')toast('Get out of your car first');else if(!pay(150))toast('Delivery is $150');else toast(deliverCar(o))}renderPhone()}
   else if(D.locate){const o=player.owned[+D.locate];if(o&&cars.includes(o.car)){setWP(o.car.x,o.car.z);togglePhone(false)}}
@@ -2460,6 +2590,7 @@ $('#phB').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
   else if(D.set==='maprot'){mapV.rot=!mapV.rot;map.classList.toggle('rot',mapV.rot);renderPhone()}
   else if(D.mis!=null){misStart(+D.mis);togglePhone(false)}else if(D.heist!=null){misStart(+D.heist,'heist');togglePhone(false)}else if(D.race)raceFromPhone(D.race)
   else if(D.quit){if(mis.on)misFail('You quit');else if(race.on)raceEnd('Race abandoned');renderPhone()}
+  else if(D.sens){mouse.sens=+D.sens;mouseSave();renderPhone()}else if(D.set==='invy'){mouse.invY=!mouse.invY;mouseSave();renderPhone()}
   else if(D.gfx){setGfx(D.gfx);renderPhone()}else if(D.set==='fps'){showFps=!showFps;document.body.classList.toggle('fps',showFps);try{localStorage.setItem('blockville-fps',showFps?'1':'0')}catch(_){}renderPhone()}
   else if(D.mode)netMode(D.mode)
   else if(D.net)netAction(D.net)});
@@ -2743,7 +2874,7 @@ $('#bigmap').addEventListener('pointerdown',e=>{if(e.target.id==='bigmap')openBi
 // ---------- save game: money, guns, owned cars, clock, radio station and unique jumps, kept in this browser
 let lastSave='',saveT=3;
 function saveGame(){if(!started)return;const P=player,s=JSON.stringify({money:P.money,guns:P.guns,wpn:P.wpn,owned:P.owned.map(o=>({model:o.model,color:o.color,slot:o.slot,tune:o.tune})),
-  hour:Math.round(hour*10)/10,station,taxi:taxi.on?1:0,ramps:[...doneRamps],seed:SAVE_SEED,stats:phone.stats,story:mis.done,rbest:race.best,kbest:kt.best,turfs:TURFS.filter(t=>t.owner==='you').map(t=>t.id),props:player.props,look:player.look,heists:mis.hdone,armor:Math.round(player.armor||0),pkg:[...pk.got],ramp:[...rm.done],ach:[...ach.got],cave:secret.cave?1:0});if(s!==lastSave){lastSave=s;try{localStorage.setItem(SAVE,s)}catch(e){}}}
+  hour:Math.round(hour*10)/10,station,taxi:taxi.on?1:0,ramps:[...doneRamps],seed:SAVE_SEED,stats:phone.stats,story:mis.done,rbest:race.best,kbest:kt.best,turfs:TURFS.filter(t=>t.owner==='you').map(t=>t.id),props:player.props,look:player.look,outfits:player.outfits,heists:mis.hdone,armor:Math.round(player.armor||0),pkg:[...pk.got],ramp:[...rm.done],ach:[...ach.got],cave:secret.cave?1:0});if(s!==lastSave){lastSave=s;try{localStorage.setItem(SAVE,s)}catch(e){}}}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}
 if(saved&&typeof saved==='object'){const P=player;P.money=Math.max(0,saved.money|0);
   for(const id in saved.guns||{})if(WEAP[id]&&(WEAP[id].gun||WEAP[id].melee||WEAP[id].thrown))P.guns[id]=Math.max(0,saved.guns[id]|0);P.wpn=P.guns[saved.wpn]!=null?saved.wpn:'fist';
@@ -2769,13 +2900,25 @@ function pressed(k){if(!started)return;
   else if(k==='h'&&player.mode==='car'){horn(player.car);const c=player.car;for(const o of peds)if(dist(o,c)<14)flee(o,c.x,c.z)}}
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.target&&e.target.tagName==='INPUT'){if(k==='enter'){const id=e.target.id;if(id==='phChat')netAction('chat');else if(id==='phCode')netAction('join')}if(k==='escape')e.target.blur();return}if(['arrowup','arrowdown','arrowleft','arrowright',' ','tab'].includes(k))e.preventDefault();
   if(mini.open){miniKey(k);return}
+  if(cre.open){if(k!=='tab')creKey(k);return}
   if(!started&&k==='enter'&&!$('#play').disabled){begin();return}if(!keys[k])pressed(k);keys[k]=true});
 addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;if(e.key===' ')mini.hold=false});
 addEventListener('blur',()=>{for(const k in keys)keys[k]=false});
 const cv=renderer.domElement;
-cv.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){cam.dragging=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});
-cv.addEventListener('pointermove',e=>{if(cam.dragging)cam.drag=clamp(cam.drag-e.movementX*.006,-Math.PI,Math.PI)});
-cv.addEventListener('pointerup',()=>cam.dragging=false);
+// mouse: the first click locks the pointer (Esc frees it). Then the mouse turns the camera, the right button aims and the left button shoots (the F key).
+// If the browser refuses pointer lock, the old drag-to-look stays and clicks still shoot.
+cv.addEventListener('touchstart',()=>{mouse.touchT=performance.now()},{passive:true});
+cv.addEventListener('pointerdown',e=>{if(cre.open){cre.drag=true;try{cv.setPointerCapture(e.pointerId)}catch(_){}}});cv.addEventListener('pointermove',e=>{if(cre.open&&cre.drag)cre.rot+=e.movementX*.012});addEventListener('pointerup',()=>cre.drag=false);
+cv.addEventListener('mousedown',e=>{if(performance.now()-mouse.touchT<1200||!started||uiOpen())return;e.preventDefault();
+  if(!mouseLocked()&&!mouse.noLock){cam.dragging=e.button===0;try{const q=cv.requestPointerLock();if(q&&q.catch)q.catch(()=>{mouse.noLock=true})}catch(_){mouse.noLock=true}
+    if(!mouse.told){mouse.told=1;toast('Mouse aim on · hold right to aim, left to shoot · Esc frees the mouse')}if(e.button===0)return}
+  mouseBtn(e.button,true)});
+addEventListener('mouseup',e=>{if(e.button===0)cam.dragging=false;mouseBtn(e.button,false)});
+cv.addEventListener('contextmenu',e=>e.preventDefault());
+document.addEventListener('pointerlockerror',()=>{mouse.noLock=true});
+addEventListener('mousemove',e=>{if(mouseLocked())mouseLook(e.movementX,e.movementY);else if(mouse.r&&mouse.noLock)mouseLook(e.movementX,e.movementY);else if(cam.dragging)cam.drag=clamp(cam.drag-e.movementX*.006,-Math.PI,Math.PI)});
+cv.addEventListener('wheel',e=>{if(player.scoped){e.preventDefault();cam.zoom=clamp(cam.zoom+Math.sign(e.deltaY)*3,8,34)}},{passive:false});
+setInterval(()=>{if(mouseLocked()&&uiOpen())document.exitPointerLock()},100);
 if(matchMedia('(pointer:coarse)').matches)document.body.classList.add('touch');
 for(const b of document.querySelectorAll('#touch button')){const k=b.dataset.k;
   b.addEventListener('pointerdown',e=>{e.preventDefault();if(!keys[k])pressed(k);keys[k]=true});for(const ev of['pointerup','pointercancel','pointerleave'])b.addEventListener(ev,()=>keys[k]=false)}
@@ -2805,7 +2948,7 @@ function padTick(dt){const list=navigator.getGamepads?navigator.getGamepads():[]
     const k=PADK[i];if(!k)continue;if(down){if(!keys[k])pressed(k);keys[k]=true}else keys[k]=false}
   const foot=started&&player.mode==='foot';padHold('f',foot&&pad.rt>.5,'rt');padHold('shift',foot&&pad.lt>.5,'lt')}
 addEventListener('gamepadconnected',()=>{if(started)toast('🎮 Controller connected')});
-function begin(){if(started)return;started=true;setTimeout(()=>{if(!mis.on&&mis.done<STORY.length)rosaText()},20000);if(URLQ.get('join'))setTimeout(()=>netJoin(URLQ.get('join')),400);setTimeout(()=>phoneText('Blockfone','Welcome to Blockville! Press T for your phone: contacts, jobs, your cars and online play.'),4000);document.body.classList.add('on');initAudio();if(AC&&AC.resume)AC.resume();camera.position.set(SPAWN.x-6,4,SPAWN.z);setTimeout(()=>$('#help').classList.add('off'),15000)}
+function begin(){if(started)return;started=true;if(!saved)setTimeout(()=>{if(player.mode==='foot'&&!over)creOpen('new')},250);setTimeout(()=>{if(!mis.on&&mis.done<STORY.length)rosaText()},20000);if(URLQ.get('join'))setTimeout(()=>netJoin(URLQ.get('join')),400);setTimeout(()=>phoneText('Blockfone','Welcome to Blockville! Press T for your phone: contacts, jobs, your cars and online play.'),4000);document.body.classList.add('on');initAudio();if(AC&&AC.resume)AC.resume();camera.position.set(SPAWN.x-6,4,SPAWN.z);setTimeout(()=>$('#help').classList.add('off'),15000)}
 $('#play').addEventListener('click',begin);$('#play').disabled=false;$('#play').textContent=URLQ.get('join')?'Join game '+cleanName(URLQ.get('join')).toUpperCase():saved?'Continue':'Play';
 if(saved){const ng=$('#newgame');ng.hidden=false;ng.addEventListener('click',()=>{if(!ng.dataset.sure){ng.dataset.sure=1;ng.textContent='Click again to erase your save';return}
   try{localStorage.removeItem(SAVE)}catch(e){}addEventListener('pagehide',()=>{try{localStorage.removeItem(SAVE)}catch(e){}});location.href=location.pathname})}
