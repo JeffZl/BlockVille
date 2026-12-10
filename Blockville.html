@@ -226,13 +226,14 @@ const local=(c,x,z)=>{const dx=x-c.x,dz=z-c.z,fx=Math.sin(c.h),fz=Math.cos(c.h);
 // It has hills (islandH), a dirt track and an airstrip with a plane. Boats pass under the bridge's middle span.
 const OX=SEA_X-266,ISL={x0:335+OX,x1:450+OX,z0:-200,z1:20},BZ=nodePos(2),BW=12,BX0=244+OX,BX1=339+OX,BH=3.5,HILLS=[[362+OX,-150,20,9],[378+OX,-70,24,12],[355+OX,-25,14,6]],AIRX=425+OX,AIRZ=-180;
 function onIsland(x,z){return x>ISL.x0&&x<ISL.x1&&z>ISL.z0&&z<ISL.z1}
+const ROCK={x0:372,x1:424,z0:84,z1:132},RDOCK={x0:356,x1:372.5,z0:105,z1:111},onRock=(x,z)=>x>ROCK.x0&&x<ROCK.x1&&z>ROCK.z0&&z<ROCK.z1||x>RDOCK.x0&&x<RDOCK.x1&&z>RDOCK.z0&&z<RDOCK.z1;
 function islandH(x,z){let h=.35;const e=clamp(Math.min(x-ISL.x0,ISL.x1-x,z-ISL.z0,ISL.z1-z)/14,0,1);for(const[hx,hz,r,ht]of HILLS){const d2=((x-hx)**2+(z-hz)**2)/(r*r);if(d2<5)h+=ht*e*Math.exp(-d2*1.6)}return h}
 function bridgeH(x,z){if(Math.abs(z-BZ)>BW/2||x<BX0||x>BX1)return -1;if(x<262+OX)return(x-BX0)/18*BH;if(x<317+OX)return BH;return BH+(x-317-OX)/(BX1-317-OX)*(.35-BH)}
 // open water you would swim in (not the pier, the bridge or the island)
-function isSea(x,z){return x>SEA_X+.3&&!onPier(x,z)&&bridgeH(x,z)<0&&!onIsland(x,z)}
+function isSea(x,z){return x>SEA_X+.3&&!onRock(x,z)&&!onPier(x,z)&&bridgeH(x,z)<0&&!onIsland(x,z)}
 // the wooden pier on the beach at z=PZ, where the boats are moored
 function onPier(x,z){return x>SEA_X-5&&x<SEA_X+16&&Math.abs(z-PZ)<1.6}
-function groundH(x,z){const i=Math.floor((x+HALF)/BLOCK),j=Math.floor((z+HALF)/BLOCK);if(i<0||j<0||i>=N||j>=N){if(onPier(x,z))return .25;const b=bridgeH(x,z);if(b>=0)return b;return onIsland(x,z)?islandH(x,z):0}return Math.abs(x-blockC(i))<SW/2&&Math.abs(z-blockC(j))<SW/2?.3:0}
+function groundH(x,z){const i=Math.floor((x+HALF)/BLOCK),j=Math.floor((z+HALF)/BLOCK);if(i<0||j<0||i>=N||j>=N){if(onRock(x,z))return .6;if(onPier(x,z))return .25;const b=bridgeH(x,z);if(b>=0)return b;return onIsland(x,z)?islandH(x,z):0}return Math.abs(x-blockC(i))<SW/2&&Math.abs(z-blockC(j))<SW/2?.3:0}
 
 // ---------- renderer, sky, light
 const renderer=new THREE.WebGLRenderer({antialias:true});
@@ -325,7 +326,7 @@ function lot(x,z){const p=new THREE.Mesh(boxG,LM('#55565c'));p.scale.set(20,.33,
 const DISTRICTS={down:{name:'DOWNTOWN',sw:'#bdbab3',map:'#b9b4ab'},docks:{name:'THE DOCKS',sw:'#a8a397',map:'#a39b8c'},old:{name:'OLD TOWN',sw:'#c9b89e',map:'#c2ad8e'},
   green:{name:'GREENHILL',sw:'#b9bba2',map:'#adb592'},mid:{name:'MIDTOWN',sw:'#b9b2a6',map:'#b5ab9c'},fun:{name:'FUNLAND',sw:'#d8c4d6',map:'#d9a8d2'},army:{name:'ARMY BASE',sw:'#9c9a86',map:'#7f8a68'}};
 const districtOf=(i,j)=>i===1&&j===N-1?'army':i>=N-2?'docks':j<=1?'old':j>=N-2?'green':i===0&&j>=2&&j<=5?'fun':i>=3&&i<=4&&j>=3&&j<=4?'down':'mid';
-function districtAt(x,z){const i=Math.floor((x+HALF)/BLOCK),j=Math.floor((z+HALF)/BLOCK);if(onIsland(x,z))return'PALM ISLAND';if(x>SEA_X&&bridgeH(x,z)>=0)return'BAY BRIDGE';if(x>SEA_X)return'THE BAY';if(x>RING+7)return'BEACH';if(i<0||j<0||i>=N||j>=N)return'OUTSKIRTS';return DISTRICTS[districtOf(i,j)].name}
+function districtAt(x,z){const i=Math.floor((x+HALF)/BLOCK),j=Math.floor((z+HALF)/BLOCK);if(onRock(x,z))return'ROCK ISLAND';if(onIsland(x,z))return'PALM ISLAND';if(x>SEA_X&&bridgeH(x,z)>=0)return'BAY BRIDGE';if(x>SEA_X)return'THE BAY';if(x>RING+7)return'BEACH';if(i<0||j<0||i>=N||j>=N)return'OUTSKIRTS';return DISTRICTS[districtOf(i,j)].name}
 // a roof shaped like a tent along x: unit size, base at y=0
 const prismG=(()=>{const P=[[-.5,0,-.5],[.5,0,-.5],[.5,1,0],[-.5,1,0],[-.5,0,.5],[.5,0,.5]],T=[[0,2,1],[0,3,2],[4,5,2],[4,2,3],[0,1,5],[0,5,4],[0,4,3],[1,2,5]],v=[];
   for(const t of T)for(const i of t)v.push(...P[i]);const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(v,3));g.computeVertexNormals();return g})();
@@ -616,7 +617,7 @@ function wallPush(x,z,r,y){let px=0,pz=0,nx=0,nz=0,hit=false;
   return hit?{px,pz,nx,nz}:null}
 const inWallY=(x,z,y)=>walls.some(w=>!w.tree&&!w.low&&(w.h==null||w.h>y-1.5)&&x>w.x0-.5&&x<w.x1+.5&&z>w.z0-.5&&z<w.z1+.5);
 const inWall=(x,z)=>walls.some(w=>!w.tree&&!w.low&&x>w.x0-.5&&x<w.x1+.5&&z>w.z0-.5&&z<w.z1+.5);
-function hurtCar(c,n){if(c.bumper)return;c.hp-=n;dent(c,n);if(n>22&&!c.glassBroken)shatter(c);if(c===player.car)shake=Math.max(shake,Math.min(.5,n/40))}
+function hurtCar(c,n){if(c.bumper)return;if(c.derby)n*=.3;if(c.armTruck)n*=2;c.hp-=n;dent(c,n);if(n>22&&!c.glassBroken)shatter(c);if(c===player.car)shake=Math.max(shake,Math.min(.5,n/40))}
 // boats: kept off the beach and out from under the pier
 function boatBounds(c){const fx=Math.sin(c.h),fz=Math.cos(c.h);
   for(const s of[1.6,-1.6]){const x=c.x+fx*s,z=c.z+fz*s;
@@ -626,6 +627,9 @@ function boatBounds(c){const fx=Math.sin(c.h),fz=Math.cos(c.h);
   for(const s2 of[1.6,-1.6]){const x=c.x+fx*s2,z=c.z+fz*s2,X0=ISL.x0-2,X1=ISL.x1+2,Z0=ISL.z0-2,Z1=ISL.z1+2;let rx0=X0,inI=x>X0&&x<X1&&z>Z0&&z<Z1;
     if(!inI&&Math.abs(z-BZ)<BW/2+2&&x>312+OX&&x<X1){inI=true;rx0=312+OX}
     if(inI){const a=[x-rx0,X1-x,z-Z0,Z1-z],m=Math.min(...a),k=a.indexOf(m);if(k===0){c.x-=m;if(c.vx>0)c.vx*=-.3}else if(k===1){c.x+=m;if(c.vx<0)c.vx*=-.3}else if(k===2){c.z-=m;if(c.vz>0)c.vz*=-.3}else{c.z+=m;if(c.vz<0)c.vz*=-.3}}}
+  // and off Rock Island and its dock
+  for(const s3 of[1.6,-1.6])for(const B of[ROCK,RDOCK]){const x=c.x+fx*s3,z=c.z+fz*s3,X0=B.x0-1.2,X1=B.x1+1.2,Z0=B.z0-1.2,Z1=B.z1+1.2;if(x>X0&&x<X1&&z>Z0&&z<Z1){const a=[x-X0,X1-x,z-Z0,Z1-z],m=Math.min(...a),k=a.indexOf(m);
+    if(k===0){c.x-=m;if(c.vx>0)c.vx*=-.3}else if(k===1){c.x+=m;if(c.vx<0)c.vx*=-.3}else if(k===2){c.z-=m;if(c.vz>0)c.vz*=-.3}else{c.z+=m;if(c.vz<0)c.vz*=-.3}}}
   c.x=Math.min(c.x,SEA_X+330);if(Math.abs(c.z)>LIMIT+150){c.z=Math.sign(c.z)*(LIMIT+150);c.vz*=-.3}}
 // thrown off a bike in a hard crash
 function bail(c){const P=player;if(c!==P.car||over)return;exitCar(true);P.downT=1.5;P.kx=c.vx*.6;P.kz=c.vz*.6;P.vy=5;hurtPlayer(12+Math.hypot(c.vx,c.vz)*.6);thud(P);toast('Bailed!')}
@@ -696,6 +700,7 @@ function panic(x,z,r){for(const o of peds)if(Math.hypot(o.x-x,o.z-z)<r)flee(o,x,
 function knock(o,vx,vz,vy){Object.assign(o,{state:'down',t:rnd(2.5,4),vx,vz,vy,y:Math.max(o.y,.01),spin:rnd(-6,6),cool:2})}
 function updatePed(o,dt){const p=o.p;o.cool-=dt;
   if(o.state==='ride')return;
+  if(o.state==='guard'){p.b.rotation.set(0,0,0);p.g.position.set(o.x,groundH(o.x,o.z),o.z);p.g.rotation.y=o.h;return}
   if(o.state==='gang'||o.state==='npc'){const T=focus(),d=dist(o,T),face=o.gang?o.turf.angry||d<16:d<15;
     if(face)o.h+=wrapA(Math.atan2(T.x-o.x,T.z-o.z)-o.h)*Math.min(1,dt*5);
     if(o.gang){const bx=o.hx-o.x,bz=o.hz-o.z,bd=Math.hypot(bx,bz);if(bd>.6){const rs=o.run||1.6;o.x+=bx/bd*rs*dt;o.z+=bz/bd*rs*dt;const r=wallPush(o.x,o.z,.4);if(r){o.x+=r.px;o.z+=r.pz}o.ph+=dt*rs*2.5;swing(p,o.ph,rs>3?1:.6)}else swing(p,0,0);if(o.turf.angry)p.rA.rotation.x=-1.5}
@@ -707,7 +712,7 @@ function updatePed(o,dt){const p=o.p;o.cool-=dt;
     if(o.y<=0){o.y=0;o.vy=0;o.vx*=Math.exp(-6*dt);o.vz*=Math.exp(-6*dt)}else p.b.rotation.z+=o.spin*dt;
     p.b.rotation.x+=(-1.5-p.b.rotation.x)*Math.min(1,dt*8);
     const r=wallPush(o.x,o.z,.4);if(r){o.x+=r.px;o.z+=r.pz;o.vx*=-.3;o.vz*=-.3}
-    if(o.t<=0&&!o.dead){p.b.rotation.set(0,0,0);if(o.gang){o.state='gang';angry(o.turf)}else if(o.npc)o.state='npc';else{o.state='walk';flee(o,player.x,player.z)}}}
+    if(o.t<=0&&!o.dead){p.b.rotation.set(0,0,0);if(o.gang){o.state='gang';angry(o.turf)}else if(o.prisonG)o.state='guard';else if(o.npc)o.state='npc';else{o.state='walk';flee(o,player.x,player.z)}}}
   else{let sp;
     if(o.state==='flee'){o.t-=dt;sp=5.6;if(o.t<=0){o.state='walk';pedPath(o)}}
     else{sp=o.spd;const T=corner(o.i,o.j,o.c),dx=T.x-o.x,dz=T.z-o.z;if(Math.hypot(dx,dz)<.5)pedNext(o);else o.h+=wrapA(Math.atan2(dx,dz)-o.h)*Math.min(1,dt*6)}
@@ -819,11 +824,11 @@ function explode(c){c.wreck=true;c.hp=0;c.kind='wreck';c.chase=false;c.deadT=0;c
   for(let i=0;i<26;i++)spawnP(c.x,1,c.z,rnd(-6,6),rnd(3,10),rnd(-6,6),rnd(.5,1.1),rnd(.6,1.2),rnd(2,3.5),pick([0xffb020,0xff5a1f,0xffe08a]),1);
   for(let i=0;i<12;i++)spawnP(c.x,1.5,c.z,rnd(-2,2),rnd(2,5),rnd(-2,2),rnd(1.5,2.5),1,4,0x333333,.7);
   noise(1.2,.8*near(c.x,c.z),220);panic(c.x,c.z,35);
-  for(const o of cars)if(o!==c&&!o.wreck){const d=Math.max(.05,dist(o,c));if(d<7){o.hp-=40*(1-d/7);o.vx+=(o.x-c.x)/d*8;o.vz+=(o.z-c.z)/d*8}}
+  for(const o of cars)if(o!==c&&!o.wreck){const d=Math.max(.05,dist(o,c));if(d<7){o.hp-=40*(1-d/7)*(o.derby?.3:1);o.vx+=(o.x-c.x)/d*8;o.vz+=(o.z-c.z)/d*8}}
   for(const o of peds){const d=Math.max(.05,dist(o,c));if(d<6&&o.state!=='down'&&o.state!=='ride')knock(o,(o.x-c.x)/d*7,(o.z-c.z)/d*7,7)}
   if(player.car===c){exitCar(true);hurtPlayer(40)}else if(player.mode==='foot'&&dist(player,c)<6){hurtPlayer(30*(1-dist(player,c)/6));player.downT=1.3;player.kx=(player.x-c.x)*2;player.kz=(player.z-c.z)*2}}
 function nearestCar(P){let best=null,bd=4.3;for(const c of cars){if(c.wreck||c.kind==='remote'||c.kind==='racer')continue;const d=dist(c,P)-(c.boat?1.8:0);if(d<bd){bd=d;best=c}}return best}
-function enterExit(){if(over||!started)return;const P=player;if(P.ride){trainExit();return}if(P.mode==='foot'&&P.downT<=0&&sewerE())return;if(P.mode==='car'){exitCar();return}if(P.downT>0)return;
+function enterExit(){if(over||!started)return;const P=player;if(P.ride){trainExit();return}if(P.mode==='foot'&&P.downT<=0&&prisonE())return;if(P.mode==='foot'&&P.downT<=0&&sewerE())return;if(P.mode==='car'){exitCar();return}if(P.downT>0)return;
   const best=nearestCar(P);if(!best)return;
   if(best.kind==='traffic'||best.kind==='police'){const dr=newPed(best.x+Math.cos(best.h)*2,best.z-Math.sin(best.h)*2);flee(dr,P.x,P.z);panic(best.x,best.z,15);
     if(best.kind==='police'){wantedCD=0;addWanted(2);toast('You took a police car!')}else toast('Carjacked!');best.vx*=.3;best.vz*=.3}
@@ -836,16 +841,16 @@ function exitCar(force){const P=player,c=P.car;if(!c)return;let ex=c.x+Math.cos(
 function punch(){const P=player;if(!started||P.ride==='in'||P.ride==='fun'||P.mode!=='foot'||P.downT>0||over)return;P.punchT=.28;const fx=Math.sin(P.h),fz=Math.cos(P.h);blip(150,.08,'square',.06);
   const ST=P.sk.str/100,bat=P.wpn==='bat',RR=(bat?2.4:1.9)*(1+.2*ST),F=(bat?9:5)*(1+.7*ST);if(bat)noise(.12,.12,1200);
   for(const o of peds){if(o.state==='down'||o.state==='ride')continue;const dx=o.x-P.x,dz=o.z-P.z,f=dx*fx+dz*fz;if(f>0&&f<RR&&Math.abs(-dx*fz+dz*fx)<(bat?1.2:.9)){knock(o,fx*F,fz*F,bat?5:3.5);takedown(o);
-    skUp('str',bat?.4:.6);if(bat&&o.gang&&(o.ghp-=1.5*(1+ST))<=0)o.dead=true;else if(!bat&&o.gang&&ST>=.5&&(o.ghp-=.75)<=0)o.dead=true;thud(o);panic(o.x,o.z,18);if(o.gang){if(o.turf)angry(o.turf)}else addWanted(1);return}}
+    if(o.prisonG)prison.koT=tAll;skUp('str',bat?.4:.6);if(bat&&o.gang&&(o.ghp-=1.5*(1+ST))<=0)o.dead=true;else if(!bat&&o.gang&&ST>=.5&&(o.ghp-=.75)<=0)o.dead=true;thud(o);panic(o.x,o.z,18);if(o.gang){if(o.turf)angry(o.turf)}else if(!o.prisonG&&!o.quiet)addWanted(1);return}}
   if(bat)for(const c of cars){if(c.wreck||c.kind==='remote')continue;const[lx,lz]=local(c,P.x+fx*1.5,P.z+fz*1.5);if(Math.abs(lx)<1.25&&Math.abs(lz)<2.4){hurtCar(c,9);sparks(P.x+fx*1.5,P.z+fz*1.5);noise(.2,.3,600);
     if(!c.glassBroken&&Math.random()<.5)shatter(c);if(c.kind==='police')addWanted(1);else if(c.kind==='traffic'&&c.ai)c.swerve=1.5;return}}}
 function gameOver(t){over={t:3.2,why:t};if(taxi.state!=='idle')taxiCancel('');big(t);blip(110,.9,'sawtooth',.12)}
 // WASTED → out of the hospital door with a bill; BUSTED → out of the police station with a fine and no guns
-function respawn(){if(net.dm){dmRespawn();return}const P=player,busted=over.why==='BUSTED',pl=placeOf(busted?'police':'hospital');exitCar(true);const fine=Math.round(P.money*.15);P.money-=fine;
+function respawn(){if(net.dm){dmRespawn();return}if(prison.on)prisonEnd('');const P=player,busted=over.why==='BUSTED',jail=busted&&P.wanted>=2&&!net.cvr,pl=placeOf(busted?'police':'hospital');exitCar(true);const fine=Math.round(P.money*.15);P.money-=fine;
   Object.assign(P,{x:pl.dx,z:pl.dz,h:pl.h},{armor:pk.got.size>=10?100:over.why==='BUSTED'?player.armor:0,jet:null,sewer:false,chute:false,swim:false,hp:100,wanted:0,seenT:0,bustT:0,downT:0,y:0,vy:0,kx:0,kz:0,aim:null,trig:false,ride:null});P.p.g.visible=true;over=null;$('#big').classList.remove('show');
   for(const q of PLACES)q.used=Math.hypot(q.dx-P.x,q.dz-P.z)<3;
   if(pk.got.size>=25){P.guns.smg=Math.max(P.guns.smg||0,150);P.guns.pistol=Math.max(P.guns.pistol||0,60)}
-  if(busted&&pk.got.size<50){const had=Object.keys(P.guns).length;P.guns={};P.wpn='fist';toast((fine?`Fine -$${fine}`:'Released')+(had?' · guns confiscated':''))}else if(fine)toast(`Hospital bill -$${fine}`)}
+  if(busted&&pk.got.size<50){const had=Object.keys(P.guns).length;if(jail)prison.guns={...P.guns,_w:P.wpn};P.guns={};P.wpn='fist';toast((fine?`Fine -$${fine}`:'Released')+(had?' · guns confiscated':''))}else if(fine)toast(`Hospital bill -$${fine}`);if(jail)prisonStart()}
 
 // ---------- weapons & shooting
 // Hitscan guns with auto-aim: the best target in a cone in front (on foot) or out either side window (drive-by).
@@ -1782,6 +1787,102 @@ function heatSky(){const h=dis.heat;if(h<.01)return;const U=sky.material.uniform
 function disMap(){const dot=(x0,z0,c,r)=>{const[x,y]=MP(x0,z0);if(!onMap(x,y))return;mx.fillStyle=c;mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.beginPath();mx.arc(x,y,r,0,7);mx.fill();mx.stroke()};
   if(dis.kind==='storm')for(const o of dis.strand)dot(o.x,o.z,'#29c7e8',4);if(dis.kind==='heat')for(const c of dis.fires)dot(c.x,c.z,'#ff7a1a',4+Math.sin(tAll*8));if(dis.tor)dot(dis.tor.x,dis.tor.z,'#8a8a8a',6)}
 
+// ---------- Rock Island prison: busted at 2+ stars, you wake up in a cell at night. Pick the lock (hold E at the door), sneak past the guards and
+// the searchlights to the dock, and take the guard boat (or swim). Get spotted and the alarm goes. Or sleep it off at the bunk. The evidence locker has your guns.
+const PRIS_T={gang:'prison',angry:true,owner:'prison'};
+const prison={on:false,pick:0,seen:0,alarm:false,guards:[],extra:[],boat:null,guns:null,koT:-9,esc:false,ghost:false,lights:[],used:{}};
+const PCELL={x:418,z:110},PDOOR={x:412.6,z:110},PBUNK={x:421.6,z:110},PLOCK={x:379,z:100.5};
+{const con=LM('#8f8a84'),dark=LM('#5f5a55'),bar=LM('#3a3d42'),C=(x,y,z,w,h,d,m,wall)=>funBox(m||con,x,y,z,w,h,d,wall);
+  C(398,.3,108,52,.6,48,LM('#a8a39a'));C(364.2,.3,108,16.6,.6,6,LM('#8a6a4a'));
+  C(398,2.6,84.5,52,4,1,con,true);C(398,2.6,131.5,52,4,1,con,true);C(423.5,2.6,108,1,4,48,con,true);C(372.5,2.6,94,1,4,20,con,true);C(372.5,2.6,122,1,4,20,con,true);
+  // cell block: four cells along the east wall, bars on the yard side, yours is the third from the north
+  for(const z of[96.5,105.5,114.5,123.5])C(417.5,2.6,z,11,4,.5,dark,true);C(417.5,2.6,87.5,11,4,.5,dark,true);C(418,4.75,105.5,12,.3,37,dark,false);
+  for(const[z0,z1]of[[87.75,96.5],[96.5,105.5],[114.5,123.5]]){walls.push({x0:411.8,x1:412.2,z0:z0,z1:z1,h:4.6});for(let z=z0+.4;z<z1;z+=.45)C(412,2.6,z,.08,4,.08,bar,false)}
+  prison.door={x0:411.8,x1:412.2,z0:105.5,z1:114.5,h:4.6};walls.push(prison.door);prison.doorG=new THREE.Group();for(let z=105.9;z<114.5;z+=.45){const b=new THREE.Mesh(boxG,bar);b.position.set(412,2.6,z);b.scale.set(.08,4,.08);prison.doorG.add(b)}scene.add(prison.doorG);
+  C(PBUNK.x,.85,PBUNK.z,1.2,.5,2.4,LM('#6b7a8a'),false);
+  // guard house by the gate, two watchtowers, a sign on the dock
+  C(380,2,92,8,3.4,7,LM('#7d7870'),true);C(380,3.9,92,8.6,.4,7.6,dark,false);C(PLOCK.x,1.3,PLOCK.z,1.6,1.4,.6,LM('#3a4a5a'),false);
+  for(const z of[87,129]){C(376,4,z,2.4,7.4,2.4,con,true);C(376,8.2,z,3.6,1.4,3.6,dark,false)}
+  funSign('ROCK ISLAND','#ff6b7d',364,4,108,8)}
+// moving searchlight spots on the yard floor
+for(let k=0;k<2;k++){const m=new THREE.Mesh(new THREE.CircleGeometry(3.2,24),new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.35,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.3,3.2,1,12,1,true),new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.12,depthWrite:false,side:THREE.DoubleSide}));beam.visible=false;scene.add(beam);prison.lights.push({m,beam,tz:k?129:87,x:0,z:0})}
+const PATROL=[[[380,90],[408,90],[408,126],[380,126]],[[396,90],[396,126]],[[409,88],[409,128]]];
+function prisonGuard(x,z,route){const o=npcPed(x,z,'#22364d','#1d2440',pick(SKINS),pick(HAIRS));Object.assign(o,{state:'guard',prisonG:true,route,wp:1,ph:0,sweep:route?0:1,h0:Math.PI/2});
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(2.6,10,14,1,true),new THREE.MeshBasicMaterial({color:0xfff2b0,transparent:true,opacity:.13,depthWrite:false,side:THREE.DoubleSide}));cone.rotation.x=-Math.PI/2-.08;cone.position.set(0,1.2,5);o.p.g.add(cone);o.cone=cone;prison.guards.push(o);return o}
+function prisonStart(){const P=player;prison.on=true;Object.assign(prison,{pick:0,seen:0,alarm:false,used:{}});hour=23.5;if(!walls.includes(prison.door))walls.push(prison.door);prison.doorG.visible=true;
+  Object.assign(P,{x:PCELL.x,z:PCELL.z,y:0,vy:0,h:-Math.PI/2,mode:'foot'});dog.o&&(dog.o.state='wait');
+  PATROL.forEach(r=>prisonGuard(r[0][0],r[0][1],r));prisonGuard(375.5,108,null);for(const z of[92,101.5])prison.extra.push(npcPed(419,z,'#ff7a1a','#ff7a1a',pick(SKINS),pick(HAIRS)));
+  for(const L of prison.lights){L.m.visible=L.beam.visible=true}
+  if(!prison.boat||!cars.includes(prison.boat)){prison.boat=newCar('parked',0x8a8f98,364,113.6,-Math.PI/2,'boat');prison.boat.prisonBoat=true}
+  setTimeout(()=>flash('ROCK ISLAND','Hold E at the cell door to pick the lock · or E at the bunk to serve your time'),300)}
+function prisonEnd(how){const P=player;prison.on=false;for(const o of[...prison.guards,...prison.extra])if(peds.includes(o))removePed(o);prison.guards=[];prison.extra=[];
+  for(const o of peds)if(o.turf===PRIS_T&&!o.dead)dismiss(o);for(const L of prison.lights)L.m.visible=L.beam.visible=false;setS('#job','display','none');
+  if(how==='served'){prison.guns=null;const pl=placeOf('police');fade();hour=(hour+10)%24;Object.assign(P,{x:pl.dx,z:pl.dz,h:pl.h,y:0,vy:0});for(const q of PLACES)q.used=Math.hypot(q.dx-P.x,q.dz-P.z)<3;P.hp=100;flash('RELEASED','Behave yourself out there')}
+  if(how==='escaped'){prison.esc=true;if(!prison.alarm){prison.ghost=true;flash('ESCAPED!','Nobody saw a thing')}else flash('ESCAPED!','Now lose the cops');saveGame()}}
+function prisonE(){if(!prison.on)return false;const P=player;
+  if(Math.hypot(PBUNK.x-P.x,PBUNK.z-P.z)<1.8&&P.x>412.5){prisonEnd('served');return true}
+  if(Math.hypot(PDOOR.x-P.x,PDOOR.z-P.z)<1.8&&P.x>412.2&&walls.includes(prison.door))return true;return false}
+function prisonPrompt(){if(!prison.on)return'';const P=player;
+  if(P.x>412.2&&Math.hypot(PBUNK.x-P.x,PBUNK.z-P.z)<1.8)return'<kbd>E</kbd>Sleep off your sentence (released in the morning)';
+  if(P.x>412.2&&Math.hypot(PDOOR.x-P.x,PDOOR.z-P.z)<1.8&&walls.includes(prison.door))return`Hold <kbd>E</kbd> to pick the lock${prison.pick>0?` · ${Math.floor(prison.pick/5*100)}%`:''} · when no guard is looking`;
+  if(prison.guns&&Math.hypot(PLOCK.x-P.x,PLOCK.z-P.z)<2.5)return'EVIDENCE LOCKER · your guns are inside';return''}
+// can guard o see the player? in front, close, and nothing in between
+function guardSees(o,P){const dx=P.x-o.x,dz=P.z-o.z,d=Math.hypot(dx,dz);if(d>11)return false;if(d<1.6)return true;const a=Math.abs(wrapA(Math.atan2(dx,dz)-o.h));return a<.5&&(P.x>412.2?o.x<412&&los(o.x,o.z,411.5,P.z):los(o.x,o.z,P.x,P.z))}
+function prisonAlarm(){if(prison.alarm)return;prison.alarm=true;flash('ALARM!','The guards are armed: get to the boat!');noise(1.4,.4,700);blip(880,.4,'square',.1);blip(660,.4,'square',.1,.4);blip(880,.4,'square',.1,.8);
+  for(const o of prison.guards.slice()){if(!peds.includes(o)||o.state==='down')continue;const h=hostilePed(o.x,o.z,'#22364d','#1d2440',PRIS_T,3);Object.assign(h,{hunt:true,k:prison.guards.indexOf(o),run:4.2,acc:.4});hostiles.push(h);removePed(o)}
+  prison.guards=prison.guards.filter(o=>peds.includes(o));wantedCD=0;if(player.wanted<2)addWanted(2-player.wanted)}
+function prisonTick(dt){if(!prison.on)return;const P=player,T=focus();
+  // guards: walk the route, look around at the corners; the gate guard sweeps his torch across the yard
+  for(const o of prison.guards){if(o.state==='down'||!peds.includes(o)){if(o.cone)o.cone.visible=false;continue}o.cone.visible=true;
+    if(o.route){const[tx,tz]=o.route[o.wp],dx=tx-o.x,dz=tz-o.z,d=Math.hypot(dx,dz);if(d<.3){o.wp=(o.wp+1)%o.route.length;o.pause=1.4}
+      if(o.pause>0){o.pause-=dt;o.h+=Math.sin(tAll*2.2)*dt*.9;swing(o.p,0,0)}else{const s=1.7*dt;o.x+=dx/d*Math.min(s,d);o.z+=dz/d*Math.min(s,d);o.h+=wrapA(Math.atan2(dx,dz)-o.h)*Math.min(1,dt*6);o.ph+=dt*4.2;swing(o.p,o.ph,.6)}}
+    else{o.h=o.h0+Math.sin(tAll*.45)*1.1;swing(o.p,0,0)}}
+  // searchlights sweep the yard from the towers
+  prison.lights.forEach((L,k)=>{L.x=393+Math.sin(tAll*.33+k*2)*14;L.z=108+Math.sin(tAll*.21+k*1.3)*16;L.m.position.set(L.x,.62,L.z);const hx=376,hy=8.9,hz=L.tz,dl=Math.hypot(L.x-hx,L.z-hz,hy);
+    L.beam.position.set((L.x+hx)/2,(hy+.6)/2,(L.z+hz)/2);L.beam.scale.set(1,dl,1);L.beam.lookAt(hx,hy,hz);L.beam.rotateX(Math.PI/2)});
+  const inCell=P.x>412.2&&Math.abs(P.z-110)<4.5;let seen=false;
+  if(!prison.alarm&&P.mode==='foot'){for(const o of prison.guards)if(o.state==='guard'&&guardSees(o,P)){seen=true;break}
+    if(!inCell)for(const L of prison.lights)if(Math.hypot(L.x-P.x,L.z-P.z)<3.2)seen=true;
+    if(tAll-prison.koT<.4&&prison.guards.some(o=>o.state==='guard'&&Math.hypot(o.x-P.x,o.z-P.z)<11&&los(o.x,o.z,P.x,P.z)))seen=true;
+    if(inCell){if(seen&&prison.pick>0){prison.pick=0;toast('"Hey! Away from that door!"')}seen=false}
+    prison.seen=seen?prison.seen+dt:Math.max(0,prison.seen-dt*.5);if(prison.seen>.7)prisonAlarm()}
+  // picking the lock: hold E at the door
+  if(walls.includes(prison.door)&&inCell&&Math.hypot(PDOOR.x-P.x,PDOOR.z-P.z)<1.8&&K('e')){prison.pick+=dt;if(Math.random()<dt*3)blip(1800,.02,'square',.03);if(prison.pick>=5){walls.splice(walls.indexOf(prison.door),1);prison.doorG.visible=false;toast('Click. The door is open');blip(500,.1,'square',.06)}}
+  // the evidence locker by the guard house
+  if(prison.guns&&Math.hypot(PLOCK.x-P.x,PLOCK.z-P.z)<1.6&&P.mode==='foot'){const g=prison.guns;P.wpn=g._w&&g[g._w]!=null?g._w:P.wpn;delete g._w;Object.assign(P.guns,g);prison.guns=null;toast('Got your guns back');blip(784,.1,'triangle',.1)}
+  // free: well away from the island
+  const out=T.x<ROCK.x0-36||T.x>ROCK.x1+36||T.z<ROCK.z0-36||T.z>ROCK.z1+36;if(out){prisonEnd('escaped');return}
+  setS('#job','display','block');setT('#jobb',prison.alarm?'PRISON BREAK · ALARM':'PRISON BREAK');
+  setT('#jobt',prison.alarm?'Get off the island! The boat is at the dock':inCell&&walls.includes(prison.door)?'Pick the lock when no guard is looking (hold E)':prison.seen>.05?'Someone is looking...':`Hidden · stay out of the torches and searchlights${prison.guns?' · your guns are in the locker by the gate':''}`)}
+
+// ---------- demolition derby in the stunt park: walls go up round the block, you get a muscle car, seven others try to wreck you. Last car running wins.
+const DERBY={x:SPK.x,z:SPK.z,H:23.6};DERBY.rx=SPK.x+19;DERBY.rz=SPK.z+5;DERBY.ring=funRing(DERBY.rx,DERBY.rz,0xff7a1a);funSign('DEMOLITION DERBY · $100','#ff7a1a',DERBY.rx+1.5,4.2,DERBY.rz+2.5,8);
+const derby={on:false,cars:[],me:null,t:0,parts:[],used:false,wins:0,left:0};
+function derbyStart(){const P=player,D=DERBY,H=D.H,sm=new THREE.MeshLambertMaterial({map:rampTex});
+  for(const[x,z,w,d]of[[D.x,D.z-H,2*H+1,.6],[D.x,D.z+H,2*H+1,.6],[D.x-H,D.z,.6,2*H],[D.x+H,D.z,.6,2*H]]){const m=funBox(sm,x,1,z,w,1.4,d,false),wl={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:1.7};walls.push(wl);derby.parts.push({m,wl})}
+  for(const c of cars.slice())if(c.funPark&&Math.abs(c.x-D.x)<H&&Math.abs(c.z-D.z)<H&&c!==P.car)removeCar(c);
+  const me=newCar('parked',0xff7a1a,D.x,D.z+10,Math.PI,'muscle');Object.assign(me,{derby:true,hp:200,maxHp:200});seat(me);derby.me=me;derby.cars=[];
+  const KIT=['sports','muscle','taxi','van','sports','muscle','taxi'],COL=[0x29c7e8,0x3ddc84,0xffd23f,0xa66bff,0xe63946,0xf3f3f3,0x1d7fd6];
+  for(let k=0;k<7;k++){const a=(k+1)/8*Math.PI*2,x=D.x+Math.sin(a)*10,z=D.z+Math.cos(a)*10,c=newCar('derby',COL[k],x,z,a+Math.PI,KIT[k]);Object.assign(c,{derby:true,hp:KIT[k]==='van'?170:130,maxHp:KIT[k]==='van'?170:130,tgt:null,stuck:0,rev:0});derby.cars.push(c)}
+  Object.assign(derby,{on:true,t:150,left:7});flash('DEMOLITION DERBY','Last car running wins $1,500 · 2:30');noise(.6,.3,300)}
+function derbyEnd(won,place){const P=player;derby.on=false;for(const q of derby.parts){scene.remove(q.m);const i=walls.indexOf(q.wl);if(i>=0)walls.splice(i,1)}derby.parts=[];
+  for(const c of derby.cars)if(cars.includes(c)){if(c.wreck)c.despawn=true;else removeCar(c)}derby.cars=[];if(derby.me){derby.me.derby=false;derby.me=null}setS('#job','display','none');derby.used=true;
+  const prize=won?1500:place===2?400:place===3?200:0;P.money+=prize;if(won)derby.wins++;flash(won?'LAST CAR RUNNING':`WRECKED · #${place}`,prize?`+$${prize.toLocaleString('en-US')}`:'Better luck next time');if(prize){blip(523,.12,'triangle',.15);blip(784,.2,'triangle',.15,.15)}saveGame()}
+function derbyTick(dt){const P=player,D=DERBY;D.ring.material.opacity=.55+.3*Math.sin(tAll*4);
+  if(!derby.on){if(P.mode==='foot'&&!P.ride&&!over&&started){const d=Math.hypot(D.rx-P.x,D.rz-P.z);if(d<1.3&&!derby.used&&!busy()){derby.used=true;if(funPay(100))derbyStart()}else if(d>2.4)derby.used=false}return}
+  const me=derby.me,alive=derby.cars.filter(c=>cars.includes(c)&&!c.wreck);
+  if(alive.length<derby.left){derby.left=alive.length;if(alive.length)toast(`WRECKED! ${alive.length} left`);blip(330,.1,'square',.08)}
+  if(over||!me||me.wreck||!cars.includes(me)){derbyEnd(false,Math.max(2,alive.length+1));return}if(P.car!==me){derbyEnd(false,alive.length+1);toast('You left your car: disqualified');return}
+  if(!alive.length){derbyEnd(true,1);return}derby.t-=dt;
+  if(derby.t<=0){const mine=me.hp/me.maxHp,better=alive.filter(c=>c.hp/c.maxHp>mine).length;derbyEnd(!better,better+1);return}
+  const all=[me,...alive];
+  for(const c of alive){if(!c.tgt||c.tgt.wreck||!all.includes(c.tgt)||Math.random()<dt*.35){const o=all.filter(q=>q!==c);c.tgt=Math.random()<.6?o.sort((a,b)=>dist(a,c)-dist(b,c))[0]:pick(o)}
+    const t=c.tgt,want=Math.atan2(t.x+(t.vx||0)*.4-c.x,t.z+(t.vz||0)*.4-c.z),df=wrapA(want-c.h);c.stuck=Math.hypot(c.vx,c.vz)<1.5?c.stuck+dt:Math.max(0,c.stuck-dt);
+    if(c.rev>0){c.rev-=dt;drive(c,0,1,-Math.sign(df),false,dt)}else{if(c.stuck>1.3){c.rev=1;c.stuck=0}drive(c,Math.abs(df)>1.6?.6:1,0,clamp(df*2.2,-1,1),Math.abs(df)>1.2&&Math.hypot(c.vx,c.vz)>8,dt)}}
+  setS('#job','display','block');setT('#jobb','DEMOLITION DERBY');setT('#jobt',`${alive.length} left · ${fmtS(derby.t)} · your car ${Math.max(0,Math.round(me.hp/me.maxHp*100))}%`)}
+function derbyPrompt(){const P=player;return!derby.on&&Math.hypot(DERBY.rx-P.x,DERBY.rz-P.z)<5?'DEMOLITION DERBY · step on the ring to enter · $100 · last car running wins $1,500':''}
+
 // ---------- elevated train: three cars loop the city on a viaduct between the last blocks and the ring road, stopping at four stations.
 // Walk onto a station's blue ring while the train is in to ride. On board: E gets off at a station, Space climbs onto the roof (Space again jumps off).
 const TR=HALF+22,TRC=22,TY=9,TP=[];
@@ -1899,8 +2000,8 @@ function stepPlayer(dt){const P=player,ctl=!over;wantedCD-=dt;adsTick(dt);
   for(const k of cash)if(!over&&Math.hypot(k.x-T.x,k.z-T.z)<2.6){const v=ri(5,25)*10;P.money+=v;toast(`+$${v}`);blip(880,.09,'triangle',.15);blip(1320,.14,'triangle',.15,.08);placeCash(k)}}
 
 // ---------- per-frame world
-function stepWorld(dt){skillTick(dt);disTick(dt);dogTick(dt);prepTick(dt);huntTick(dt);newsTick(dt);repTick(dt);trainTick(dt);nadeTick(dt);funTick(dt);armyTick(dt);jetTick(dt);flTick(dt);bmpTick(dt);skyTick(dt);surfTick(dt);spotTick(dt);ufoTick(dt);caveTick(dt);sewerTick(dt);
-  for(const c of cars){if(c.pboat&&c.kind==='police')pboatDrive(c,dt);else if((c.kind==='traffic'||c.kind==='police')&&c.ai)aiDrive(c,dt);else if(c.balloon&&c.kind!=='player'&&c.kind!=='remote')balloonFly(c,0,0,0,dt,false);else if(c.plane&&c.fly&&c.kind!=='player'&&c.kind!=='remote')fly(c,0,0,0,dt,false);else if(c.kind!=='player'&&c.kind!=='remote'&&c.kind!=='racer'&&c.kind!=='bump'&&!c.towed)drive(c,0,0,0,false,dt)}
+function stepWorld(dt){prisonTick(dt);derbyTick(dt);skillTick(dt);disTick(dt);dogTick(dt);prepTick(dt);huntTick(dt);newsTick(dt);repTick(dt);trainTick(dt);nadeTick(dt);funTick(dt);armyTick(dt);jetTick(dt);flTick(dt);bmpTick(dt);skyTick(dt);surfTick(dt);spotTick(dt);ufoTick(dt);caveTick(dt);sewerTick(dt);
+  for(const c of cars){if(c.pboat&&c.kind==='police')pboatDrive(c,dt);else if((c.kind==='traffic'||c.kind==='police')&&c.ai)aiDrive(c,dt);else if(c.balloon&&c.kind!=='player'&&c.kind!=='remote')balloonFly(c,0,0,0,dt,false);else if(c.plane&&c.fly&&c.kind!=='player'&&c.kind!=='remote')fly(c,0,0,0,dt,false);else if(c.kind!=='player'&&c.kind!=='remote'&&c.kind!=='racer'&&c.kind!=='bump'&&c.kind!=='derby'&&!c.towed)drive(c,0,0,0,false,dt)}
   carCollide();for(const c of cars)carWalls(c);
   for(const c of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<1||c.fly)continue;
     for(const o of peds){if(o.state==='down'||o.state==='ride'||o.cool>0||Math.abs(o.x-c.x)>3||Math.abs(o.z-c.z)>3)continue;const[lx,lz]=local(c,o.x,o.z);if(Math.abs(lx)>1.35||Math.abs(lz)>2.5)continue;
@@ -1962,7 +2063,8 @@ function hudTick(){const P=player;setT('#money','$'+P.money.toLocaleString('en-U
     if(best)msg=best.kind==='parked'?(best.tank?'<kbd>E</kbd>Climb into the tank':best.balloon?'<kbd>E</kbd>Climb into the balloon':best.plane?'<kbd>E</kbd>Get in the plane':best.boat?'<kbd>E</kbd>Get in the boat':best.bike?'<kbd>E</kbd>Get on the bike':'<kbd>E</kbd>Get in'):best.kind==='police'?'<kbd>E</kbd>Take the police car':'<kbd>E</kbd>Jack this car'}
   if(!msg&&!over)for(const pl of PLACES){const d=Math.hypot(pl.dx-P.x,pl.dz-P.z);
     if(pl.drive?(car?d<16&&!pl.used:pl.id==='export'&&d<7&&d>1.3):!car&&d<7&&d>1.3){msg=pl.drive&&car?(pl.id==='paint'?'Drive into the garage · repair &amp; respray':'EXPORT YARD · drive onto the ring to sell this car'):`${pl.name} · walk in`;break}}
-  if(!msg&&!car)msg=funPrompt()||fun2Prompt()||spotPrompt()||sewerPrompt()||dogPrompt()||gymPrompt();
+  if(!msg)msg=prisonPrompt();
+  if(!msg&&!car)msg=derbyPrompt()||funPrompt()||fun2Prompt()||spotPrompt()||sewerPrompt()||dogPrompt()||gymPrompt();
   if(!msg&&canChute())msg='<kbd>Space</kbd>Open your parachute';
   if(!msg&&!car&&ROOF&&Math.hypot(ROOF.gx-P.x,ROOF.gz-P.z)<5&&P.y<1)msg='ROOF ACCESS · step on the ring to ride up';
   if(!msg&&P.crouch&&(P.wanted>0||hostiles.length))msg='In cover · shots from the other side miss';
@@ -1987,7 +2089,7 @@ const BGS=6,bg=document.createElement('canvas');bg.width=bg.height=MS*BGS;{const
  b.fillStyle='#86b35c';for(const[hx,hz,r]of HILLS){const[x,y]=M(hx,hz);b.beginPath();b.arc(x,y,r*ms*.9,0,7);b.fill()}
  b.fillStyle='#2e2f36';{const[x,y]=M(BX1,BZ+BW/2);b.fillRect(x,y,(BX1-BX0)*ms,BW*ms)}{const[x,y]=M(AIRX+8,-8);b.fillRect(x,y,16*ms,(-8-AIRZ+12)*ms)}}
 // Funland on the map background: the coaster track, the wheel and the stunt park ramps
-{const b=bg.getContext('2d');b.strokeStyle='#29c7e8';b.lineWidth=1.4*ms;b.beginPath();FL.P.forEach((q,i)=>{const[x,y]=M(q.x,q.z);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath();b.stroke();
+{const b=bg.getContext('2d');{const[x0,y0]=M(ROCK.x1,ROCK.z1),[x1,y1]=M(ROCK.x0,ROCK.z0);b.fillStyle='#9a958c';b.fillRect(x0,y0,x1-x0,y1-y0);const[a0,c0]=M(RDOCK.x1,RDOCK.z1),[a1,c1]=M(RDOCK.x0,RDOCK.z0);b.fillStyle='#8a6a4a';b.fillRect(a0,c0,a1-a0,c1-c0)}b.strokeStyle='#29c7e8';b.lineWidth=1.4*ms;b.beginPath();FL.P.forEach((q,i)=>{const[x,y]=M(q.x,q.z);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath();b.stroke();
  {const[x,y]=M(BMP.x+BMP.w/2,BMP.z+BMP.d/2);b.fillStyle='#ffd23f';b.fillRect(x,y,BMP.w*ms,BMP.d*ms)}
 b.strokeStyle='#ff2e88';b.lineWidth=1.6*ms;b.beginPath();CO.pts.forEach((q,i)=>{const[x,y]=M(q.x,q.z);i?b.lineTo(x,y):b.moveTo(x,y)});b.closePath();b.stroke();
  const[wx,wy]=M(WH.x,WH.z);b.strokeStyle='#ffd23f';b.lineWidth=1.2*ms;b.beginPath();b.moveTo(wx,wy-WH.R*ms);b.lineTo(wx,wy+WH.R*ms);b.stroke();
@@ -2185,7 +2287,7 @@ function buildRibbon(p){const n=p.length,W=.6,pos=new Float32Array(n*6),sv=new F
   ribbon.geometry.dispose();ribbon.geometry=g}
 
 // ---------- places: gun store, hospital, police station (walk in) and paint & repair (drive in)
-const shop={open:false,pl:null,items:[]},SHOPSUB={clothes:'Change your look, or take the barber chair in the back. Other players see it online.',safe:'A place of your own. Sleep here to skip to morning, heal up and save.',wash:'A car wash that makes money while you play. Earnings pile up for 8 game hours.',club:'The busiest club in town. Earnings pile up for 8 game hours.',taco:'A little taco stand by the water. Earnings pile up for 8 game hours.',paint:'Repairs, a new colour and performance parts for the car you are in.',gun:'Guns and ammo. Aim locks on by itself: F fires, hold R to turn toward the target.',hospital:'Get patched up, or take an ambulance shift.',police:'Settle your fines, or sign up for vigilante work.',dealer:'Cars that are yours to keep. They wait at your home lot, where you started (3 spaces).'};
+const shop={open:false,pl:null,items:[]},SHOPSUB={casino:'Try your luck, or plan something bigger.',clothes:'Change your look, or take the barber chair in the back. Other players see it online.',safe:'A place of your own. Sleep here to skip to morning, heal up and save.',wash:'A car wash that makes money while you play. Earnings pile up for 8 game hours.',club:'The busiest club in town. Earnings pile up for 8 game hours.',taco:'A little taco stand by the water. Earnings pile up for 8 game hours.',paint:'Repairs, a new colour and performance parts for the car you are in.',gun:'Guns and ammo. Aim locks on by itself: F fires, hold R to turn toward the target.',hospital:'Get patched up, or take an ambulance shift.',police:'Settle your fines, or sign up for vigilante work.',dealer:'Cars that are yours to keep. They wait at your home lot, where you started (3 spaces).'};
 function placesTick(dt){const P=player,T=focus();
   for(const pl of PLACES){pl.ring.material.opacity=.55+.35*Math.sin(tAll*4);pl.badge.position.y=2.6+Math.sin(tAll*3+pl.i)*.15;if(over)continue;
     const d=Math.hypot(pl.dx-T.x,pl.dz-T.z);
@@ -2358,7 +2460,7 @@ function exportCar(c){if(c.jobCar||c.misCar)return;if(c.owned){toast('We do not 
   if(exp.list.every(x=>x.done)){player.money+=1000;setTimeout(()=>{toast('List complete! +$1,000 · a new list is up');expNew()},1800)}saveGame()}
 
 // ---------- shared helpers for story missions, races and online modes
-const busy=()=>!!job.type||mis.on||race.on||!!net.cvr||!!rob.pl||rm.on||kt.on||!!net.dm||bmp.on||surf.on;
+const busy=()=>!!job.type||mis.on||race.on||!!net.cvr||!!rob.pl||rm.on||kt.on||!!net.dm||bmp.on||surf.on||derby.on;
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return`${m}:${r<10?'0':''}${r.toFixed(1)}`},fmtS=s=>{s=Math.max(0,Math.ceil(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const ord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10<4?n%10:0]);
 function ringMk(col,r=3,h=7){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));b.position.y=h/2;
@@ -2433,7 +2535,7 @@ function econTick(){const h=Math.floor(hour);if(econH===null||h===econH){econH=h
 
 // ---------- story missions: Rosa and the docks. Start them from the phone's Story app or from Rosa's texts.
 // A step has start(), tick(dt) → 'done' | 'fail:why' | 'hint:text' | '', and tgt() for the GPS and the marker.
-const mis={set:'story',hdone:0,on:false,i:0,step:0,t:0,done:0,steps:null,car:null,tgt:null,npc:null,turf:null,data:{},lostT:0};
+const mis={set:'story',hdone:0,hmask:0,on:false,i:0,step:0,t:0,done:0,steps:null,car:null,tgt:null,npc:null,turf:null,data:{},lostT:0};
 const misMk=ringMk(0xff2e88,3,9),misArrow=new THREE.Mesh(new THREE.OctahedronGeometry(.6,0),new THREE.MeshBasicMaterial({color:0xff2e88}));misArrow.visible=false;scene.add(misArrow);
 const RS=()=>({x:blockC(N-2)+23,z:blockC(4)+2}),RD=()=>({x:nodePos(N-1)-LANE,z:blockC(4)});
 function npcPed(x,z,sh,pa,sk,ha){const p=makePerson(sh,pa,sk,ha);scene.add(p.g);const o={p,x,z,h:0,y:0,vx:0,vy:0,vz:0,state:'npc',npc:true,t:0,ph:0,spd:0,spin:0,cool:0,i:0,j:0,c:0,dir:1};peds.push(o);return o}
@@ -2482,14 +2584,14 @@ const STORY=[
    wreck('The Vipers boss is running. Wreck his car',100,()=>{const k=spawnTraffic('traffic',50,140)||spawnTraffic('traffic',30,250);if(k){k.m.mat.color.setHex(0x2f9e44);Object.assign(k,{hp:260,maxHp:260,boss:true})}return k},'Rosa: He is in the green car. Do not let him get away!'),
    go(RS,'Meet Rosa',{foot:1,r:3.5,on:spawnRosa,say:'Rosa: It is done. Come and see me.'})]}];
 function rosaText(){const i=mis.done;if(!STORY[i])return;phoneText('Rosa',STORY[i].intro,{label:'Start: '+STORY[i].name,f:()=>misStart(i)})}
-function misStart(i,set='story'){const L=set==='heist'?HEISTS:STORY;if(!L[i]||set==='story'&&i>mis.done)return;if(busy()){toast('Finish what you are doing first');return}if(over)return;if(taxi.state!=='idle')taxiCancel('');
+function misStart(i,set='story'){const L=set==='heist'?HEISTS:STORY;if(!L[i]||set==='story'&&i>mis.done)return;if(set==='heist'&&!heistOpen(i)){toast(`Pull off ${HEISTS[i-1].name} first`);return}if(busy()){toast('Finish what you are doing first');return}if(over)return;if(taxi.state!=='idle')taxiCancel('');
   Object.assign(mis,{set,on:true,i,step:-1,steps:L[i].steps,car:null,tgt:null,turf:null,data:{},lostT:0,t:0});flash(L[i].name.toUpperCase(),'pass');blip(523,.1,'triangle',.12);blip(784,.14,'triangle',.12,.1);misNext()}
 function misNext(){mis.step++;if(mis.step>=mis.steps.length){misPass();return}const st=mis.steps[mis.step];mis.t=0;mis.lostT=0;const r=st.start();
   if(r&&r.startsWith('fail:')){misFail(r.slice(5));return}if(st.say)say(st.say);if(mis.step>0)blip(880,.08,'triangle',.1);gps.t=0}
-function misClean(){if(mis.npc&&peds.includes(mis.npc))removePed(mis.npc);mis.npc=null;for(const o of peds)if(o.heist)dismiss(o);for(const c of cars)if(c.misCar){c.misCar=false;c.crim=false;c.boss=false}
+function misClean(){if(mis.data&&mis.data.look){wear(mis.data.look);mis.data.look=null}if(mis.npc&&peds.includes(mis.npc))removePed(mis.npc);mis.npc=null;for(const o of peds)if(o.heist)dismiss(o);for(const c of cars)if(c.misCar){c.misCar=false;c.crim=false;c.boss=false}
   mis.on=false;if(race.on)raceEnd('');misMk.visible=misArrow.visible=false;setS('#job','display','none');gps.t=0}
-function misPass(){const H=mis.set==='heist',S=(H?HEISTS:STORY)[mis.i],first=H?mis.i>=mis.hdone:mis.i>=mis.done,pay=first?S.pay:H?S.replay:Math.round(S.pay/40)*10;player.money+=pay;
-  if(first){if(H)mis.hdone=mis.i+1;else mis.done=mis.i+1}if(H){heistCut(pay);heist.cd=300;if(hprep.mask||hprep.cams||hprep.car)setTimeout(()=>toast('Your heist prep is used up. Set it up again for next time'),3000);hprep.mask=hprep.cams=0;hprep.car=null}misClean();
+function misPass(){const H=mis.set==='heist',S=(H?HEISTS:STORY)[mis.i],first=H?!(mis.hmask>>mis.i&1):mis.i>=mis.done,pay=first?S.pay:H?S.replay:Math.round(S.pay/40)*10;player.money+=pay;
+  if(first){if(H){mis.hmask|=1<<mis.i;mis.hdone=[0,1,2,3].filter(k=>mis.hmask>>k&1).length}else mis.done=mis.i+1}if(H){heistCut(pay);heist.cd=300;if(hprep.mask||hprep.cams||hprep.car)setTimeout(()=>toast('Your heist prep is used up. Set it up again for next time'),3000);hprep.mask=hprep.cams=0;hprep.car=null}misClean();
   flash('MISSION PASSED','pass');toast(`+$${pay.toLocaleString('en-US')}`);blip(523,.12,'triangle',.15);blip(659,.12,'triangle',.15,.12);blip(784,.12,'triangle',.15,.24);blip(1047,.3,'triangle',.15,.36);saveGame();
   if(first&&!H)setTimeout(()=>{if(mis.done<STORY.length)rosaText();else phoneText('Rosa','The docks are yours, partner. Replay any job from the Story app.')},9000)}
 function misFail(msg){if(!mis.on)return;const i=mis.i,set=mis.set;misClean();if(over)toast('Mission failed');else{flash('MISSION FAILED','');if(msg)toast(msg)}blip(180,.4,'sawtooth',.08);
@@ -2602,8 +2704,9 @@ const lookStr=()=>{const L=player.look;return LOOKF.map(k=>L[k]).join('|')};
 function remoteExtra(r,m){r.cp=num(m.cp,-1e6,1e8);r.rid=m.rid|0;r.cop=!!m.cop;r.rob=!!m.rob;
   if(typeof m.lk==='string'&&m.lk!==r.lk){r.lk=m.lk.slice(0,300);const v=r.lk.split('|'),o={};LOOKF.forEach((k,i)=>{if(v[i]!=null)o[k]=v[i]});const L=cleanLook(o);r.look=L;setLook(r.p,L);if(r.m&&r.m.rider)setLook(r.m.rider,L)}}
 function cleanTune(t){const o={eng:0,brk:0,arm:0,nos:0};if(t&&typeof t==='object'){for(const[k,m]of[['eng',3],['brk',2],['arm',3],['nos',1],['neon',4],['spoil',1],['wheel',4]])o[k]=clamp(t[k]|0,0,m);o.plate=cleanPlate(t.plate)}return o}
-function loadExtra(sv){mis.done=clamp(sv.story|0,0,STORY.length);mis.hdone=clamp(sv.heists|0,0,HEISTS.length);player.armor=clamp(+sv.armor||0,0,100);kt.best=num(sv.kbest,0,3600);
+function loadExtra(sv){mis.done=clamp(sv.story|0,0,STORY.length);mis.hdone=clamp(sv.heists|0,0,HEISTS.length);mis.hmask=typeof sv.hm==='number'?sv.hm&15:(mis.hdone>0?1:0);player.armor=clamp(+sv.armor||0,0,100);kt.best=num(sv.kbest,0,3600);
   for(const i of Array.isArray(sv.pkg)?sv.pkg:[])if(PKG[i|0])pk.got.add(i|0);for(const id of Array.isArray(sv.ramp)?sv.ramp:[])if(RAMPS.some(q=>q.id===id))rm.done.add(id);for(const id of Array.isArray(sv.ach)?sv.ach:[])if(ACH.some(a=>a[0]===id))ach.got.add(id);secret.cave=!!sv.cave;if(secret.cave)caveOpened();if(sv.sk&&typeof sv.sk==='object')for(const k of['stam','str','shoot'])player.sk[k]=clamp(+sv.sk[k]||0,0,100);if(sv.dis&&typeof sv.dis==='object'){dis.saved4=!!sv.dis.s4;dis.firesOut=Math.max(0,sv.dis.fo|0);dis.close=!!sv.dis.cl}
+derby.wins=Math.max(0,sv.derby|0);prison.esc=!!((sv.jail|0)&1);prison.ghost=!!((sv.jail|0)&2);
 {const H=sv.hprep;if(H&&typeof H==='object'){hprep.mask=H.mask?1:0;hprep.cams=H.cams?1:0;if(H.car&&typeof H.car==='object')hprep.car={color:(H.car.color|0)&0xffffff,kit:['sports','van','muscle','taxi','monster'].includes(H.car.kit)?H.car.kit:null}}hunt.kills=Math.max(0,sv.hunts|0)}
 if(sv.dog&&typeof sv.dog==='object'&&DOGN.includes(sv.dog.n)&&DOGC[sv.dog.c|0])dog.own={n:sv.dog.n,c:sv.dog.c|0};if(sv.rbest&&typeof sv.rbest==='object')for(const id in RACES){const v=+sv.rbest[id];if(v>0)race.best[id]=v}
   for(const id of Array.isArray(sv.turfs)?sv.turfs:[]){const t=TURFS.find(t=>t.id===id);if(t)t.owner='you'}
@@ -2633,7 +2736,7 @@ function robEnd(paid){const pl=rob.pl,c=rob.clerk,cash=robCash(),full=rob.t>=rob
   if(c&&peds.includes(c)){c.handsUp=false;c.npc=false;c.state='walk';pedPath(c);flee(c,player.x,player.z)}
   if(!paid||!cash)return;player.money+=cash;phone.stats.robbed+=cash;wantedCD=0;if(full&&player.wanted<2)addWanted(2-player.wanted);
   flash(full?'TILL EMPTIED':'GRABBED THE CASH','pass');toast(`+$${cash} · get out of here!`);blip(880,.09,'triangle',.15);blip(1320,.14,'triangle',.15,.08);saveGame()}
-function bankItems(it){const H=HEISTS[0],done=mis.hdone>0;
+function bankItems(it){const H=HEISTS[0],done=!!(mis.hmask&1);
   it.push({n:H.name,d:heist.cd>0?`The bank is on alert · lie low for ${fmtS(heist.cd)}`:busy()?'Finish what you are doing first':`${done?'Hit the vault again':'Plan the bank job with Rosa'} · $${(done?H.replay:H.pay).toLocaleString('en-US')} · friends online can help`,
     p:0,go:'PLAN',off:heist.cd>0||busy(),f:()=>{closeShop();misStart(0,'heist')}});
   const P=player;it.push({n:'Prep · Masks',d:hprep.mask?'Ready for the job':'Nobody can identify you: fewer stars during the heist',p:300,off:!!hprep.mask||mis.on,ok:'Masks ready',f:()=>{hprep.mask=1}});
@@ -2669,9 +2772,62 @@ function prepped(st,park){return{get txt(){return hprep.car?'Your getaway car is
   start(){this.skip=!!hprep.car;if(!this.skip)return st.start();if(!park){const q=prepSpot('car'),c=newCar('parked',hprep.car.color,q.x,q.z,q.h,hprep.car.kit||undefined);c.tune=cleanTune({eng:2,arm:1,nos:1});c.maxHp+=40;c.hp=c.maxHp;c.nitro=1;c.misCar=true;mis.car=c;
     say("Rosa: Your car's right where you left it. Tuned it up a little.")}},tgt(){return this.skip?null:st.tgt()},tick(dt){return this.skip?'done':st.tick(dt)}}}
 HEISTS[0].steps[1]=prepped(HEISTS[0].steps[1],false);HEISTS[0].steps[2]=prepped(HEISTS[0].steps[2],true);
-function heistRows(){return'<p class="lbl">Heists</p>'+HEISTS.map((S,i)=>`<button class="row" data-heist="${i}"${mis.on||busy()||heist.cd>0?' disabled':''}><span><b>${i<mis.hdone?'✓ ':''}${esc(S.name)}</b><small>${heist.cd>0?'Lying low · ready in '+fmtS(heist.cd):`$${(i<mis.hdone?S.replay:S.pay).toLocaleString('en-US')} · ${esc(S.intro)} Friends online can help.`}</small></span></button>`).join('')}
+const heistOpen=i=>i===0||!!(mis.hmask>>(i-1)&1),heistDone=i=>!!(mis.hmask>>i&1);
+function heistRows(){return'<p class="lbl">Heists</p>'+HEISTS.map((S,i)=>`<button class="row" data-heist="${i}"${mis.on||busy()||heist.cd>0||!heistOpen(i)?' disabled':''}><span><b>${heistDone(i)?'✓ ':''}${esc(S.name)}</b><small>${!heistOpen(i)?`Pull off ${esc(HEISTS[i-1].name)} first`:heist.cd>0?'Lying low · ready in '+fmtS(heist.cd):`$${(heistDone(i)?S.replay:S.pay).toLocaleString('en-US')} · ${esc(S.intro)}${S.where?' Starts at '+S.where+'.':''}`}</small></span></button>`).join('')}
 // friends who stood at the vault get 30% of the take on top (the leader keeps the full pay)
 function heistCut(pay){const crew=mis.data.crew||[];if(!crew.length||!net.conns.size)return;const amt=Math.round(pay*.3/10)*10;netEv({k:'cut',to:crew,amt});toast(`Your crew got $${amt.toLocaleString('en-US')} each`)}
+
+// ---------- more heists: the armoured truck, the night train and the casino vault (unlocked one after the other)
+// a vault or safe you drill at a spot on foot: quiet for the first part if disguised, then the alarm brings guards and the stars
+function vaultStep(o){return{txt:o.txt,say:o.say,start(){Object.assign(mis.data,{drill:0,alarm:false,wave:0});if(!o.quiet)this.alarm()},
+  alarm(){const b=o.at();mis.data.alarm=true;for(let k=0;k<o.guards;k++){const a=k/o.guards*Math.PI*2;guardPed(b.x+Math.cos(a)*7,b.z+Math.sin(a)*7)}noise(.8,.25,1100);if(o.quiet)flash('ALARM!','')},
+  tgt:o.at,tick(dt){const P=player,b=o.at(),d=Math.hypot(b.x-P.x,b.z-P.z),D=mis.data,pc=Math.floor(D.drill/o.dur*100);if(d>45)return'fail:You left the job';if(P.mode!=='foot'||d>4)return`hint:Back to the ${o.what}! ${pc}%`;
+    D.drill+=dt;if(Math.random()<dt*5)spawnP(b.x+rnd(-.3,.3),1.2,b.z+rnd(-.3,.3),rnd(-2,2),rnd(1,3),rnd(-2,2),.3,.08,.03,0xffd060,1);if(o.quiet&&!D.alarm&&D.drill>o.dur*o.quiet)this.alarm();
+    if(D.alarm&&!D.wave&&D.drill>o.dur*.75){D.wave=1;for(let k=0;k<2;k++)guardPed(b.x+rnd(-12,12),b.z+rnd(-12,12));toast('More guards!')}
+    if(D.drill>=o.dur){for(let i=0;i<30;i++)spawnP(b.x,1.2,b.z,rnd(-3,3),rnd(2,6),rnd(-3,3),rnd(.6,1.2),.15,.06,0x3ddc84,1);wantedCD=0;if(P.wanted<o.stars)addWanted(o.stars-P.wanted);return'done'}return`hint:${o.verb} ${pc}%${D.alarm?'':' · nobody has noticed yet'}`}}}
+const inAnyCar=txt=>({txt,start(){},tgt:()=>null,tick(){return player.mode==='car'?'done':''}});
+// armoured truck: it drives its route; ram it (or shoot it) until it stops, then blow the back doors
+const truckStep={txt:'Stop the armoured truck',say:"Rosa: The cash truck does its rounds right about now. Ram it till it stops. Don't blow it up, the money's inside.",
+  start(){const T=focus();const q=laneSpot(T.x,T.z,120)||laneSpot(T.x,T.z,40)||{x:nodePos(4)+LANE,z:nodePos(2),h:0};const c=newCar('traffic',0x5a6270,q.x,q.z,q.h,'van');aiReset(c);Object.assign(c,{armTruck:true,hp:300,maxHp:300,top:24,misCar:true});mis.data.truck=c},
+  tgt:()=>mis.data.truck,tick(){const c=mis.data.truck;if(!c||!cars.includes(c))return'fail:The truck got away';if(c.wreck)return'fail:You blew up the money';const pc=Math.round(c.hp/c.maxHp*100);
+    if(c.hp<c.maxHp*.55){Object.assign(c,{kind:'parked',ai:null,vx:0,vz:0,fs:0});const lx=Math.cos(c.h),lz=-Math.sin(c.h);guardPed(c.x+lx*2.6,c.z+lz*2.6);guardPed(c.x-lx*2.6,c.z-lz*2.6);wantedCD=0;if(player.wanted<3)addWanted(3-player.wanted);flash('TRUCK STOPPED','');return'done'}
+    return`hint:Ram the truck! Armour ${pc}%`}};
+const truckBack=()=>{const c=mis.data.truck;return c?{x:c.x-Math.sin(c.h)*3.4,z:c.z-Math.cos(c.h)*3.4}:{x:0,z:0}};
+// the night train: board at a station, walk the roof back to the cargo car and cut in, then jump off with the bag
+const trainBoard={txt:'Board the train',say:"Rosa: There's a payroll safe in the last car of the elevated train. Get on at any station.",start(){},
+  tgt:()=>{const P=player;let b=STA[0],bd=1e9;for(const st of STA){const d=Math.hypot(st.gx-P.x,st.gz-P.z);if(d<bd){bd=d;b=st}}return{x:b.gx,z:b.gz}},tick(){return player.ride==='in'||player.ride==='roof'?'done':''}};
+const trainRoof={txt:'Climb on the roof and walk back to the last car',say:'Rosa: Space gets you up top. Walk back to the cargo car.',start(){},tgt:()=>null,
+  tick(){const P=player;if(!P.ride)return'fail:You got off the train';if(P.ride==='in')return'hint:Press Space to climb onto the roof';return P.rideU<-21?'done':'hint:Walk back (S) to the last car'}};
+const trainSafe={txt:'Cut into the cargo car',say:'Rosa: Stay on that roof while you cut. The alarm will go, so be quick.',start(){mis.data.cut=0;wantedCD=0;if(player.wanted<3)addWanted(3-player.wanted);noise(.6,.2,1300)},tgt:()=>null,
+  tick(dt){const P=player;if(!P.ride)return'fail:You fell off the train';if(P.ride!=='roof'||P.rideU>-21)return'hint:Get back on the roof of the last car';mis.data.cut+=dt;
+    if(Math.random()<dt*8){const q=trackAt(train.s+P.rideU);spawnP(q.x,TY+3.7,q.z,rnd(-2,2),rnd(1,3),rnd(-2,2),.3,.08,.03,0xffd060,1)}return mis.data.cut>=12?'done':`hint:Cutting the roof ${Math.floor(mis.data.cut/12*100)}%`}};
+const trainJump={txt:'Jump off with the money',say:'Rosa: Got it? Now jump! Space, and pop your chute on the way down.',start(){wantedCD=0;if(player.wanted<4)addWanted(4-player.wanted)},tgt:()=>null,
+  tick(){const P=player;return!P.ride&&!P.chute&&P.y<.5?'done':P.ride?'hint:Jump off (Space)':''}};
+// the casino: steal a guard's uniform, walk in, drill the vault (quiet until halfway), then get away in any car
+const casinoDoor=()=>{const q=placeOf('casino');return{x:q.dx+Math.cos(q.h)*4,z:q.dz-Math.sin(q.h)*4}},casinoSide=()=>Math.sign(Math.sin(placeOf('casino').h))||1;
+const uniformStep={txt:'Knock out the off-duty guard',say:"Rosa: The casino's guards change shift round the back. Put one to sleep and borrow his uniform.",
+  start(){const d=casinoDoor(),sx=casinoSide();const o=npcPed(d.x-sx*2+18,d.z+16,'#3a4a5a','#1d2440',pick(SKINS),pick(HAIRS));o.h=Math.PI;o.quiet=true;mis.npc=o;mis.data.guard=o},
+  tgt:()=>mis.data.guard,tick(){const o=mis.data.guard;if(!o||!peds.includes(o))return'fail:The guard is gone';if(o.state==='down'||o.dead){mis.data.look={...player.look};wear({shirt:'#3a4a5a',pants:'#1d2440',hat:'cap',hatCol:'#1d2440',top:'tee',acc:'none'});flash('DISGUISED','');return'done'}
+    return P_near(o,3)?'hint:Knock him out (F)':''}};
+const P_near=(o,r)=>Math.hypot(o.x-player.x,o.z-player.z)<r;
+HEISTS.push(
+ {name:'Cash in Transit',pay:8000,replay:3500,where:'anywhere on the streets',intro:'An armoured truck full of cash, on its rounds.',steps:[
+  inAnyCar('Get a car, the heavier the better'),truckStep,
+  vaultStep({txt:'Blow the back doors',what:'back of the truck',verb:'Setting the charge',at:truckBack,dur:6,stars:3,guards:0,say:'Rosa: Round the back. Set the charge and stand clear.'}),
+  lose('Lose the cops','Rosa: Lose them, then come home.'),
+  go(RD,"Bring the money to Rosa's garage",{r:8,say:'Rosa: Nice and quiet. Well, loud. But nice.'})]},
+ {name:'The Night Train',pay:10000,replay:4000,where:'any train station',intro:'A payroll safe rides in the last car of the elevated train.',steps:[
+  trainBoard,trainRoof,trainSafe,trainJump,
+  lose('Lose the cops','Rosa: Shake them off.'),
+  go(RD,"Bring the money to Rosa's garage",{r:8,say:'Rosa: Choo choo, partner. Bring it home.'})]},
+ {name:'The House Always Loses',pay:20000,replay:7000,where:'the CASINO',intro:'The casino vault: the biggest score in town.',steps:[
+  go(()=>{const d=casinoDoor();return{x:d.x+casinoSide()*20,z:d.z}},'Case the casino from across the street',{foot:1,r:3.5,say:"Rosa: The casino. This is the big one. Look it over first."}),
+  uniformStep,
+  go(casinoDoor,'Walk in through the staff door',{foot:1,r:2.5,say:'Rosa: Nobody looks twice at a guard. Walk in like you own the place.'}),
+  vaultStep({txt:'Drill the casino vault',what:'vault',verb:'Drilling the vault',at:casinoDoor,dur:30,stars:4,guards:4,quiet:.5,say:'Rosa: Drill. Quietly. You have until somebody checks the cameras.'}),
+  inAnyCar('Get to a car, any car!'),
+  lose('Lose the cops','Rosa: Every cop in town is after you. Lose them.'),
+  go(RD,"Bring the money to Rosa's garage",{r:8,say:'Rosa: Twenty grand. I could kiss you.'})]});
 
 // ---------- hostiles: bank guards, SWAT teams and gang crews attacking your turf (all armed people that are not turf crews)
 const hostiles=[];
@@ -2889,14 +3045,14 @@ function rmTick(dt){const P=player;for(const q of RAMPS){if(q.wait>0)q.wait-=dt;
   setS('#job','display','block');setT('#jobb','RAMPAGE');setT('#jobt',`${q.name} · ${rm.n} / ${q.need} ${q.cars?'cars':'takedowns'} · ${fmtS(rm.t)}`);const late=rm.t<=10;if(hc.late!==late){hc.late=late;$('#job').classList.toggle('late',late)}}
 // achievements, checked once a second; completion % averages the main things to do
 const ACH=[['fare','First fare','Drop off a taxi passenger',()=>phone.stats.fares>=1],['fare25','Cabbie','Finish 25 taxi fares',()=>phone.stats.fares>=25],
-  ['rob','Stick-up','Rob a 24/7',()=>phone.stats.robbed>0],['heist','The Big Score','Pull off the bank heist',()=>mis.hdone>0],['story',"Rosa's right hand",'Finish every story mission',()=>mis.done>=STORY.length],
+  ['rob','Stick-up','Rob a 24/7',()=>phone.stats.robbed>0],['heist','The Big Score','Pull off the bank heist',()=>!!(mis.hmask&1)],['heist2','Cash in transit','Rob the armoured truck',()=>!!(mis.hmask&2)],['heist3','Great train robbery','Rob the night train',()=>!!(mis.hmask&4)],['heist4','The house always loses','Empty the casino vault',()=>!!(mis.hmask&8)],['story',"Rosa's right hand",'Finish every story mission',()=>mis.done>=STORY.length],
   ['race','Podium','Win a street race',()=>phone.stats.won>0],['car','Wheels','Buy a car',()=>player.owned.length>0],['car3','Collector','Own three cars',()=>player.owned.length>=3],
   ['style','Pimped','Fit neon to a car',()=>player.owned.some(o=>o.tune&&o.tune.neon)||!!(player.car&&player.car.tune&&player.car.tune.neon)],
   ['prop','Landlord','Buy a property',()=>Object.keys(player.props).length>0],['turf','Turf war','Take a gang corner',()=>TURFS.some(t=>t.owner==='you')],['stars5','Most wanted','Reach five stars',()=>player.wanted>=5],
   ['jump','Airtime','Clear every unique stunt jump',()=>doneRamps.size>=UR],['island','Islander','Set foot on Palm Island',()=>onIsland(player.x,player.z)],
   ['fly','Wings','Take off in the plane',()=>!!(player.car&&player.car.plane&&player.car.fly)],['chute','Skydiver','Land with a parachute',()=>!!ach.chuted],
   ['pk10','Treasure hunter','Find 10 hidden packages',()=>pk.got.size>=10],['pk50','Every last one','Find all 50 hidden packages',()=>pk.got.size>=PKG.length],
-  ['ramp','Rampage!','Finish a rampage',()=>rm.done.size>0],['ramp4','Unstoppable','Finish every rampage',()=>rm.done.size>=RAMPS.length],['rich','Big money','Have $100,000 at once',()=>player.money>=100000],['coaster','Thrill seeker','Ride the Sky Screamer coaster',()=>!!fun.rodeC],['fit','Beach body','Get stamina, strength and shooting all to 50',()=>player.sk.stam>=50&&player.sk.str>=50&&player.sk.shoot>=50],['rescue','Lifeguard','Rescue everyone stranded in a flood',()=>!!dis.saved4],['heat','Cool head','Put out 3 heatwave fires',()=>(dis.firesOut||0)>=3],['twister','Storm chaser','Photograph a tornado from closer than 25 m',()=>!!dis.close],['hunt','Bounty hunted','Take down a team of bounty hunters',()=>hunt.kills>0],['heistprep','Professional','Do all three heist preps before a bank job',()=>!!(hprep.mask&&hprep.cams&&hprep.car)],['dog','Good boy','Adopt a dog from the beach shelter',()=>!!dog.own],['ufo','Close encounter','Get abducted',()=>!!secret.ufo],['cave','Behind the falls','Find the treasure behind the waterfall',()=>!!secret.cave],['sewer','Down the drain','Escape through the sewers',()=>!!secret.sewer],['fish','Catch of the day','Land a tuna or something better',()=>!!mini.bigFish],['surf','Hang ten','Score 300 points in one surf session',()=>surf.best>=300],['hoops','Nothing but net','Make all 10 shots at the court',()=>!!mini.perfect],['bump','Bumper king','Score 10 bumps in one round of bumper cars',()=>bmp.best>=10],['flume','Soaked','Ride the log flume',()=>!!fun.rodeF],['sky','Bullseye from the sky','Skydive onto the target',()=>!!skyd.bull],['tank','Heavy metal','Steal the tank from the army base',()=>!!(ARMY.tank&&ARMY.tank.stolen)],['jet','Rocket man','Fly with a jetpack',()=>!!(player.jet&&player.jet.on)],['balloon','Up, up and away','Fly the hot-air balloon',()=>!!(player.car&&player.car.balloon&&player.car.y>groundH(player.car.x,player.car.z)+30)],['wheel','Top of the world','Ride the big wheel',()=>!!fun.rodeW],['kart','Karting champ',"Beat par at the go-kart track",()=>kt.best>0&&kt.best<=KART.par],
+  ['ramp','Rampage!','Finish a rampage',()=>rm.done.size>0],['ramp4','Unstoppable','Finish every rampage',()=>rm.done.size>=RAMPS.length],['rich','Big money','Have $100,000 at once',()=>player.money>=100000],['coaster','Thrill seeker','Ride the Sky Screamer coaster',()=>!!fun.rodeC],['derby','Last car running','Win a demolition derby',()=>derby.wins>0],['jail','Jailbreak','Escape from Rock Island',()=>!!prison.esc],['ghost','Ghost','Escape from Rock Island without raising the alarm',()=>!!prison.ghost],['fit','Beach body','Get stamina, strength and shooting all to 50',()=>player.sk.stam>=50&&player.sk.str>=50&&player.sk.shoot>=50],['rescue','Lifeguard','Rescue everyone stranded in a flood',()=>!!dis.saved4],['heat','Cool head','Put out 3 heatwave fires',()=>(dis.firesOut||0)>=3],['twister','Storm chaser','Photograph a tornado from closer than 25 m',()=>!!dis.close],['hunt','Bounty hunted','Take down a team of bounty hunters',()=>hunt.kills>0],['heistprep','Professional','Do all three heist preps before a bank job',()=>!!(hprep.mask&&hprep.cams&&hprep.car)],['dog','Good boy','Adopt a dog from the beach shelter',()=>!!dog.own],['ufo','Close encounter','Get abducted',()=>!!secret.ufo],['cave','Behind the falls','Find the treasure behind the waterfall',()=>!!secret.cave],['sewer','Down the drain','Escape through the sewers',()=>!!secret.sewer],['fish','Catch of the day','Land a tuna or something better',()=>!!mini.bigFish],['surf','Hang ten','Score 300 points in one surf session',()=>surf.best>=300],['hoops','Nothing but net','Make all 10 shots at the court',()=>!!mini.perfect],['bump','Bumper king','Score 10 bumps in one round of bumper cars',()=>bmp.best>=10],['flume','Soaked','Ride the log flume',()=>!!fun.rodeF],['sky','Bullseye from the sky','Skydive onto the target',()=>!!skyd.bull],['tank','Heavy metal','Steal the tank from the army base',()=>!!(ARMY.tank&&ARMY.tank.stolen)],['jet','Rocket man','Fly with a jetpack',()=>!!(player.jet&&player.jet.on)],['balloon','Up, up and away','Fly the hot-air balloon',()=>!!(player.car&&player.car.balloon&&player.car.y>groundH(player.car.x,player.car.z)+30)],['wheel','Top of the world','Ride the big wheel',()=>!!fun.rodeW],['kart','Karting champ',"Beat par at the go-kart track",()=>kt.best>0&&kt.best<=KART.par],
   ['jackpot','Jackpot!','Hit three 7s on the slots',()=>!!mini.jackpot],['bull','Bullseye','Hit a bullseye at the club',()=>!!mini.bull]];
 const ach={got:new Set(),t:1,chuted:0};
 function achTick(dt){if((ach.t-=dt)>0||!started)return;ach.t=1;for(const[id,n,,ok]of ACH)if(!ach.got.has(id)&&ok()){ach.got.add(id);toast(`🏆 Achievement: ${n}`);blip(784,.1,'triangle',.12);blip(1175,.2,'triangle',.12,.1)}}
@@ -2955,7 +3111,7 @@ function miniTick(dt){if(!mini.open)return;const M=mini,g=mc;M.t+=dt;g.clearRect
     g.fillStyle='#6b4a2b';g.beginPath();g.arc(0,0,40,0,7);g.fill();g.restore();g.fillStyle='#fff';g.font='bold 40px Anton,Impact,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(n,160,150);
     g.font='bold 14px Inter,Arial';g.fillText('Red / black pays 2× · lucky 7 pays 36×',160,292)}}
 function clubItems(it){it.push({n:'Darts · three darts',d:'60+ points wins $40, 100+ wins $100, 150+ wins $300',p:0,go:'PLAY',ok:'',f:()=>{closeShop();miniOpen('darts','DARTS')}})}
-function casinoItems(it){it.push({n:'Slot machine',d:`$${SLOT} a spin · three 7s pays 50×`,p:0,go:'PLAY',ok:'',f:()=>{closeShop();miniOpen('slots','SLOTS')}});
+function casinoItems(it){const H=HEISTS[3];if(H)it.push({n:H.name,d:!heistOpen(3)?`Pull off ${HEISTS[2].name} first`:heist.cd>0?`The town is on alert · lie low for ${fmtS(heist.cd)}`:busy()?'Finish what you are doing first':`${heistDone(3)?'Hit the vault again':'Rob the house'} · $${(heistDone(3)?H.replay:H.pay).toLocaleString('en-US')}`,p:0,go:'PLAN',off:!heistOpen(3)||heist.cd>0||busy(),f:()=>{closeShop();misStart(3,'heist')}});it.push({n:'Slot machine',d:`$${SLOT} a spin · three 7s pays 50×`,p:0,go:'PLAY',ok:'',f:()=>{closeShop();miniOpen('slots','SLOTS')}});
   it.push({n:'Roulette',d:`$${ROUL} on red, black or lucky 7`,p:0,go:'PLAY',ok:'',f:()=>{closeShop();miniOpen('roul','ROULETTE')}})}
 // ---------- go-kart track on Palm Island: three laps of the dirt loop against the clock
 const KART={cx:372+OX,cz:-95,rx:25,rz:80,laps:3,par:52,fee:50},KPT=a=>({x:KART.cx+Math.sin(a)*KART.rx,z:KART.cz+Math.cos(a)*KART.rz}),KCP=[...Array(10)].map((_,i)=>KPT(Math.PI/2+i/10*Math.PI*2));
@@ -3119,7 +3275,7 @@ $('#bigmap').addEventListener('pointerdown',e=>{if(e.target.id==='bigmap')openBi
 // ---------- save game: money, guns, owned cars, clock, radio station and unique jumps, kept in this browser
 let lastSave='',saveT=3;
 function saveGame(){if(!started)return;const P=player,s=JSON.stringify({money:P.money,guns:P.guns,wpn:P.wpn,owned:P.owned.map(o=>({model:o.model,color:o.color,slot:o.slot,tune:o.tune})),
-  hour:Math.round(hour*10)/10,station,taxi:taxi.on?1:0,ramps:[...doneRamps],seed:SAVE_SEED,stats:phone.stats,story:mis.done,rbest:race.best,kbest:kt.best,turfs:TURFS.filter(t=>t.owner==='you').map(t=>t.id),props:player.props,look:player.look,outfits:player.outfits,heists:mis.hdone,armor:Math.round(player.armor||0),pkg:[...pk.got],ramp:[...rm.done],ach:[...ach.got],cave:secret.cave?1:0,dog:dog.own,hprep:{mask:hprep.mask,cams:hprep.cams,car:hprep.car},hunts:hunt.kills,sk:player.sk,dis:{s4:dis.saved4?1:0,fo:dis.firesOut|0,cl:dis.close?1:0}});if(s!==lastSave){lastSave=s;try{localStorage.setItem(SAVE,s)}catch(e){}}}
+  hour:Math.round(hour*10)/10,station,taxi:taxi.on?1:0,ramps:[...doneRamps],seed:SAVE_SEED,stats:phone.stats,story:mis.done,rbest:race.best,kbest:kt.best,turfs:TURFS.filter(t=>t.owner==='you').map(t=>t.id),props:player.props,look:player.look,outfits:player.outfits,heists:mis.hdone,hm:mis.hmask,armor:Math.round(player.armor||0),pkg:[...pk.got],ramp:[...rm.done],ach:[...ach.got],cave:secret.cave?1:0,dog:dog.own,hprep:{mask:hprep.mask,cams:hprep.cams,car:hprep.car},hunts:hunt.kills,jail:(prison.esc?1:0)|(prison.ghost?2:0),derby:derby.wins,sk:player.sk,dis:{s4:dis.saved4?1:0,fo:dis.firesOut|0,cl:dis.close?1:0}});if(s!==lastSave){lastSave=s;try{localStorage.setItem(SAVE,s)}catch(e){}}}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}
 if(saved&&typeof saved==='object'){const P=player;P.money=Math.max(0,saved.money|0);
   for(const id in saved.guns||{})if(WEAP[id]&&(WEAP[id].gun||WEAP[id].melee||WEAP[id].thrown))P.guns[id]=Math.max(0,saved.guns[id]|0);P.wpn=P.guns[saved.wpn]!=null?saved.wpn:'fist';
@@ -3210,6 +3366,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
   const F=started?focus():{x:0,z:0};sun.position.set(F.x+SUNDIR.x*150,SUNDIR.y*150,F.z+SUNDIR.z*150);sun.target.position.set(F.x,0,F.z);sun.target.updateMatrixWorld();
   sky.position.copy(camera.position);renderer.render(scene,camera);pipRender()}
 requestAnimationFrame(loop);
+
 }
 </script>
 </body></html>
