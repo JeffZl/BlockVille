@@ -499,7 +499,7 @@ const cars=[];
 const beamMat=new THREE.MeshBasicMaterial({map:canvasTex(64,64,(g,w,h)=>{const r=g.createRadialGradient(32,40,2,32,40,34);r.addColorStop(0,'rgba(255,240,200,1)');r.addColorStop(1,'rgba(255,240,200,0)');g.fillStyle=r;g.fillRect(0,0,w,h)}),
   transparent:true,opacity:0,blending:THREE.AdditiveBlending,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4}),beamGeo=new THREE.PlaneGeometry(4.4,8);beamGeo.rotateX(-Math.PI/2);
 // kit: 'amb' ambulance, 'van' delivery van, 'sports', 'muscle' (dealer cars); police cars get the black band and light bar
-function makeCar(color,police,kit){if(kit==='bike')return makeBike(color);if(kit==='plane')return makePlane(color);if(kit==='kart')return makeKart(color);if(kit==='monster')return makeMonster(color);if(kit==='bumper')return makeBumper(color);if(kit==='tank')return makeTank(color);if(kit==='balloon')return makeBalloon(color);if(kit==='surf')return makeSurf(color);if(kit==='boat')return makeBoat(color,police);if(kit==='jetski')return makeJetski(color);const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:police||kit==='amb'?0xf4f4f4:color}),tail=new THREE.MeshBasicMaterial({color:0x991122});
+function makeCar(color,police,kit){if(kit==='bike')return makeBike(color);if(kit==='plane')return makePlane(color);if(kit==='kart')return makeKart(color);if(kit==='monster')return makeMonster(color);if(kit==='bumper')return makeBumper(color);if(kit==='tank')return makeTank(color);if(kit==='balloon')return makeBalloon(color);if(kit==='copter')return makeCopter(color);if(kit==='surf')return makeSurf(color);if(kit==='boat')return makeBoat(color,police);if(kit==='jetski')return makeJetski(color);const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color:police||kit==='amb'?0xf4f4f4:color}),tail=new THREE.MeshBasicMaterial({color:0x991122});
   const body=[],mk=(m,x,y,z,sx,sy,sz)=>{const o=new THREE.Mesh(boxG,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);g.add(o);body.push(o);return o};
   mk(mat,0,.72,0,2,.62,4.3).castShadow=true;
   if(kit==='van'){mk(mat,0,1.5,-.55,1.98,1.05,3.1).castShadow=true;mk(glassMat,0,1.3,1.15,1.8,.5,.5)}
@@ -520,7 +520,7 @@ function makeCar(color,police,kit){if(kit==='bike')return makeBike(color);if(kit
   return {g,mat,tail,red,blue,wheels,fronts,body}}
 function newCar(kind,color,x,z,h,kit){const police=kind==='police',m=makeCar(color,police,kit);m.g.rotation.order='YXZ';scene.add(m.g);
   const c={kind,m,x,z,h,y:0,vx:0,vz:0,fs:0,ls:0,steer:0,hp:100,maxHp:100,top:44,wreck:false,police,chase:false,ai:null,spin:0,stuck:0,rev:0,swerve:0,blockT:0,deadT:0,
-    kit,air:false,vy:0,airT:0,pitch:0,ramp:null,bike:kit==='bike',boat:kit==='boat'||kit==='surf'||kit==='jetski',jetski:kit==='jetski',surf:kit==='surf',plane:kit==='plane',kart:kit==='kart',monster:kit==='monster',bumper:kit==='bumper',tank:kit==='tank',balloon:kit==='balloon',acc:kit==='bike'?1.35:kit==='kart'?1.6:1,nitro:1};if(c.bike)c.top=50;if(c.kart){c.top=27;c.maxHp=c.hp=60}if(c.bumper){c.top=7.5;c.acc=1.6;c.maxHp=c.hp=9999}if(c.monster){c.top=40;c.maxHp=c.hp=320;c.acc=1.15}if(c.tank){c.top=17;c.maxHp=c.hp=1500;c.acc=.8}if(c.balloon){c.top=6;c.maxHp=c.hp=80}if(c.boat)c.top=c.surf?7:c.jetski?44:34;if(c.jetski){c.acc=1.5;c.maxHp=c.hp=70}if(c.surf)c.maxHp=c.hp=60;cars.push(c);syncCar(c,0);return c}
+    kit,air:false,vy:0,airT:0,pitch:0,ramp:null,bike:kit==='bike',boat:kit==='boat'||kit==='surf'||kit==='jetski',jetski:kit==='jetski',surf:kit==='surf',plane:kit==='plane',kart:kit==='kart',monster:kit==='monster',bumper:kit==='bumper',tank:kit==='tank',balloon:kit==='balloon'||kit==='copter',copter:kit==='copter',acc:kit==='bike'?1.35:kit==='kart'?1.6:1,nitro:1};if(c.bike)c.top=50;if(c.kart){c.top=27;c.maxHp=c.hp=60}if(c.bumper){c.top=7.5;c.acc=1.6;c.maxHp=c.hp=9999}if(c.monster){c.top=40;c.maxHp=c.hp=320;c.acc=1.15}if(c.tank){c.top=17;c.maxHp=c.hp=1500;c.acc=.8}if(c.balloon){c.top=6;c.maxHp=c.hp=80}if(c.copter){c.top=32;c.maxHp=c.hp=160;c.rs=0}if(c.boat)c.top=c.surf?7:c.jetski?44:34;if(c.jetski){c.acc=1.5;c.maxHp=c.hp=70}if(c.surf)c.maxHp=c.hp=60;cars.push(c);syncCar(c,0);return c}
 function removeCar(c){scene.remove(c.m.g);cars.splice(cars.indexOf(c),1)}
 function drive(c,thr,brk,str,hb,dt){
   const fx=Math.sin(c.h),fz=Math.cos(c.h),rx=-fz,rz=fx;let fs=c.vx*fx+c.vz*fz,ls=c.vx*rx+c.vz*rz;
@@ -544,6 +544,7 @@ function onRamp(c){const fx=Math.sin(c.h),fz=Math.cos(c.h);
   for(const r of ramps){const[dx,dz]=DIRS[r.d],u=(c.x-r.x)*dx+(c.z-r.z)*dz,v=Math.abs(-(c.x-r.x)*dz+(c.z-r.z)*dx);
     if(u>=0&&u<=r.len&&v<r.w/2+.4&&fx*dx+fz*dz>.3)return{r,prog:u/r.len,y:r.ht*u/r.len,ang:Math.atan2(r.ht,r.len)}}return null}
 function syncCar(c,dt){
+  if(c.copter){const g=c.m.g;g.position.set(c.x,c.y,c.z);g.rotation.y=c.h;g.rotation.x=c.pitch||0;g.rotation.z=c.roll||0;c.m.rot.rotation.y+=dt*(c.rs||0)*26;c.m.trot.rotation.x+=dt*(c.rs||0)*40;c.m.rider.g.visible=c.kind!=='parked'&&!c.wreck;return}
   if(c.balloon){const g=c.m.g;g.position.set(c.x,c.y,c.z);g.rotation.y=c.h;g.rotation.x=g.rotation.z=0;c.m.rider.g.visible=c.kind!=='parked'&&!c.wreck;c.m.flame.visible=!!c.burn&&!c.wreck;if(c.burn)c.m.flame.scale.setScalar(.9+Math.random()*.4);return}
   if(c.plane){if(!c.fly)c.y+=(groundH(c.x,c.z)-c.y)*Math.min(1,dt*10);const g=c.m.g;g.position.set(c.x,c.y,c.z);g.rotation.y=c.h;g.rotation.x=c.fly?-Math.atan2(c.vy||0,Math.max(8,c.fs)):0;g.rotation.z=-(c.roll||0);
     c.m.prop.rotation.z+=dt*(4+(c.thr||0)*45);for(const w of c.m.wheels)w.visible=!c.fly||c.y-groundH(c.x,c.z)<6;return}
@@ -623,7 +624,7 @@ function wallPush(x,z,r,y){let px=0,pz=0,nx=0,nz=0,hit=false;
   return hit?{px,pz,nx,nz}:null}
 const inWallY=(x,z,y)=>walls.some(w=>!w.tree&&!w.low&&(w.h==null||w.h>y-1.5)&&x>w.x0-.5&&x<w.x1+.5&&z>w.z0-.5&&z<w.z1+.5);
 const inWall=(x,z)=>walls.some(w=>!w.tree&&!w.low&&x>w.x0-.5&&x<w.x1+.5&&z>w.z0-.5&&z<w.z1+.5);
-function hurtCar(c,n){if(c.bumper)return;if(c.derby)n*=.3;if(c.armTruck)n*=2;c.hp-=n;dent(c,n);if(n>22&&!c.glassBroken)shatter(c);if(c===player.car)shake=Math.max(shake,Math.min(.5,n/40))}
+function hurtCar(c,n){if(c.bumper||c.soc)return;if(c.derby)n*=.3;if(c.armTruck)n*=2;c.hp-=n;dent(c,n);if(n>22&&!c.glassBroken)shatter(c);if(c===player.car)shake=Math.max(shake,Math.min(.5,n/40))}
 // boats: kept off the beach and out from under the pier
 function boatBounds(c){const fx=Math.sin(c.h),fz=Math.cos(c.h);
   for(const s of[1.6,-1.6]){const x=c.x+fx*s,z=c.z+fz*s;
@@ -706,7 +707,7 @@ function panic(x,z,r){for(const o of peds)if(Math.hypot(o.x-x,o.z-z)<r)flee(o,x,
 function knock(o,vx,vz,vy){Object.assign(o,{state:'down',t:rnd(2.5,4),vx,vz,vy,y:Math.max(o.y,.01),spin:rnd(-6,6),cool:2})}
 function updatePed(o,dt){const p=o.p;o.cool-=dt;
   if(o.state==='ride')return;
-  if(o.state==='guard'||o.state==='crew'){p.b.rotation.set(0,0,0);p.g.position.set(o.x,groundH(o.x,o.z),o.z);p.g.rotation.y=o.h;return}
+  if(o.state==='guard'||o.state==='crew'||o.state==='sus'){p.b.rotation.set(0,0,0);p.g.position.set(o.x,groundH(o.x,o.z),o.z);p.g.rotation.y=o.h;return}
   if(o.state==='gang'||o.state==='npc'){const T=focus(),d=dist(o,T),face=o.gang?o.turf.angry||d<16:d<15;
     if(face)o.h+=wrapA(Math.atan2(T.x-o.x,T.z-o.z)-o.h)*Math.min(1,dt*5);
     if(o.gang){const bx=o.hx-o.x,bz=o.hz-o.z,bd=Math.hypot(bx,bz);if(bd>.6){const rs=o.run||1.6;o.x+=bx/bd*rs*dt;o.z+=bz/bd*rs*dt;const r=wallPush(o.x,o.z,.4);if(r){o.x+=r.px;o.z+=r.pz}o.ph+=dt*rs*2.5;swing(p,o.ph,rs>3?1:.6)}else swing(p,0,0);if(o.turf.angry)p.rA.rotation.x=-1.5;if(o.zombie)p.lA.rotation.x=-1.5}
@@ -718,7 +719,7 @@ function updatePed(o,dt){const p=o.p;o.cool-=dt;
     if(o.y<=0){o.y=0;o.vy=0;o.vx*=Math.exp(-6*dt);o.vz*=Math.exp(-6*dt)}else p.b.rotation.z+=o.spin*dt;
     p.b.rotation.x+=(-1.5-p.b.rotation.x)*Math.min(1,dt*8);
     const r=wallPush(o.x,o.z,.4);if(r){o.x+=r.px;o.z+=r.pz;o.vx*=-.3;o.vz*=-.3}
-    if(o.t<=0&&!o.dead){p.b.rotation.set(0,0,0);if(o.gang){o.state='gang';angry(o.turf)}else if(o.prisonG)o.state='guard';else if(o.crew)o.state='crew';else if(o.npc)o.state='npc';else{o.state='walk';flee(o,player.x,player.z)}}}
+    if(o.t<=0&&!o.dead){p.b.rotation.set(0,0,0);if(o.gang){o.state='gang';angry(o.turf)}else if(o.prisonG)o.state='guard';else if(o.crew)o.state='crew';else if(o.suspect)o.state='sus';else if(o.npc)o.state='npc';else{o.state='walk';flee(o,player.x,player.z)}}}
   else{let sp;
     if(o.state==='flee'){o.t-=dt;sp=5.6;if(o.t<=0){o.state='walk';pedPath(o)}}
     else{sp=o.spd;const T=corner(o.i,o.j,o.c),dx=T.x-o.x,dz=T.z-o.z;if(Math.hypot(dx,dz)<.5)pedNext(o);else o.h+=wrapA(Math.atan2(dx,dz)-o.h)*Math.min(1,dt*6)}
@@ -824,7 +825,7 @@ for(let i=0;i<TRAFFIC;i++)spawnTraffic('traffic',22,999);
 for(let i=0;i<2;i++)spawnTraffic('police',40,999);
 for(let i=0;i<PEDS;i++){const q=walkPoint();const o=newPed(q.x,q.z);Object.assign(o,{i:q.i,j:q.j,c:(q.c+1)%4,dir:1})}
 
-function addWanted(n){if(!started||over||wantedCD>0)return;wantedCD=1;const prev=player.wanted;player.wanted=Math.min(5,prev+n);player.seenT=0;if(!prev&&player.wanted)toast('Cops are on you!')}
+function addWanted(n){if(!started||over||wantedCD>0)return;if(cop.on){copStrike();return}wantedCD=1;const prev=player.wanted;player.wanted=Math.min(5,prev+n);player.seenT=0;if(!prev&&player.wanted)toast('Cops are on you!')}
 function hurtPlayer(n){const P=player;if(P.armor>0){const a=Math.min(P.armor,n*.7);P.armor-=a;n-=a}P.hp-=n;player.hurtT=0;const h=$('#hurt');h.style.opacity=1;setTimeout(()=>h.style.opacity=0,180)}
 function explode(c){c.wreck=true;c.hp=0;c.kind='wreck';c.chase=false;c.deadT=0;c.m.mat.color.setHex(0x2a2522);shake=Math.max(shake,.8*near(c.x,c.z));
   for(let i=0;i<26;i++)spawnP(c.x,1,c.z,rnd(-6,6),rnd(3,10),rnd(-6,6),rnd(.5,1.1),rnd(.6,1.2),rnd(2,3.5),pick([0xffb020,0xff5a1f,0xffe08a]),1);
@@ -833,7 +834,7 @@ function explode(c){c.wreck=true;c.hp=0;c.kind='wreck';c.chase=false;c.deadT=0;c
   for(const o of cars)if(o!==c&&!o.wreck){const d=Math.max(.05,dist(o,c));if(d<7){o.hp-=40*(1-d/7)*(o.derby?.3:1);o.vx+=(o.x-c.x)/d*8;o.vz+=(o.z-c.z)/d*8}}
   for(const o of peds){const d=Math.max(.05,dist(o,c));if(d<6&&o.state!=='down'&&o.state!=='ride')knock(o,(o.x-c.x)/d*7,(o.z-c.z)/d*7,7)}
   if(player.car===c){exitCar(true);hurtPlayer(40)}else if(player.mode==='foot'&&dist(player,c)<6){hurtPlayer(30*(1-dist(player,c)/6));player.downT=1.3;player.kx=(player.x-c.x)*2;player.kz=(player.z-c.z)*2}}
-function nearestCar(P){let best=null,bd=4.3;for(const c of cars){if(c.wreck||c.kind==='remote'||c.kind==='racer')continue;const d=dist(c,P)-(c.boat?1.8:0);if(d<bd){bd=d;best=c}}return best}
+function nearestCar(P){let best=null,bd=4.3;for(const c of cars){if(c.wreck||c.kind==='remote'||c.kind==='racer'||c.kind==='soc')continue;if(c.copter&&Math.abs(c.y-groundH(P.x,P.z)-P.y)>3)continue;const d=dist(c,P)-(c.boat?1.8:0);if(d<bd){bd=d;best=c}}return best}
 function enterExit(){if(over||!started)return;const P=player;if(P.ride){trainExit();return}if(P.mode==='foot'&&P.downT<=0&&prisonE())return;if(P.mode==='foot'&&P.downT<=0&&sewerE())return;if(P.mode==='car'){exitCar();return}if(P.downT>0)return;
   const best=nearestCar(P);if(!best)return;
   if(best.kind==='traffic'||best.kind==='police'){const dr=newPed(best.x+Math.cos(best.h)*2,best.z-Math.sin(best.h)*2);flee(dr,P.x,P.z);panic(best.x,best.z,15);
@@ -843,7 +844,7 @@ function enterExit(){if(over||!started)return;const P=player;if(P.ride){trainExi
 function exitCar(force){const P=player,c=P.car;if(!c)return;let ex=c.x+Math.cos(c.h)*2.3,ez=c.z-Math.sin(c.h)*2.3;
   if(c.boat){if(Math.abs(c.z-PZ)<7&&c.x<SEA_X+19){ex=clamp(c.x,SEA_X-3,SEA_X+15);ez=PZ}else if(c.x<SEA_X+9||force){ex=SEA_X-1.5;ez=clamp(c.z,-LIMIT,LIMIT)}else{ex=c.x+Math.cos(c.h)*2.4;ez=c.z-Math.sin(c.h)*2.4;splash(ex,ez,10)}}
   if(!c.wreck)c.kind='parked';P.car=null;P.mode='foot';P.p.g.visible=true;
-  P.x=ex;P.z=ez;P.h=c.h;P.y=0;P.vy=0;if((c.plane||c.balloon)&&c.fly){P.y=Math.max(0,c.y-groundH(ex,ez));toast('Bailed out! Space opens your parachute')}const r=wallPush(P.x,P.z,.5,groundH(ex,ez)+P.y);if(r){P.x+=r.px;P.z+=r.pz}}
+  P.x=ex;P.z=ez;P.h=c.h;P.y=0;P.vy=0;if((c.plane||c.balloon)&&c.fly){P.y=Math.max(0,c.y-groundH(ex,ez));if(!c.copter||c.y>floorAt(c.x,c.z,c.y+.3)+.4)toast('Bailed out! Space opens your parachute')}const r=wallPush(P.x,P.z,.5,groundH(ex,ez)+P.y);if(r){P.x+=r.px;P.z+=r.pz}}
 function punch(){const P=player;if(!started||P.ride==='in'||P.ride==='fun'||P.mode!=='foot'||P.downT>0||over)return;P.punchT=.28;const fx=Math.sin(P.h),fz=Math.cos(P.h);blip(150,.08,'square',.06);
   const ST=P.sk.str/100,bat=P.wpn==='bat',RR=(bat?2.4:1.9)*(1+.2*ST),F=(bat?9:5)*(1+.7*ST);if(bat)noise(.12,.12,1200);
   for(const o of peds){if(o.state==='down'||o.state==='ride')continue;const dx=o.x-P.x,dz=o.z-P.z,f=dx*fx+dz*fz;if(f>0&&f<RR&&Math.abs(-dx*fz+dz*fx)<(bat?1.2:.9)){knock(o,fx*F,fz*F,bat?5:3.5);takedown(o);
@@ -1214,7 +1215,7 @@ function makeBalloon(color){const g=new THREE.Group(),body=[],tex=canvasTex(128,
   return{g,mat,tail:new THREE.MeshBasicMaterial(),red:null,blue:null,wheels:[],fronts:[],body,rider,flame}}
 // the balloon: Space fires the burner (rise), otherwise it sinks slowly; it drifts with the wind; it rests on roofs and the ground
 const wind={a:rnd(0,6.28)};
-function balloonFly(c,thr,brk,str,dt,ctl){const up=ctl&&(K(' ')||pad.ly<-.5);c.burn=up;wind.a+=dt*.01;
+function balloonFly(c,thr,brk,str,dt,ctl){if(c.copter){copterFly(c,thr,brk,str,dt,ctl);return}const up=ctl&&(K(' ')||pad.ly<-.5);c.burn=up;wind.a+=dt*.01;
   c.vy=clamp((c.vy||0)+(up?2.6:-1)*dt,-2.4,3.2);c.y+=c.vy*dt;c.h+=str*.8*dt;const push=thr-brk*.6,wx=Math.sin(wind.a)*1.3,wz=Math.cos(wind.a)*1.3;
   const fly=c.y>groundH(c.x,c.z)+.3;c.vx=fly?wx+Math.sin(c.h)*push*4:Math.sin(c.h)*push*1.5;c.vz=fly?wz+Math.cos(c.h)*push*4:Math.cos(c.h)*push*1.5;c.x+=c.vx*dt;c.z+=c.vz*dt;c.fs=push*4;c.ls=0;
   if(c.y>170){c.y=170;c.vy=Math.min(0,c.vy)}const top=floorAt(c.x,c.z,c.y);if(c.y<=top){c.y=top;if(c.vy<-1.8&&c===player.car)thud(player);c.vy=Math.max(0,c.vy)}
@@ -2028,6 +2029,226 @@ function fansOut(R){fansHome();const off=ROAD/2+2.5;for(const q of R.pts)for(con
   const o=npcPed(x,z,pick(SHIRTS),pick(PANTS),pick(SKINS),pick(HAIRS));o.h=Math.atan2(q.x-x,q.z-z);fest.fans.push(o)}toast('Festival crowd is out · double prize money')}
 function fansHome(){for(const o of fest.fans)if(peds.includes(o))removePed(o);fest.fans=[]}
 
+// ---------- helicopter: fly your own. Pads on the airstrip and on a few rooftops; Space climbs, Shift descends, W/S tilt forward/back, A/D turn.
+// The rotor spools up when you get in. Land on any roof. With taxi fares on (J), rooftop passengers wave you down: short hops and sightseeing tours.
+function makeCopter(color){const g=new THREE.Group(),mat=new THREE.MeshLambertMaterial({color}),tail=new THREE.MeshBasicMaterial({color:0x991122}),body=[],dk=LM('#15171c');
+  const mk=(m,x,y,z,sx,sy,sz,par=g)=>{const o=new THREE.Mesh(boxG,m);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;par.add(o);if(par===g)body.push(o);return o};
+  mk(mat,0,1.35,0,2,1.7,3.8);mk(LM('#f3f3f3'),0,1.05,0,2.04,.3,3.84);mk(glassMat,0,1.5,1.95,1.7,1.1,.5);mk(mat,0,1.65,-3.3,.4,.45,3.4);mk(mat,0,2.25,-4.85,.14,1.3,.8);mk(tail,0,1.45,-1.95,.3,.12,.05);
+  for(const x of[-.85,.85]){mk(dk,x,.12,0,.14,.12,3.6);mk(dk,x,.4,.85,.1,.5,.1);mk(dk,x,.4,-.85,.1,.5,.1)}mk(dk,0,2.35,0,.3,.5,.3);
+  const rot=new THREE.Group();rot.position.set(0,2.62,0);g.add(rot);mk(dk,0,0,0,9.5,.06,.32,rot);mk(dk,0,0,0,.32,.06,9.5,rot);
+  const trot=new THREE.Group();trot.position.set(.2,2.25,-4.85);g.add(trot);mk(dk,0,0,0,.05,1.6,.2,trot);
+  const rider=makePerson(pick(SHIRTS),pick(PANTS),pick(SKINS),pick(HAIRS),true);rider.g.scale.setScalar(.85);rider.g.position.set(0,.55,.6);rider.g.visible=false;g.add(rider.g);
+  return{g,mat,tail,red:null,blue:null,wheels:[],fronts:[],body,rider,rot,trot,flame:{visible:false,scale:{setScalar(){}}}}}
+function copterFly(c,thr,brk,str,dt,ctl){const pilot=c.kind==='player'&&!c.wreck;c.rs=clamp((c.rs||0)+(pilot?.6:-.25)*dt,0,1);if(pilot)ach.heli=1;
+  const up=ctl?clamp((K(' ')?1:0)-(K('shift')?1:0),-1,1):0,lift=c.rs>.85,gh=floorAt(c.x,c.z,c.y+.2),air=c.y>gh+.15;
+  let ty=c.wreck?-14:!lift?-9:up*9;if(lift&&ty<0&&c.y-gh<4)ty=Math.max(ty,-2.2);if(!air&&ty<0)ty=0;c.vy=(c.vy||0)+(ty-(c.vy||0))*Math.min(1,dt*(c.wreck?1:2.2));
+  const fwd=air&&lift?thr-brk*.6:0,fx=Math.sin(c.h),fz=Math.cos(c.h),k=Math.min(1,dt*(air?.8:4));c.vx+=(fx*fwd*32-c.vx)*k;c.vz+=(fz*fwd*32-c.vz)*k;if(lift)c.h+=str*(air?1.5:.8)*dt;
+  c.pitch=(c.pitch||0)+(fwd*.28-(c.pitch||0))*Math.min(1,dt*3);c.roll=(c.roll||0)+(-str*.25*(air?1:0)-(c.roll||0))*Math.min(1,dt*3);
+  c.x+=c.vx*dt;c.z+=c.vz*dt;c.y+=c.vy*dt;if(c.y>160){c.y=160;c.vy=Math.min(0,c.vy)}
+  const r=wallPush(c.x,c.z,2.2,c.y+.3);if(r){const sp=Math.hypot(c.vx,c.vz);c.x+=r.px;c.z+=r.pz;const vn=c.vx*r.nx+c.vz*r.nz;if(vn<0){c.vx-=r.nx*vn*1.6;c.vz-=r.nz*vn*1.6}if(sp>7&&!c.wreck){hurtCar(c,sp*2.2);crash(c,sp)}}
+  const fl=floorAt(c.x,c.z,c.y+.2);if(c.y<=fl){if(c.vy<-9.5&&!c.wreck){hurtCar(c,-c.vy*5);crash(c,-c.vy)}c.y=fl;c.vy=Math.max(0,c.vy);c.vx*=Math.exp(-6*dt);c.vz*=Math.exp(-6*dt);
+    if(isSea(c.x,c.z)&&fl<.5&&!c.wreck){c.hp=0;splash(c.x,c.z,20);if(pilot)toast('Ditched in the sea!')}}
+  c.fly=c.y>groundH(c.x,c.z)+.5;c.fs=fx*c.vx+fz*c.vz;c.ls=0;c.steer=str;if(pilot&&Math.random()<dt*10)noise(.1,.05*c.rs,160)}
+const copterAir=c=>c.y>floorAt(c.x,c.z,c.y+.3)+.3;
+function copterPrompt(){const c=player.car;if(c.rs<.85)return`Rotor spinning up... ${Math.floor(c.rs/.85*100)}%`;return copterAir(c)?'<kbd>Space</kbd>/<kbd>Shift</kbd> up / down · <kbd>W</kbd>/<kbd>S</kbd> forward / back · <kbd>A</kbd>/<kbd>D</kbd> turn · <kbd>E</kbd> bail out':'<kbd>Space</kbd>Lift off · <kbd>E</kbd>Get out'}
+// helipads: one on Palm Island by the runway, and up to six rooftops (the same ones for every seed's city)
+const PADS=(()=>{let a=(SEED*31+5)%2147483647||1;const r=()=>(a=(a*16807)%2147483647)/2147483647,L=[{x:AIRX-11,z:-40,y:groundH(AIRX-11,-40),roof:false}];
+  const W=walls.filter(w=>w.h>=14&&w.h<=75&&!w.tree&&!w.low&&!w.car&&w.x1-w.x0>=10&&w.z1-w.z0>=10&&Math.abs((w.x0+w.x1)/2)<HALF&&Math.abs((w.z0+w.z1)/2)<HALF&&!(ROOF&&ROOF.w===w));
+  for(let n=0;n<4000&&L.length<7&&W.length;n++){const w=W[Math.floor(r()*W.length)],x=(w.x0+w.x1)/2,z=(w.z0+w.z1)/2;if(L.some(q=>Math.hypot(q.x-x,q.z-z)<90))continue;
+    if(walls.some(o=>o!==w&&o.h>w.h&&x>o.x0-4&&x<o.x1+4&&z>o.z0-4&&z<o.z1+4))continue;L.push({x,z,y:w.h,roof:true})}
+  const tex=canvasTex(128,128,(g,w,h)=>{g.fillStyle='#2b2d33';g.beginPath();g.arc(64,64,62,0,7);g.fill();g.strokeStyle='#ffd23f';g.lineWidth=6;g.beginPath();g.arc(64,64,54,0,7);g.stroke();g.fillStyle='#fff';g.font='900 64px Inter,Arial';g.textAlign='center';g.textBaseline='middle';g.fillText('H',64,68)});
+  for(const q of L){const m=new THREE.Mesh(new THREE.CircleGeometry(5,32),new THREE.MeshLambertMaterial({map:tex,polygonOffset:true,polygonOffsetFactor:-3}));m.rotation.x=-Math.PI/2;m.position.set(q.x,q.y+.07,q.z);m.receiveShadow=true;scene.add(m)}return L})();
+const skyt={fare:null,t:0,fares:0,spawnT:2,beam:null,pas:null};
+{const b=new THREE.Mesh(new THREE.CylinderGeometry(1.2,1.2,80,12,1,true),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide}));b.visible=false;scene.add(b);skyt.beam=b}
+const TOURS=[()=>({x:WK.x,z:WK.z,y:38,n:'the big wheel'}),()=>({x:HILLS[1][0],z:HILLS[1][1],y:islandH(HILLS[1][0],HILLS[1][1])+28,n:'Palm Island'}),()=>({x:(BX0+BX1)/2,z:BZ,y:24,n:'the bay bridge'}),
+  ()=>ROOF?{x:ROOF.rx,z:ROOF.rz,y:ROOF.h+22,n:'the tallest tower'}:{x:0,z:0,y:60,n:'downtown'},()=>({x:(ROCK.x0+ROCK.x1)/2,z:(ROCK.z0+ROCK.z1)/2,y:30,n:'Rock Island'})];
+const tourRing=new THREE.Mesh(new THREE.TorusGeometry(8,.5,8,32),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.85}));tourRing.visible=false;scene.add(tourRing);
+function spawnCopter(i){const q=PADS[i];if(!q)return;const c=newCar('parked',[0x1d7fd6,0xff2e88][i%2],q.x,q.z,Math.PI/2,'copter');Object.assign(c,{lot:true,pad:i,y:q.y})}
+function skyPas(q,show){if(!skyt.pas){const p=makePerson(pick(SHIRTS),pick(PANTS),pick(SKINS),pick(HAIRS));scene.add(p.g);skyt.pas=p}skyt.pas.g.visible=show;if(q)skyt.pas.g.position.set(q.x+3,q.y,q.z)}
+function skytTick(dt){const P=player,T=focus();skyt.t-=dt;
+  if((tAll*2|0)%4===0)for(const i of[0,1]){const c=cars.find(q=>q.pad===i),q=PADS[i];if(!q)continue;if(!c||c.wreck&&c.deadT>12){if(c)removeCar(c);if(Math.hypot(q.x-T.x,q.z-T.z)>120)spawnCopter(i)}}
+  const c=P.mode==='car'&&P.car&&P.car.copter?P.car:null,F=skyt.fare;
+  if(!c||over){if(F){skyt.fare=null;skyt.beam.visible=tourRing.visible=false;skyPas(null,false);setS('#job','display','none');toast('Fare cancelled')}return}
+  if(!F){if(!taxi.on||PADS.length<3)return;skyt.spawnT-=dt;if(skyt.spawnT>0)return;skyt.spawnT=4;let near=0,bd=1e9;PADS.forEach((q,i)=>{const d=Math.hypot(q.x-c.x,q.z-c.z);if(d<bd){bd=d;near=i}});
+    const opts=PADS.map((q,i)=>i).filter(i=>i!==near);const from=pick(opts);skyt.fare={from,state:'pickup',to:-1,tour:null,ti:0,t:0,pay:0};skyPas(PADS[from],true);toast('Sky taxi: a passenger is waving from a helipad');blip(880,.08,'triangle',.1);return}
+  const q=F.state==='pickup'?PADS[F.from]:F.state==='ride'?PADS[F.to]:null,landed=!copterAir(c)&&Math.abs(c.fs)<3;F.t-=dt;
+  if(skyt.pas&&skyt.pas.g.visible){const p=skyt.pas;p.rA.rotation.x=-2.7+Math.sin(tAll*8)*.35;p.g.rotation.y=Math.atan2(c.x-p.g.position.x,c.z-p.g.position.z)}
+  if(q){skyt.beam.visible=true;skyt.beam.position.set(q.x,q.y+40,q.z);if(landed&&Math.hypot(q.x-c.x,q.z-c.z)<8&&Math.abs(c.y-q.y)<1.5){
+    if(F.state==='pickup'){skyPas(null,false);const tour=Math.random()<.3;if(tour){F.state='tour';F.tour=[0,1,2,3,4].sort(()=>Math.random()-.5).slice(0,4);F.ti=0;F.t=150;F.pay=600;toast('Sightseeing tour! Fly through the gold rings')}
+      else{const far=PADS.map((p,i)=>i).filter(i=>i!==F.from&&Math.hypot(PADS[i].x-c.x,PADS[i].z-c.z)>120);F.to=pick(far.length?far:PADS.map((p,i)=>i).filter(i=>i!==F.from));const d=Math.hypot(PADS[F.to].x-c.x,PADS[F.to].z-c.z);F.state='ride';F.t=d/16+35;F.pay=Math.round(90+d*.7)}
+      blip(660,.08,'triangle',.1)}
+    else{const pay=Math.round(F.pay*(F.t>0?1.2:1));P.money+=pay;skyt.fares++;skyPas(q,true);setTimeout(()=>{if(!skyt.fare)skyPas(null,false)},3000);flash('FARE PAID',`+$${pay}`);blip(784,.12,'triangle',.12);skyt.fare=null;skyt.beam.visible=false;setS('#job','display','none');saveGame();return}}}
+  else skyt.beam.visible=false;
+  if(F.state==='tour'){const L=TOURS[F.tour[F.ti]](),d=Math.hypot(L.x-c.x,L.z-c.z,L.y-c.y);tourRing.visible=true;tourRing.position.set(L.x,L.y,L.z);tourRing.rotation.y+=dt;
+    if(d<10){F.ti++;blip(700+F.ti*90,.1,'triangle',.1);toast(F.ti<4?`Lovely view of ${L.n}!`:'Back to a helipad, please');if(F.ti>=4){tourRing.visible=false;let b=0,bd=1e9;PADS.forEach((p,i)=>{const dd=Math.hypot(p.x-c.x,p.z-c.z);if(dd<bd){bd=dd;b=i}});F.state='ride';F.to=b;F.t=Math.max(F.t,40)}}}
+  const tgt=F.state==='tour'?TOURS[F.tour[F.ti]]():PADS[F.state==='pickup'?F.from:F.to];if(!tgt)return;setS('#job','display','block');setT('#jobb','SKY TAXI');
+  setT('#jobt',`${F.state==='pickup'?'Land on the helipad with the waving passenger':F.state==='tour'?`Tour ${F.ti+1}/4: fly through the ring over ${tgt.n}`:'Land on the marked helipad'} · ${Math.round(Math.hypot(tgt.x-c.x,tgt.z-c.z))} m${F.state!=='pickup'?` · ${fmtS(Math.max(0,F.t))}`:''}`)}
+function skyMap(){for(const q of PADS){const[x,y]=MP(q.x,q.z);if(!onMap(x,y))continue;mx.fillStyle='#2b2d33';mx.strokeStyle='#ffd23f';mx.lineWidth=1.5;mx.beginPath();mx.arc(x,y,4,0,7);mx.fill();mx.stroke()}
+  const F=skyt.fare;if(!F)return;const t=F.state==='tour'?TOURS[F.tour[F.ti]]():PADS[F.state==='pickup'?F.from:F.to];if(!t)return;const[x,y]=MP(t.x,t.z);mx.fillStyle='#ffd23f';mx.beginPath();mx.arc(x,y,5,0,7);mx.fill()}
+
+// ---------- police career: sign up at the police station. You get a cruiser and a uniform; dispatch sends you after suspects who flee by car
+// (stop the car and the driver runs) or on foot. Catch them (stand next to them, or knock them down first) to arrest. Cops ignore you on duty, but
+// anything that would give you stars is misconduct: three strikes and you are suspended. Arrests earn XP: Cadet, Officer, Sergeant, Detective, Captain.
+const RANKS=[['Cadet',0],['Officer',3],['Sergeant',8],['Detective',15],['Captain',25]];
+const cop={on:false,xp:0,arrests:0,car:null,sus:null,scar:null,state:'',t:0,strikes:0,earned:0,catchT:0,today:0,look:null,stuckT:0};
+const copRank=()=>{let r=0;RANKS.forEach(([,need],i)=>{if(cop.xp>=need)r=i});return r};
+function copItems(it){const r=copRank(),nx=RANKS[r+1];
+  if(cop.on)it.push({n:'End your shift',d:`${cop.today} arrests today · $${cop.earned} earned`,p:0,go:'END',f:()=>{closeShop();copEnd('Shift over. Good work.')}});
+  else it.push({n:`Police career · ${RANKS[r][0]}`,d:`${cop.arrests} arrests${nx?` · ${nx[1]-cop.xp} more to ${nx[0]}`:' · top rank'} · cruiser, uniform and gear`,p:0,go:'ON DUTY',off:busy()||player.wanted>0,f:copStart})}
+function copStart(){const P=player,pl=placeOf('police'),sx=Math.sign(Math.sin(pl.h)),x=pl.dx+sx*7.6,z=pl.dz,h=sx>0?0:Math.PI,r=copRank();closeShop();if(taxi.state!=='idle')taxiCancel('');
+  for(const o of cars)if(Math.hypot(o.x-x,o.z-z)<5&&o!==P.car){o.x+=sx*6.8;o.vx=o.vz=0}
+  const c=newCar('police',0,x,z,h);Object.assign(c,{kind:'player',ai:null,top:50+r*2,maxHp:160+r*20,hp:160+r*20,siren:true,jobCar:true});Object.assign(P,{car:c,mode:'car',x,z,h});P.p.g.visible=false;cam.yaw=h;
+  cop.look={...P.look};wear({shirt:'#22364d',pants:'#1d2440',hat:'cap',hatCol:'#1d2440',top:'tee',acc:'none'});
+  P.guns.pistol=Math.max(P.guns.pistol||0,60);if(r>=2)P.armor=100;if(r>=3)P.guns.smg=Math.max(P.guns.smg||0,120);
+  Object.assign(cop,{on:true,car:c,sus:null,scar:null,strikes:0,earned:0,today:0,state:'wait',t:3});P.wanted=0;flash('ON DUTY',RANKS[r][0]);blip(520,.1,'square',.08)}
+function copEnd(msg){const P=player;if(!cop.on)return;cop.on=false;if(cop.look){wear(cop.look);cop.look=null}copClear();if(cop.car&&cars.includes(cop.car)&&cop.car!==P.car){cop.car.kind='parked';cop.car.despawn=true}
+  setS('#job','display','none');if(msg)toast(msg);saveGame()}
+function copClear(){const o=cop.sus;if(o&&peds.includes(o))removePed(o);cop.sus=null;if(cop.scar&&cars.includes(cop.scar)){cop.scar.crim=false;cop.scar.sus=false}cop.scar=null}
+function copStrike(){cop.strikes++;blip(180,.3,'sawtooth',.08);if(cop.strikes>=3)copEnd('Suspended! Three strikes of misconduct.');else toast(`Misconduct! Strike ${cop.strikes} of 3`)}
+function copRunner(x,z){const o=npcPed(x,z,pick(['#3a3a40','#8a3a3a','#4a5466','#6b4a2a']),pick(PANTS),pick(SKINS),pick(HAIRS));Object.assign(o,{state:'sus',suspect:true,quiet:true,ph:0,run:false});cop.sus=o;return o}
+function copDispatch(){const P=player,T=focus();copClear();
+  if(Math.random()<.6){const c=spawnTraffic('traffic',90,220);if(!c){cop.t=2;return}Object.assign(c,{crim:true,sus:true});cop.scar=c;cop.state='car';cop.t=140;
+    phoneText('Dispatch',`Stolen vehicle fleeing in ${districtAt(c.x,c.z).toLowerCase()}. Stop it, then cuff the driver.`);toast('Dispatch: stolen vehicle!')}
+  else{let q=null;for(let n=0;n<40&&!q;n++){const w=walkPoint(),d=Math.hypot(w.x-T.x,w.z-T.z);if(d>70&&d<170&&!inWall(w.x,w.z))q=w}if(!q){cop.t=2;return}
+    copRunner(q.x,q.z);cop.state='foot';cop.t=120;phoneText('Dispatch',`Robbery suspect on foot in ${districtAt(q.x,q.z).toLowerCase()}. Bring them in.`);toast('Dispatch: suspect on foot!')}
+  cop.catchT=0;blip(700,.08,'square',.06);blip(900,.08,'square',.06,.1)}
+function copArrest(dead){const P=player,r=copRank(),base=120+60*r,pay=Math.round((dead?.4:1)*base*(cop.t>40?1.25:1));P.money+=pay;cop.earned+=pay;
+  if(!dead){cop.xp++;cop.arrests++;cop.today++}const nr=copRank();flash(dead?'SUSPECT DOWN':'ARRESTED',`+$${pay}${nr>r?` · promoted to ${RANKS[nr][0]}!`:''}`);if(nr>r){if(nr>=2)P.armor=100;if(nr>=3)P.guns.smg=Math.max(P.guns.smg||0,120)}
+  blip(784,.12,'triangle',.12);blip(1047,.16,'triangle',.12,.12);const o=cop.sus;cop.sus=null;if(o&&peds.includes(o)){o.handsUp=true;o.state='npc';setTimeout(()=>{if(peds.includes(o))removePed(o)},2500)}cop.scar=null;cop.state='wait';cop.t=6;saveGame()}
+function copTick(dt){const P=player,T=focus();if(!cop.on)return;if(over){copEnd(over.why==='WASTED'?'Officer down. Shift over.':'');return}P.wanted=0;cop.t-=dt;
+  const r=copRank();setS('#job','display','block');setT('#jobb',`POLICE · ${RANKS[r][0].toUpperCase()}`);
+  if(cop.state==='wait'){setT('#jobt',`On patrol · ${cop.today} arrests · $${cop.earned} · waiting for dispatch`);if(cop.t<=0)copDispatch();return}
+  if(cop.t<=0){copClear();cop.state='wait';cop.t=8;toast('The suspect got away');return}
+  if(cop.state==='car'){const c=cop.scar;if(!c||!cars.includes(c)){copClear();cop.state='wait';cop.t=5;return}
+    if(c.wreck){copArrest(true);return}const d=dist(c,T);cop.stuckT=d<14&&Math.hypot(c.vx,c.vz)<2?cop.stuckT+dt:0;
+    if(c.hp<c.maxHp*.5||cop.stuckT>3){Object.assign(c,{kind:'parked',ai:null,crim:false,sus:false,vx:0,vz:0,fs:0});const ex=c.x+Math.cos(c.h)*2.4,ez=c.z-Math.sin(c.h)*2.4;copRunner(inWall(ex,ez)?c.x:ex,inWall(ex,ez)?c.z:ez).run=true;cop.scar=null;cop.state='foot';cop.t=Math.max(cop.t,60);toast('The driver is running!');return}
+    setT('#jobt',`Stop the stolen car (ram it or shoot it) · ${Math.round(d)} m · ${fmtS(cop.t)}`);return}
+  const o=cop.sus;if(!o||!peds.includes(o)){copClear();cop.state='wait';cop.t=5;return}if(o.dead){copArrest(true);return}
+  const d=Math.hypot(o.x-P.x,o.z-P.z);if(d>230){copClear();cop.state='wait';cop.t=8;toast('The suspect got away');return}
+  if(d<45)o.run=true;
+  if(o.state==='sus'){let sp=0;if(o.run){const ax=o.x-T.x,az=o.z-T.z,al=Math.hypot(ax,az)||1;o.jk=(o.jk||0)+dt;const jink=Math.sin(o.jk*.9+o.x*.1)*.7;let hx=ax/al*Math.cos(jink)-az/al*Math.sin(jink),hz=az/al*Math.cos(jink)+ax/al*Math.sin(jink);
+      sp=5.3+r*.15;let nx=o.x+hx*sp*dt,nz=o.z+hz*sp*dt;const w=wallPush(nx,nz,.4);if(w){nx+=w.px;nz+=w.pz}if(isSea(nx,nz)){nx=o.x;nz=o.z}o.x=nx;o.z=nz;o.h=Math.atan2(hx,hz)}
+    o.ph+=dt*sp*2.4;swing(o.p,o.ph,sp?1:0)}
+  const close=P.mode==='foot'&&d<(o.state==='down'?2.6:1.7);cop.catchT=close?cop.catchT+dt:Math.max(0,cop.catchT-dt);if(cop.catchT>(o.state==='down'?.4:.9)){copArrest(false);return}
+  setT('#jobt',`${o.run?'Chase down':'Find'} the suspect on foot${close?' · cuffing...':''} · ${Math.round(d)} m · ${fmtS(cop.t)}`)}
+const copTarget=()=>cop.on?(cop.state==='car'?cop.scar:cop.state==='foot'?cop.sus:null):null;
+function copMap(){const t=copTarget();if(!t)return;const[x,y]=MP(t.x,t.z);if(!onMap(x,y,8))return;mx.fillStyle=(tAll*4|0)%2?'#ff2244':'#1d7fd6';mx.beginPath();mx.arc(x,y,5.5,0,7);mx.fill();mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.stroke()}
+
+// ---------- scuba diving: buy gear at the DIVE SHOP on the beach ($400), swim out and press Space to dive (W swim, Space up, Shift down, A/D turn).
+// The bay floor slopes down to 14 m. There is a shipwreck, an underwater cave and treasure chests to find, and two sharks out past the pier:
+// they bite, F bops them on the nose and they back off. 90 s of air, refilled at the surface.
+const seaDepth=(x,z)=>{let d=clamp((x-SEA_X)*.2,1.2,14);for(const B of[ISL,ROCK]){const dx=Math.max(B.x0-x,0,x-B.x1),dz=Math.max(B.z0-z,0,z-B.z1);d=Math.min(d,1+Math.hypot(dx,dz)*.3)}return d};
+{const W=720,D=1400,g=new THREE.PlaneGeometry(W,D,72,140);g.rotateX(-Math.PI/2);const pos=g.attributes.position;
+  for(let i=0;i<pos.count;i++){const x=pos.getX(i)+SEA_X+W/2-8,z=pos.getZ(i);pos.setY(i,-seaDepth(x,z))}g.computeVertexNormals();
+  const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:'#b89f6a'}));m.position.set(SEA_X+W/2-8,0,0);scene.add(m)}
+const DIVE={x:SEA_X-7,z:15};DIVE.ring=funRing(DIVE.x,DIVE.z,0x29c7e8);funSign('DIVE SHOP · $400','#29c7e8',DIVE.x,3.8,DIVE.z+2.6,7);
+const WRECK={x:SEA_X+165,z:-262},UCAVE={x:SEA_X+108,z:56};
+// the wreck: a tilted hull with a broken mast; the cave: a rock dome with a gap on the city side
+{const W=new THREE.Group(),wood=LM('#5a4030'),dark=LM('#3a2a20'),y=-seaDepth(WRECK.x,WRECK.z);W.position.set(WRECK.x,y,WRECK.z);W.rotation.set(.12,.6,.28);scene.add(W);
+  const B=(m,x,yy,z,sx,sy,sz,rx=0)=>{const o=new THREE.Mesh(boxG,m);o.position.set(x,yy,z);o.scale.set(sx,sy,sz);o.rotation.x=rx;W.add(o)};
+  B(wood,0,.6,0,5,1.2,16);for(const sd of[-1,1])B(wood,sd*2.4,2,0,.3,2.8,15);B(wood,0,2,7.8,4.6,2.8,.3);B(dark,0,3.4,-2,5,.2,6);B(wood,0,5.5,2,.4,9,.4,.3);B(dark,0,8.5,1,4,.15,.15,.3)}
+{const rock=LM('#5f5a55'),y=-seaDepth(UCAVE.x,UCAVE.z);for(let a=0;a<Math.PI*2;a+=Math.PI/7){if(Math.cos(a)<-.8)continue;const o=new THREE.Mesh(boxG,rock);o.position.set(UCAVE.x+Math.cos(a)*5,y+2,UCAVE.z+Math.sin(a)*5);o.scale.set(3.4,4+Math.random()*2,3.4);o.rotation.y=a;scene.add(o)}
+  const top=new THREE.Mesh(boxG,rock);top.position.set(UCAVE.x,y+4.6,UCAVE.z);top.scale.set(11,1.6,11);scene.add(top)}
+const CHESTS=(()=>{const L=[{x:WRECK.x,z:WRECK.z,v:2000},{x:UCAVE.x+.5,z:UCAVE.z,v:3000}];let a=(SEED*17+3)%2147483647||1;const r=()=>(a=(a*16807)%2147483647)/2147483647;
+  for(let n=0;n<400&&L.length<10;n++){const x=SEA_X+30+r()*260,z=-300+r()*600;if(!isSea(x,z)||seaDepth(x,z)<5||Math.abs(z-BZ)<14||L.some(q=>Math.hypot(q.x-x,q.z-z)<40))continue;L.push({x,z,v:250+Math.round(r()*5)*50})}
+  for(const q of L){q.y=-seaDepth(q.x,q.z);const g=new THREE.Group();const b=new THREE.Mesh(boxG,LM('#6b4226'));b.scale.set(1.2,.7,.8);b.position.y=.35;const lid=new THREE.Mesh(boxG,LM('#ffd23f'));lid.scale.set(1.25,.18,.85);lid.position.y=.78;g.add(b,lid);
+    g.position.set(q.x,q.y,q.z);g.rotation.y=r()*6;scene.add(g);q.g=g;q.lid=lid}return L})();
+const dive={got:new Set(),air:90,used:false,hurtT:0,fog:null,went:false,sharks:[]};
+function chestOpen(i,quiet){const q=CHESTS[i];if(!q||dive.got.has(i))return;dive.got.add(i);q.lid.rotation.x=-1.1;q.lid.position.z=-.35;q.lid.position.y=1;if(quiet)return;
+  player.money+=q.v;flash(i===0?'SHIPWRECK TREASURE':i===1?'CAVE TREASURE':'TREASURE!',`+$${q.v.toLocaleString('en-US')} · ${dive.got.size}/${CHESTS.length}`);blip(784,.12,'triangle',.12);blip(1175,.2,'triangle',.12,.12);saveGame()}
+function makeShark(){const g=new THREE.Group(),m=LM('#6d7a86'),w=LM('#dfe6ea'),B=(mm,x,y,z,sx,sy,sz,rx=0)=>{const o=new THREE.Mesh(boxG,mm);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.rotation.x=rx;g.add(o);return o};
+  B(m,0,0,0,.9,.8,3.2);B(w,0,-.28,.3,.8,.3,2.4);B(m,0,.75,.1,.12,.8,.7,-.5);const tail=B(m,0,.2,-1.9,.12,1.2,.6,.4);B(m,.7,-.2,.4,.7,.08,.5);B(m,-.7,-.2,.4,.7,.08,.5);scene.add(g);return{g,tail}}
+for(let k=0;k<2;k++){const m=makeShark();dive.sharks.push({...m,cx:SEA_X+225-k*20,cz:-100+k*250,a:k*3,x:0,y:-3,z:0,h:0,st:'loop',t:0})}
+function diveStart(){const P=player;if(P.ride)return;P.ride='dive';P.swim=false;P.y=-.6;P.vy=0;dive.went=true;toast('Diving! W swim · Space up · Shift down');splash(P.x,P.z,8)}
+function diveEnd(){const P=player;P.ride=null;P.swim=true;P.y=0;P.vy=0;P.p.b.rotation.x=-1.25;dive.air=90;toast('Surfaced');splash(P.x,P.z,8)}
+function diveTick(dt,ctl){const P=player;const turn=ctl?clamp((K('a','arrowleft')?1:0)-(K('d','arrowright')?1:0)-pad.lx,-1,1):0,mv=ctl?clamp((K('w','arrowup')?1:0)-(K('s','arrowdown')?1:0)-pad.ly,-1,1):0,up=ctl?(K(' ')?1:0)-(K('shift')?1:0):0;
+  P.h+=turn*2.2*dt;const sp=mv*3.6*(1+.25*P.sk.stam/100)*(mv<0?.5:1),nx=P.x+Math.sin(P.h)*sp*dt,nz=P.z+Math.cos(P.h)*sp*dt;if(isSea(nx,nz)){P.x=nx;P.z=nz}
+  P.y=clamp(P.y+up*3*dt,-seaDepth(P.x,P.z)+.5,0);if(P.y>=-.05&&up>0){diveEnd();return}
+  dive.air-=dt;if(dive.air<=0){dive.air=0;dive.hurtT-=dt;if(dive.hurtT<=0){dive.hurtT=1;hurtPlayer(12);toast('Out of air! Surface!')}}
+  P.ph+=dt*(Math.abs(sp)+Math.abs(up))*2;const p=P.p;P.p.g.visible=true;p.g.position.set(P.x,P.y,P.z);p.g.rotation.y=P.h;p.b.rotation.x=1.25;p.lL.rotation.x=Math.sin(P.ph*2)*.5;p.rL.rotation.x=-Math.sin(P.ph*2)*.5;p.lA.rotation.x=p.rA.rotation.x=-.3+Math.sin(P.ph)*.4;
+  if(Math.random()<dt*3)spawnP(P.x+Math.sin(P.h)*.6,P.y+1.6,P.z+Math.cos(P.h)*.6,rnd(-.2,.2),2.5,rnd(-.2,.2),.12,.6,.12,0xddf4ff,.6);
+  CHESTS.forEach((q,i)=>{if(!dive.got.has(i)&&Math.hypot(q.x-P.x,q.z-P.z,q.y+.5-P.y)<2.2)chestOpen(i,false)});
+  if(ctl&&K('f')){for(const S of dive.sharks)if(Math.hypot(S.x-P.x,S.z-P.z,S.y-P.y)<3.2&&S.st!=='flee'){S.st='flee';S.t=6;toast('Bop! The shark backs off');blip(200,.1,'square',.08)}}
+  setS('#job','display','block');setT('#jobb','SCUBA');setT('#jobt',`Air ${Math.ceil(dive.air)} s · depth ${Math.round(-P.y)} m · treasure ${dive.got.size}/${CHESTS.length}`)}
+function diveWorld(dt){const P=player;DIVE.ring.material.opacity=.55+.3*Math.sin(tAll*4);
+  if(P.mode==='foot'&&!P.ride&&!over&&started){const d=Math.hypot(DIVE.x-P.x,DIVE.z-P.z);if(d<1.3&&!dive.used){dive.used=true;if(P.scuba)toast('You already have scuba gear. Swim out and press Space to dive');else if(P.money<400)toast('Scuba gear costs $400');else{P.money-=400;P.scuba=true;flash('SCUBA GEAR','Swim out into the bay and press Space to dive');saveGame()}}else if(d>2.4)dive.used=false}
+  if(P.ride!=='dive'&&!P.swim&&dive.air<90)dive.air=90;if(P.ride!=='dive'&&P.swim)setS('#job','display',busy()?'block':'none');
+  const diving=P.ride==='dive',inWater=diving||P.swim;
+  for(const S of dive.sharks){S.t-=dt;let tx,ty,tz,sp=3;const d=Math.hypot(S.x-P.x,S.z-P.z),pd=Math.hypot(P.x-S.cx,P.z-S.cz);
+    if(S.st==='flee'){tx=S.x+(S.x-P.x);tz=S.z+(S.z-P.z);ty=-6;sp=6;if(S.t<=0)S.st='loop'}
+    else if(inWater&&d<20&&pd<70&&!over){S.st='hunt';tx=P.x;tz=P.z;ty=diving?P.y+.3:-.2;sp=5.2;if(Math.hypot(d,S.y-ty)<1.8&&S.t<=0){S.t=2.5;hurtPlayer(14);for(let i=0;i<8;i++)spawnP(P.x,diving?P.y+1:.5,P.z,rnd(-1,1),rnd(.5,2),rnd(-1,1),.35,.6,.1,0xb3122e,.8);toast('Shark bite!');blip(140,.2,'sawtooth',.1);S.st='flee';S.t=3}}
+    else{S.st='loop';S.a+=dt*.12;tx=S.cx+Math.cos(S.a)*30;tz=S.cz+Math.sin(S.a)*30;ty=-3}
+    const dx=tx-S.x,dz=tz-S.z,dl=Math.hypot(dx,dz)||1;S.h+=wrapA(Math.atan2(dx,dz)-S.h)*Math.min(1,dt*2.5);let nx=S.x+Math.sin(S.h)*sp*dt,nz=S.z+Math.cos(S.h)*sp*dt;if(isSea(nx,nz)&&nx>SEA_X+25){S.x=nx;S.z=nz}else S.h+=dt*2;
+    S.y+=(clamp(ty,-seaDepth(S.x,S.z)+.6,-.15)-S.y)*Math.min(1,dt*1.5);if(!S.x){S.x=S.cx+30;S.z=S.cz}S.g.position.set(S.x,S.y,S.z);S.g.rotation.y=S.h;S.tail.rotation.y=Math.sin(tAll*6)*.4}}
+const uwTint=document.createElement('div');uwTint.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:1;display:none;background:radial-gradient(ellipse at 50% 0%,rgba(80,200,230,.18),rgba(4,40,70,.45))';document.body.appendChild(uwTint);
+function diveCam(){const P=player,under=P.ride==='dive';if(under){camera.position.y=Math.min(camera.position.y,-.5);if(!dive.fog){dive.fog={near:scene.fog.near,bg:scene.background};uwTint.style.display='block';sky.visible=false}scene.fog.color.setHex(0x0b4a6a);scene.fog.near=0;scene.fog.far=32;scene.background=uwCol}
+  else if(dive.fog){scene.fog.near=dive.fog.near;scene.background=dive.fog.bg;dive.fog=null;uwTint.style.display='none';sky.visible=true}}
+const uwCol=new THREE.Color(0x0b4a6a);
+function divePrompt(){const P=player;if(P.swim&&P.scuba&&!P.ride)return'<kbd>Space</kbd>Dive';return!P.ride&&Math.hypot(DIVE.x-P.x,DIVE.z-P.z)<5&&!P.scuba?'DIVE SHOP · step on the ring · scuba gear $400':''}
+function diveMap(){const[x,y]=MP(DIVE.x,DIVE.z);if(onMap(x,y)){mx.fillStyle='#29c7e8';mx.beginPath();mx.arc(x,y,3.5,0,7);mx.fill()}}
+
+// ---------- drifting: slide any car (angle x speed) to build a drift; keep it going to raise the multiplier, ease off to bank it, hit something and it's gone.
+// Banked drifts over 1,000 pay a little. The DRIFT TRIAL marker on the beach starts 90 s of scoring for big prizes.
+const drift={pts:0,mul:1,chainT:0,offT:0,hp:0,best:0,trial:null,tbest:0,el:null,used:false};
+{const e=document.createElement('div');e.style.cssText="position:fixed;left:50%;top:22%;transform:translateX(-50%);font:28px Anton,Impact,sans-serif;color:#ff2e88;text-shadow:0 2px 0 #0008;pointer-events:none;z-index:5;text-align:center;display:none;letter-spacing:1px";document.body.appendChild(e);drift.el=e}
+const DLOT={x:SEA_X-15,z:-130};
+const driftMk=ringMk(0xff2e88,4,9);driftMk.position.set(DLOT.x,.1,DLOT.z);driftMk.visible=true;
+funSign('DRIFT TRIAL','#ff2e88',DLOT.x,4,DLOT.z-6,6);
+const TIERS=[[6000,250],[12000,600],[20000,1200]];
+function driftBank(lost){const D=drift,v=Math.round(D.pts*D.mul);D.pts=0;D.mul=1;D.chainT=0;
+  if(lost){if(v>300){drift.el.textContent=`CRASHED · ${v.toLocaleString('en-US')} lost`;drift.el.style.color='#ff4d5e';drift.hideT=1.4;blip(160,.2,'sawtooth',.06)}return}
+  if(v<300){drift.el.style.display='none';return}if(D.trial)D.trial.score+=v;else if(v>=1000){const pay=Math.min(300,Math.round(v/50));player.money+=pay;toast(`Drift banked ${v.toLocaleString('en-US')} · +$${pay}`)}
+  if(v>D.best)D.best=v;drift.el.textContent=`+${v.toLocaleString('en-US')}`;drift.el.style.color='#3ddc84';drift.hideT=1.2;blip(660+Math.min(600,v/20),.1,'triangle',.08)}
+function driftTick(dt){const P=player,D=drift,c=P.mode==='car'?P.car:null;
+  if(D.hideT>0){D.hideT-=dt;if(D.hideT<=0&&!D.pts)D.el.style.display='none'}
+  if(D.trial){const T=D.trial;T.t-=dt;if(!c||over||T.t<=0){if(D.pts)driftBank(false);const sc=T.score;let pay=0;for(const[need,p]of TIERS)if(sc>=need)pay=p;
+      if(sc>D.tbest)D.tbest=sc;P.money+=pay;D.trial=null;setS('#job','display','none');flash('DRIFT TRIAL',`${sc.toLocaleString('en-US')} pts${pay?` · +$${pay}`:''}`);if(pay)blip(784,.15,'triangle',.12);saveGame();return}
+    setS('#job','display','block');setT('#jobb','DRIFT TRIAL');const nx=TIERS.find(([n])=>T.score<n);setT('#jobt',`${T.score.toLocaleString('en-US')} pts · ${fmtS(T.t)}${nx?` · ${nx[0].toLocaleString('en-US')} for $${nx[1]}`:' · gold!'} · best ${D.tbest.toLocaleString('en-US')}`)}
+  if(!c||c.bike||c.boat||c.fly||c.plane||c.balloon||c.air||over){if(D.pts)driftBank(true);D.hp=c?c.hp:0;return}
+  if(!D.trial&&!busy()&&!race.on&&!soc.on&&!derby.on&&Math.hypot(c.x-DLOT.x,c.z-DLOT.z)<5&&Math.abs(c.fs)<3){if(!D.used){D.used=true;D.trial={t:90,score:0};D.pts=0;flash('DRIFT TRIAL','Slide for 90 seconds · bronze 6,000 · silver 12,000 · gold 20,000');blip(520,.1,'square',.08)}}else if(Math.hypot(c.x-DLOT.x,c.z-DLOT.z)>12)D.used=false;
+  const sp=Math.hypot(c.vx,c.vz),ang=Math.atan2(Math.abs(c.ls||0),Math.abs(c.fs)),hit=c.hp<D.hp-2;D.hp=c.hp;
+  if(hit&&D.pts){driftBank(true);return}
+  if(sp>9&&c.fs>3&&ang>.14&&ang<1.5){D.offT=0;D.pts+=ang*57.3*sp*dt/2;D.chainT+=dt;D.mul=Math.min(5,1+Math.floor(D.chainT/2));
+    D.el.style.display='block';D.el.style.color='#ff2e88';D.el.textContent=`DRIFT ${Math.round(D.pts).toLocaleString('en-US')} ×${D.mul}`}
+  else if(D.pts){D.offT+=dt;if(D.offT>1.1)driftBank(false)}}
+function driftPrompt(){const c=player.car;return!drift.trial&&!busy()&&!race.on&&c&&Math.hypot(c.x-DLOT.x,c.z-DLOT.z)<16?'DRIFT TRIAL · stop in the pink circle to start · 90 s':''}
+
+// ---------- car meets: from 21:00 to 03:00 the tuner crowd parks up in a lot in town (a text tells you where). Pull in and stop to open the meet:
+// the judges score your car (model, tuning, neon, spoiler, wheels, plate) for $600 once a night, or race one of them for pink slips
+// in a car you own. Win and their car goes to your home lot; lose and they drive off in yours.
+const MLOT=(()=>{const L=lots.filter(l=>!l.start).sort((a,b)=>Math.hypot(a.x,a.z)-Math.hypot(b.x,b.z));return L[0]||{x:0,z:0}})();
+const MEETN=['Kenji','Dom','Lexi','Rico','Tasha','Vince','Mara','Jules'],meet={on:false,cars:[],peds:[],wins:0,pinks:0,night:-1,judged:-1,texted:-1,used:false};
+const meetTime=()=>hour>=21||hour<3,meetNight=()=>cal.day-(hour<3?1:0);
+function meetSpawn(){const M=MLOT,mods=['sports','muscle','hatch','sports','muscle'],names=MEETN.slice().sort(()=>Math.random()-.5);meet.cars=[];meet.peds=[];
+  [[-7,-5],[0,-5],[7,-5],[-7,5],[7,5]].forEach(([dx,dz],i)=>{const D=DEALER[mods[i]],col=pick(D.cols.concat([0xa66bff,0x29c7e8,0x3ddc84])),c=newCar('parked',col,M.x+dx,M.z+dz,dz<0?0:Math.PI,D.kit);
+    const t={eng:1+(i%3),brk:1+(i%2),arm:i%2,nos:i%2,neon:1+(i%4),spoil:i%2?1:0,wheel:1+(i%4),plate:names[i].toUpperCase().slice(0,7)};Object.assign(c,{lot:true,meet:{n:names[i],model:mods[i],col,base:D.top-6+t.eng*1.5+rnd(0,1.5),score:+(5.5+rnd(0,3)).toFixed(1)},tune:t,top:D.top});styleCar(c);meet.cars.push(c);
+    const o=npcPed(M.x+dx+(dz<0?2.6:-2.6),M.z+dz+(dz<0?2.2:-2.2),pick(SHIRTS),pick(PANTS),pick(SKINS),pick(HAIRS));o.h=rnd(0,6);meet.peds.push(o)});meet.on=true}
+function meetClear(){for(const c of meet.cars)if(cars.includes(c)&&c.kind==='parked'&&!c.owned)removeCar(c);for(const o of meet.peds)if(peds.includes(o))removePed(o);meet.cars=[];meet.peds=[];meet.on=false}
+function carScore(c){const t=c.tune||{},o=c.owned,m=o?o.model:c.kit==='sports'?'sports':c.kit==='muscle'?'muscle':c.kit==='monster'?'monster':'',base={sports:2.2,muscle:2,monster:2.2,van:1,hatch:1.2,bike:1.5}[m]||.6;
+  let v=base+(t.eng|0)*.55+(t.brk|0)*.35+(t.arm|0)*.25+(t.nos?.8:0)+(t.neon?1.4:0)+(t.spoil?.7:0)+(t.wheel?1:0)+(t.plate&&t.plate.length?.4:0)+(c.hp/c.maxHp)*.8;return+Math.min(10,v).toFixed(1)}
+function meetItems(it){const P=player,c=P.car,night=meetNight();if(!c)return;const sc=carScore(c),top=Math.max(...meet.cars.filter(k=>k.meet).map(k=>k.meet.score));
+  it.push({n:`Show your ride · ${sc}/10`,d:meet.judged===night?'You already showed a car tonight':`Tonight's best so far: ${top}/10 · beat it for $600`,p:0,go:'JUDGE',off:meet.judged===night,f:()=>{meet.judged=night;closeShop();
+    if(sc>top){P.money+=600;meet.wins++;flash('CAR OF THE NIGHT',`${sc}/10 · +$600`);blip(784,.15,'triangle',.12);blip(1175,.2,'triangle',.12,.12)}else flash('NOT TONIGHT',`${sc}/10 vs ${top}/10 · tune it up at Paint & Repair`);saveGame()}});
+  for(const k of meet.cars){if(!k.meet||!cars.includes(k))continue;const M=k.meet,D=DEALER[M.model],can=!!c.owned&&!busy(),full=P.owned.length>=3;
+    it.push({n:`Pink slips vs ${M.n} · ${D.name}`,d:!c.owned?'Bring a car you own':`2 laps · winner keeps the loser's car${full?` · garage full: $${Math.round(D.price*.8).toLocaleString('en-US')} instead`:''}`,p:0,go:'RACE',off:!can,f:()=>pinkStart(k)})}}
+function pinkRoute(){const i=clamp(Math.round((MLOT.x+HALF)/BLOCK)-1,0,N-2),j=clamp(Math.round((MLOT.z+HALF)/BLOCK)-1,0,N-2);return{name:'Pink slips',prize:0,laps:2,pts:[RN(i,j),RN(i+2,j),RN(i+2,j+2),RN(i,j+2)]}}
+function pinkStart(k){const M=k.meet;closeShop();if(race.on)raceEnd('');const R=pinkRoute();removeCar(k);meet.cars=meet.cars.filter(q=>q!==k);
+  Object.assign(race,{on:true,state:'start',id:'pink',R,cars:[],t:0,s:0,total:R.laps*R.pts.length+1,result:null,online:false,story:false,fin:[],car:null,offT:0,pink:{...M,stake:player.car.owned}});gps.t=0;
+  say(`${M.n}: Pink slips, huh? Meet me at the line.`);toast('Drive to the gold circle to start')}
+function pinkDone(place){const P=player,M=race.pink;if(!M)return;race.pink=null;delete race.best.pink;
+  if(place===1){const D=DEALER[M.model];meet.pinks++;if(P.owned.length<3){const used=P.owned.map(o=>o.slot),o={model:M.model,color:M.col,slot:[0,1,2].find(i=>!used.includes(i)),tune:{eng:1,brk:1,arm:0,nos:0,neon:1,spoil:1,wheel:1,plate:M.n.toUpperCase().slice(0,7)}};P.owned.push(o);spawnOwned(o);flash('PINK SLIP WON',`${M.n}'s ${D.name} is at your home lot`)}
+    else{const v=Math.round(D.price*.8);P.money+=v;flash('PINK SLIP WON',`Garage full · ${M.n} paid you $${v.toLocaleString('en-US')}`)}}
+  else{const o=M.stake,i=P.owned.indexOf(o);if(i>=0){P.owned.splice(i,1);const c=o.car;if(c&&cars.includes(c)){c.owned=null;c.lot=false;if(P.car===c){exitCar(true)}c.kind='parked';c.despawn=true}flash('PINK SLIP LOST',`${M.n} drives off in your ${DEALER[o.model].name}`)}}
+  saveGame()}
+function meetTick(dt){const P=player,T=focus(),d=Math.hypot(MLOT.x-T.x,MLOT.z-T.z),night=meetNight();
+  if(meetTime()&&started){if(meet.texted!==night&&hour>=21){meet.texted=night;phoneText('Lexi','Car meet tonight! Bring something shiny. Pink slips for the brave.',{label:'Set GPS',f:()=>setWP(MLOT.x,MLOT.z)})}
+    if(!meet.on&&d>120)meetSpawn()}else if(meet.on&&d>120&&!race.pink)meetClear();
+  if(!meet.on)return;const c=P.mode==='car'?P.car:null;
+  if(c&&Math.hypot(c.x-MLOT.x,c.z-MLOT.z)<13&&Math.abs(c.fs)<1&&!shop.open&&!race.on){if(!meet.used){meet.used=true;openShop({id:'meet',name:'CAR MEET',col:'#a66bff'})}}else if(!c||Math.hypot(c.x-MLOT.x,c.z-MLOT.z)>18)meet.used=false;
+  for(const o of meet.peds)if(peds.includes(o)&&o.state==='npc'){o.ph+=dt*2;o.p.lA.rotation.x=Math.sin(o.ph+o.x)*.25-.2}}
+function meetPrompt(){return meet.on&&!race.on&&Math.hypot(player.car.x-MLOT.x,player.car.z-MLOT.z)<22?'CAR MEET · pull in and stop to show your ride or race for pink slips':''}
+function meetMap(){if(!meet.on)return;const[x,y]=MP(MLOT.x,MLOT.z);if(!onMap(x,y,6))return;mx.fillStyle='#a66bff';mx.beginPath();mx.arc(x,y,5,0,7);mx.fill();mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.stroke()}
+
 // ---------- Rock Island prison: busted at 2+ stars, you wake up in a cell at night. Pick the lock (hold E at the door), sneak past the guards and
 // the searchlights to the dock, and take the guard boat (or swim). Get spotted and the alarm goes. Or sleep it off at the bunk. The evidence locker has your guns.
 const PRIS_T={gang:'prison',angry:true,owner:'prison'};
@@ -2124,6 +2345,54 @@ function derbyTick(dt){const P=player,D=DERBY;D.ring.material.opacity=.55+.3*Mat
   setS('#job','display','block');setT('#jobb','DEMOLITION DERBY');setT('#jobt',`${alive.length} left · ${fmtS(derby.t)} · your car ${Math.max(0,Math.round(me.hp/me.maxHp*100))}%`)}
 function derbyPrompt(){const P=player;return!derby.on&&Math.hypot(DERBY.rx-P.x,DERBY.rz-P.z)<5?'DEMOLITION DERBY · step on the ring to enter · $100 · last car running wins $1,500':''}
 
+// ---------- car soccer in the stunt park: walls go up with a goal at each end, a giant ball drops in. You and two AI teammates (blue) vs three (orange).
+// Two minutes, goals reset kick-off. $50 to play, $800 for a win, $200 for a draw.
+const SOC={x:DERBY.x,z:DERBY.z,H:23.6,G:6};SOC.rx=SOC.x+19;SOC.rz=SOC.z-6;SOC.ring=funRing(SOC.rx,SOC.rz,0x29c7e8);funSign('CAR SOCCER · $50','#29c7e8',SOC.rx+1.5,4.2,SOC.rz-2.5,7);
+const soc={st:'',on:false,ball:null,b:{x:0,y:0,z:0,vx:0,vy:0,vz:0},cars:[],me:null,parts:[],t:0,sc:[0,0],cd:0,used:false,wins:0};
+{const tex=canvasTex(256,128,(g,w,h)=>{g.fillStyle='#f4f4f4';g.fillRect(0,0,w,h);g.fillStyle='#ff2e88';for(let i=0;i<8;i++){g.beginPath();g.arc(16+i*32,i%2?36:92,15,0,7);g.fill()}});
+  soc.ball=new THREE.Mesh(new THREE.SphereGeometry(1.8,20,14),new THREE.MeshLambertMaterial({map:tex}));soc.ball.castShadow=true;soc.ball.visible=false;scene.add(soc.ball)}
+const SR=1.8;
+function socWalls(){const S=SOC,H=S.H,G=S.G,sm=new THREE.MeshLambertMaterial({color:0x29c7e8,transparent:true,opacity:.55}),om=new THREE.MeshLambertMaterial({color:0xff7a1a,transparent:true,opacity:.55});
+  const add=(m,x,z,w,d,h=2.2)=>{const o=funBox(m,x,h/2,z,w,h,d,false);const wl={x0:x-w/2,x1:x+w/2,z0:z-d/2,z1:z+d/2,h:h+.3};walls.push(wl);soc.parts.push({m:o,wl})};
+  const side=(H-G)/2;for(const sz of[-1,1]){const m=sz>0?om:sm;add(m,S.x-G-side,S.z+sz*H,2*side+.6,.6);add(m,S.x+G+side,S.z+sz*H,2*side+.6,.6);add(m,S.x,S.z+sz*(H+5),2*G+.6,.6,3.5);add(m,S.x-G,S.z+sz*(H+2.5),.6,5,3.5);add(m,S.x+G,S.z+sz*(H+2.5),.6,5,3.5)}
+  add(sm,S.x-H,S.z,.6,2*H);add(sm,S.x+H,S.z,.6,2*H)}
+function socKick(){const S=SOC;Object.assign(soc.b,{x:S.x,y:8,z:S.z,vx:0,vy:0,vz:0});const spots=[[0,14],[-9,9],[9,9]],n=[0,0];
+  for(const c of soc.cars){const t=c.team,[ox,oz]=spots[n[t]++%3];Object.assign(c,{x:S.x+ox,z:S.z+(t?1:-1)*oz,h:t?Math.PI:0,vx:0,vz:0,fs:0,ls:0,stuck:0,rev:0})}soc.st='kick';soc.cd=2.2}
+function socStart(){const P=player,S=SOC;for(const c of cars.slice())if(Math.abs(c.x-S.x)<S.H+6&&Math.abs(c.z-S.z)<S.H+8&&c!==P.car&&!c.owned)removeCar(c);socWalls();
+  const me=newCar('parked',0x1d7fd6,S.x,S.z-14,0,'sports');Object.assign(me,{soc:true,team:0,top:40});seat(me);soc.me=me;soc.cars=[me];
+  const COL=[0x1d7fd6,0x1d7fd6,0xff7a1a,0xff7a1a,0xff7a1a],KIT=['muscle',null,'sports','muscle',null];
+  for(let k=0;k<5;k++){const c=newCar('soc',COL[k],S.x,S.z,0,KIT[k]);Object.assign(c,{soc:true,team:k<2?0:1,role:k===1||k===4?'back':'go',top:34,stuck:0,rev:0});soc.cars.push(c)}
+  Object.assign(soc,{on:true,t:120,sc:[0,0]});soc.ball.visible=true;socKick();flash('CAR SOCCER','Score in the orange goal · 2:00');noise(.5,.2,400)}
+function socEnd(msg){const P=player;soc.on=false;soc.ball.visible=false;for(const q of soc.parts){scene.remove(q.m);const i=walls.indexOf(q.wl);if(i>=0)walls.splice(i,1)}soc.parts=[];
+  for(const c of soc.cars)if(c!==soc.me&&cars.includes(c))removeCar(c);if(soc.me){soc.me.soc=false;soc.me.top=46}soc.cars=[];soc.me=null;setS('#job','display','none');
+  if(msg===null){const[a,b]=soc.sc,pay=a>b?800:a===b?200:0;P.money+=pay;if(a>b)soc.wins++;flash(a>b?'YOU WIN':a===b?'DRAW':'YOU LOSE',`${a} - ${b}${pay?` · +$${pay}`:''}`);if(pay)blip(784,.15,'triangle',.12);saveGame()}else if(msg)toast(msg)}
+function socAI(c,dt){const S=SOC,b=soc.b,gz=S.z+(c.team?-1:1)*(S.H+2),own=S.z+(c.team?1:-1)*S.H;let tx,tz;
+  const toG=Math.atan2(S.x-b.x,gz-b.z),bx=b.x-Math.sin(toG)*4,bz=b.z-Math.cos(toG)*4,behind=Math.sign(gz-S.z)*(b.z-c.z)>0;
+  if(c.role==='back'&&Math.sign(own-S.z)*(b.z-S.z)<0){tx=S.x+(b.x-S.x)*.5;tz=own-Math.sign(own-S.z)*7}else if(behind&&Math.hypot(bx-c.x,bz-c.z)<9){tx=b.x;tz=b.z}else{tx=bx;tz=bz}
+  const df=wrapA(Math.atan2(tx-c.x,tz-c.z)-c.h);c.stuck=Math.hypot(c.vx,c.vz)<1.5?c.stuck+dt:Math.max(0,c.stuck-dt);
+  if(c.rev>0){c.rev-=dt;drive(c,0,1,-Math.sign(df),false,dt);return}if(c.stuck>1.4){c.rev=.9;c.stuck=0}
+  const d=Math.hypot(tx-c.x,tz-c.z);drive(c,Math.abs(df)>1.7?.5:d<3&&c.role==='back'?0:1,0,clamp(df*2.4,-1,1),Math.abs(df)>1.3&&Math.hypot(c.vx,c.vz)>7,dt)}
+function socBall(dt){const S=SOC,b=soc.b,H=S.H;b.vy-=22*dt;b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;
+  const g=groundH(b.x,b.z);if(b.y<g+SR){b.y=g+SR;if(b.vy<-2)b.vy=-b.vy*.55;else b.vy=0;const f=Math.exp(-.7*dt);b.vx*=f;b.vz*=f}else{const f=Math.exp(-.12*dt);b.vx*=f;b.vz*=f}
+  const inGoal=Math.abs(b.x-S.x)<S.G-SR*.4;if(b.x<S.x-H+SR){b.x=S.x-H+SR;b.vx=Math.abs(b.vx)*.7}if(b.x>S.x+H-SR){b.x=S.x+H-SR;b.vx=-Math.abs(b.vx)*.7}
+  for(const sz of[-1,1]){const lim=S.z+sz*(H-SR);if(sz*(b.z-lim)>0&&!inGoal){b.z=lim;b.vz=-sz*Math.abs(b.vz)*.7}const back=S.z+sz*(H+4.4-SR);if(sz*(b.z-back)>0){b.z=back;b.vz=-sz*Math.abs(b.vz)*.4}
+    if(inGoal&&sz*(b.z-S.z)>H+SR*.6&&soc.st==='play'){const t=sz>0?0:1;soc.sc[t]++;flash(t===0?'GOAL!':'THEY SCORE',`${soc.sc[0]} - ${soc.sc[1]}`);blip(t?220:880,.2,'triangle',.12);noise(.6,.3,500);for(let i=0;i<30;i++)spawnP(b.x,b.y,b.z,rnd(-6,6),rnd(3,10),rnd(-6,6),1.2,.5,.15,t?0xff7a1a:0x1d7fd6,1);soc.st='goal';soc.cd=1.8}}
+  if(Math.abs(b.x-S.x)>S.G&&Math.abs(b.z-S.z)>H)b.z=S.z+Math.sign(b.z-S.z)*(H-SR);
+  for(const c of soc.cars){if(!cars.includes(c))continue;const dx=b.x-c.x,dz=b.z-c.z,d=Math.hypot(dx,dz);if(d>SR+1.7||b.y>g+SR+2.2)continue;const nx=dx/(d||1),nz=dz/(d||1);b.x=c.x+nx*(SR+1.7);b.z=c.z+nz*(SR+1.7);
+    const vn=(c.vx-b.vx)*nx+(c.vz-b.vz)*nz;if(vn>0){b.vx+=nx*vn*1.5;b.vz+=nz*vn*1.5;b.vy+=vn*.32;c.vx*=.9;c.vz*=.9;if(vn>5)noise(.12,Math.min(.4,vn/40)*near(b.x,b.z),300)}}
+  for(const w of walls){if(w.tree||w.x1<b.x-SR||w.x0>b.x+SR||w.z1<b.z-SR||w.z0>b.z+SR||b.y-SR>(w.h==null?99:w.h))continue;const cx=clamp(b.x,w.x0,w.x1),cz=clamp(b.z,w.z0,w.z1),dx=b.x-cx,dz=b.z-cz,d=Math.hypot(dx,dz);if(d>=SR)continue;
+    if(d<1e-3&&w.h!=null&&b.y-SR>w.h-1.2){b.y=w.h+SR;b.vy=Math.abs(b.vy)*.5;continue}const nx=d?dx/d:Math.sign(b.x-(w.x0+w.x1)/2)||1,nz=d?dz/d:0;b.x=cx+nx*SR;b.z=cz+nz*SR;const vn=b.vx*nx+b.vz*nz;if(vn<0){b.vx-=1.7*vn*nx;b.vz-=1.7*vn*nz}}
+  {const h=Math.hypot(b.vx,b.vz);if(h>30){b.vx*=30/h;b.vz*=30/h}b.vy=Math.min(b.vy,11);if(b.y>14)b.y=14}
+  soc.ball.position.set(b.x,b.y,b.z);soc.ball.rotation.x+=b.vz*dt/SR;soc.ball.rotation.z-=b.vx*dt/SR}
+function socTick(dt){const P=player,S=SOC;S.ring.material.opacity=.55+.3*Math.sin(tAll*4);
+  if(!soc.on){if(P.mode==='foot'&&!P.ride&&!over&&started){const d=Math.hypot(S.rx-P.x,S.rz-P.z);if(d<1.3&&!soc.used&&!busy()&&!derby.on){soc.used=true;if(funPay(50))socStart()}else if(d>2.4)soc.used=false}return}
+  if(over||P.car!==soc.me){socEnd('You left the pitch: match forfeited');return}
+  if(soc.st==='kick'){soc.cd-=dt;for(const c of soc.cars){c.vx=c.vz=0;c.fs=0}if(soc.cd<=0)soc.st='play'}
+  else{if(soc.st==='goal'){soc.cd-=dt;if(soc.cd<=0)socKick()}else soc.t-=dt;for(const c of soc.cars)if(c!==soc.me&&cars.includes(c))socAI(c,dt)}
+  socBall(dt);if(soc.t<=0){socEnd(null);return}
+  setS('#job','display','block');setT('#jobb','CAR SOCCER');setT('#jobt',`BLUE ${soc.sc[0]} - ${soc.sc[1]} ORANGE · ${fmtS(soc.t)}${soc.st==='kick'?' · kick-off!':''}`)}
+function socPrompt(){const P=player;return!soc.on&&Math.hypot(SOC.rx-P.x,SOC.rz-P.z)<5?'CAR SOCCER · step on the ring · $50 · 3 vs 3, two minutes':''}
+
 // ---------- elevated train: three cars loop the city on a viaduct between the last blocks and the ring road, stopping at four stations.
 // Walk onto a station's blue ring while the train is in to ride. On board: E gets off at a station, Space climbs onto the roof (Space again jumps off).
 const TR=HALF+22,TRC=22,TY=9,TP=[];
@@ -2179,23 +2448,24 @@ function stationTick(){const P=player,T=train;if(P.mode!=='foot'||P.ride||over)r
   for(let i=0;i<STA.length;i++){const st=STA[i],d=Math.hypot(st.gx-P.x,st.gz-P.z);if(d>2.4){st.used=false;continue}if(d>1.4||st.used)continue;st.used=true;
     if(T.state==='dwell'&&T.at===i){P.ride='in';P.rideU=-13;P.aim=null;P.vy=0;toast('All aboard! E gets off at a station · Space climbs on the roof');blip(660,.1,'triangle',.1);blip(880,.12,'triangle',.1,.1)}
     else toast(`Next train in ${trainEta(st)} s`)}}
-function rideTick(dt,ctl){const P=player,T=train;if(P.ride==='fun'){funRide(dt);return}if(P.ride==='ski'){skiTick(dt,ctl);return}
+function rideTick(dt,ctl){const P=player,T=train;if(P.ride==='fun'){funRide(dt);return}if(P.ride==='dive'){diveTick(dt,ctl);return}if(P.ride==='ski'){skiTick(dt,ctl);return}
   if(P.ride==='drive'){const p=trackAt(T.s+2);Object.assign(P,{x:p.x,z:p.z,h:p.h,y:TY+1.4,vy:0});P.p.g.visible=false;return}
   if(P.ride==='in'){const p=trackAt(T.s+P.rideU);Object.assign(P,{x:p.x,z:p.z,h:p.h,y:TY+1.4,vy:0});P.p.g.visible=false;return}
   const p=trackAt(T.s+P.rideU),mv=ctl?clamp((K('w','arrowup')?1:0)-(K('s','arrowdown')?1:0)-pad.ly,-1,1):0,turn=ctl?clamp((K('a','arrowleft')?1:0)-(K('d','arrowright')?1:0)-pad.lx,-1,1):0;
   P.h+=turn*3*dt;P.rideU=clamp(P.rideU+mv*Math.cos(wrapA(P.h-p.h))*3.4*dt,-31.5,5.5);const q=trackAt(T.s+P.rideU);
   Object.assign(P,{x:q.x,z:q.z,y:TY+3.62,vy:0});P.p.g.visible=true;P.ph+=Math.abs(mv)*dt*7;swing(P.p,P.ph,mv?.65:0);P.p.b.rotation.x=0;P.p.g.position.set(P.x,P.y,P.z);P.p.g.rotation.y=P.h}
-function trainExit(){const P=player,T=train;if(P.ride==='fun'){toast('Keep your arms inside the ride!');return}if(P.ride==='ski'){skiEnd('');return}
+function trainExit(){const P=player,T=train;if(P.ride==='fun'){toast('Keep your arms inside the ride!');return}if(P.ride==='ski'){skiEnd('');return}if(P.ride==='dive'){toast('Swim up (hold Space) to surface');return}
   if(P.ride==='drive'){if(T.v>.5||td.at<0){toast('Stop at a station to leave the cab');return}T.state='dwell';T.dwell=5;T.at=td.at;T.v=0;P.ride='in';tdEnd()}
   if(P.ride==='roof'){P.ride='in';toast('Back inside');return}
   if(T.state!=='dwell'){toast('Wait for the next station');return}
   const st=STA[T.at];P.ride=null;Object.assign(P,{x:st.gx+st.ox*1.8,z:st.gz+st.oz*1.8,y:0,vy:0,h:Math.atan2(st.ox,st.oz)});P.p.g.visible=true;st.used=true;
   toast(st.name.charAt(0)+st.name.slice(1).toLowerCase()+' station')}
-function trainSpace(){const P=player,T=train;if(P.ride==='fun')return;if(P.ride==='ski'){skiJump();return}if(P.ride==='drive'){trainHorn();return}
+function trainSpace(){const P=player,T=train;if(P.ride==='fun')return;if(P.ride==='ski'){skiJump();return}if(P.ride==='dive')return;if(P.ride==='drive'){trainHorn();return}
   if(P.ride==='in'){P.ride='roof';toast('On the roof! W/S walk · Space jumps off · E goes back inside');return}
   const p=trackAt(T.s+P.rideU),sd=Math.sin(wrapA(P.h-p.h))>=0?1:-1;P.ride=null;P.x+=Math.cos(p.h)*sd*3.4;P.z-=Math.sin(p.h)*sd*3.4;P.vy=5;toast('Geronimo!')}
 function trainPrompt(){const P=player,T=train;
   if(P.ride==='drive')return'<kbd>W</kbd>Power · <kbd>S</kbd>Brake · <kbd>Space</kbd>Horn · <kbd>E</kbd>Leave the cab at a station';
+  if(P.ride==='dive')return'<kbd>W</kbd> swim · <kbd>Space</kbd> up · <kbd>Shift</kbd> down · <kbd>F</kbd> bop a shark';
   if(P.ride==='ski')return'<kbd>A</kbd>/<kbd>D</kbd> Cut across the wake · <kbd>Space</kbd>Jump · <kbd>E</kbd>Let go';
   if(P.ride==='in')return(T.state==='dwell'?'<kbd>E</kbd>Get off here · <kbd>Space</kbd>Climb on the roof':'<kbd>Space</kbd>Climb on the roof · <kbd>E</kbd>at a station')+' · <kbd>B</kbd>Drive the train';
   if(P.ride==='roof')return'<kbd>Space</kbd>Jump off · <kbd>E</kbd>Back inside';
@@ -2248,12 +2518,12 @@ function stepPlayer(dt){const P=player,ctl=!over;wantedCD-=dt;adsTick(dt);
   for(const k of cash)if(!over&&Math.hypot(k.x-T.x,k.z-T.z)<2.6){const v=ri(5,25)*10;P.money+=v;toast(`+$${v}`);blip(880,.09,'triangle',.15);blip(1320,.14,'triangle',.15,.08);placeCash(k)}}
 
 // ---------- per-frame world
-function stepWorld(dt){calTick(dt);zombieTick(dt);fwTick(dt);festTick(dt);tagTick(dt);jskiTick(dt);skiRing(dt);crewTick(dt);nemTick(dt);prisonTick(dt);derbyTick(dt);skillTick(dt);disTick(dt);dogTick(dt);prepTick(dt);huntTick(dt);newsTick(dt);repTick(dt);trainTick(dt);nadeTick(dt);funTick(dt);armyTick(dt);jetTick(dt);flTick(dt);bmpTick(dt);skyTick(dt);surfTick(dt);spotTick(dt);ufoTick(dt);caveTick(dt);sewerTick(dt);
-  for(const c of cars){if(c.pboat&&c.kind==='police')pboatDrive(c,dt);else if((c.kind==='traffic'||c.kind==='police')&&c.ai)aiDrive(c,dt);else if(c.balloon&&c.kind!=='player'&&c.kind!=='remote')balloonFly(c,0,0,0,dt,false);else if(c.plane&&c.fly&&c.kind!=='player'&&c.kind!=='remote')fly(c,0,0,0,dt,false);else if(c.kind!=='player'&&c.kind!=='remote'&&c.kind!=='racer'&&c.kind!=='bump'&&c.kind!=='derby'&&c.kind!=='skib'&&!c.towed)drive(c,0,0,0,false,dt)}
+function stepWorld(dt){driftTick(dt);socTick(dt);meetTick(dt);diveWorld(dt);skytTick(dt);copTick(dt);calTick(dt);zombieTick(dt);fwTick(dt);festTick(dt);tagTick(dt);jskiTick(dt);skiRing(dt);crewTick(dt);nemTick(dt);prisonTick(dt);derbyTick(dt);skillTick(dt);disTick(dt);dogTick(dt);prepTick(dt);huntTick(dt);newsTick(dt);repTick(dt);trainTick(dt);nadeTick(dt);funTick(dt);armyTick(dt);jetTick(dt);flTick(dt);bmpTick(dt);skyTick(dt);surfTick(dt);spotTick(dt);ufoTick(dt);caveTick(dt);sewerTick(dt);
+  for(const c of cars){if(c.pboat&&c.kind==='police')pboatDrive(c,dt);else if((c.kind==='traffic'||c.kind==='police')&&c.ai)aiDrive(c,dt);else if(c.balloon&&c.kind!=='player'&&c.kind!=='remote')balloonFly(c,0,0,0,dt,false);else if(c.plane&&c.fly&&c.kind!=='player'&&c.kind!=='remote')fly(c,0,0,0,dt,false);else if(c.kind!=='player'&&c.kind!=='remote'&&c.kind!=='racer'&&c.kind!=='bump'&&c.kind!=='derby'&&c.kind!=='soc'&&c.kind!=='skib'&&!c.towed)drive(c,0,0,0,false,dt)}
   carCollide();for(const c of cars)carWalls(c);
   for(const c of cars){const sp=Math.hypot(c.vx,c.vz);if(sp<1||c.fly)continue;
     for(const o of peds){if(o.state==='down'||o.state==='ride'||o.cool>0||Math.abs(o.x-c.x)>3||Math.abs(o.z-c.z)>3)continue;const[lx,lz]=local(c,o.x,o.z);if(Math.abs(lx)>1.35||Math.abs(lz)>2.5)continue;
-      if(sp>4){knock(o,c.vx*.8+rnd(-2,2),c.vz*.8+rnd(-2,2),rnd(4,7)+sp*.12);c.vx*=.94;c.vz*=.94;thud(o);panic(o.x,o.z,22);if(c.kind==='player'){takedown(o);if(!o.gang&&!o.crew)addWanted(1)}}
+      if(sp>4){knock(o,c.vx*.8+rnd(-2,2),c.vz*.8+rnd(-2,2),rnd(4,7)+sp*.12);c.vx*=.94;c.vz*=.94;thud(o);panic(o.x,o.z,22);if(c.kind==='player'){takedown(o);if(!o.gang&&!o.crew&&!o.suspect)addWanted(1)}}
       else{const s=lx>=0?1:-1;o.x-=Math.cos(c.h)*s*.15;o.z+=Math.sin(c.h)*s*.15}}
     const P=player;if(started&&P.mode==='foot'&&!over&&P.downT<=0&&sp>5&&Math.abs(P.x-c.x)<3&&Math.abs(P.z-c.z)<3){const[lx,lz]=local(c,P.x,P.z);
       if(Math.abs(lx)<1.45&&Math.abs(lz)<2.55){P.downT=1.4;P.kx=c.vx*.7;P.kz=c.vz*.7;P.vy=5;hurtPlayer(sp*1.6);thud(P)}}}
@@ -2286,7 +2556,8 @@ function stepWorld(dt){calTick(dt);zombieTick(dt);fwTick(dt);festTick(dt);tagTic
 
 // ---------- camera, HUD, minimap
 const cam={yaw:SPAWN.h,drag:0,far:false,dragging:false,aimYaw:0,pitch:0,mT:-9,zoom:22},tmp=new THREE.Vector3();
-function camTick(dt){const P=player,car=P.mode==='car',T=focus();if(cre.open){creCam(dt);return}if(P.ride==='fun'){funCam(dt);return}
+function camTick(dt){camTick0(dt);diveCam()}
+function camTick0(dt){const P=player,car=P.mode==='car',T=focus();if(cre.open){creCam(dt);return}if(P.ride==='fun'){funCam(dt);return}
   const sc=!car&&P.wpn==='sniper'&&(K('r')||P.ads)&&!over&&P.downT<=0&&!P.ride&&!paused;if(sc){scope(dt);return}
   if(P.ads&&!car){shoulderCam(dt);return}
   if(over&&over.why==='WASTED'&&spectate(dt))return;if(spec.id){spec.id='';setT('#spec','')}
@@ -2307,11 +2578,13 @@ function hudTick(){const P=player;setT('#money','$'+P.money.toLocaleString('en-U
   const sk=P.wanted+'|'+(P.seenT>.5);if(hc.st!==sk){hc.st=sk;[...starsEl.children].forEach((s,i)=>s.className=i<P.wanted?'on':'');starsEl.className=P.seenT>.5?'flash':''}
   const car=P.mode==='car';setS('#speedo','display',car?'block':'none');if(car){setT('#spd',String(Math.round(Math.abs(P.car.fs)*3.6)));setS('#chp','width',Math.max(0,P.car.hp/P.car.maxHp*100)+'%')}{const nb=car&&P.car.tune&&P.car.tune.nos;setS('#nosb','display',nb?'block':'none');if(nb)setS('#nos','width',Math.round(P.car.nitro*100)+'%')}
   setT('#clock',DAYN[cal.day%7]+' '+clockText());{const dn=districtAt(focus().x,focus().z);if(hc.dn!==dn){if(hc.dn){const e=$('#district');e.textContent=dn;e.classList.add('show');clearTimeout(hc.dnT);hc.dnT=setTimeout(()=>e.classList.remove('show'),2600)}hc.dn=dn}}setT('#radio',car&&P.car.balloon?`ALT ${Math.round(P.car.y)} m`:car&&P.car.plane?`ALT ${Math.round(P.car.y)} m · THROTTLE ${Math.round((P.car.thr||0)*100)}%`:car&&station?'♪ '+STATIONS[station].name:'');
-  let msg=over?'':car?(P.car.plane?planePrompt():P.car.balloon?'<kbd>Space</kbd>burner (rise) · <kbd>W</kbd><kbd>A</kbd><kbd>D</kbd> steer · let go to sink':P.car.tank?'<kbd>F</kbd>fire the cannon · aim with the camera (drag the mouse)':''):trainPrompt();if(!msg&&!car&&!over&&P.downT<=0&&!P.ride){const best=nearestCar(P);
-    if(best)msg=best.kind==='parked'?(best.tank?'<kbd>E</kbd>Climb into the tank':best.balloon?'<kbd>E</kbd>Climb into the balloon':best.plane?'<kbd>E</kbd>Get in the plane':best.boat?'<kbd>E</kbd>Get in the boat':best.bike?'<kbd>E</kbd>Get on the bike':'<kbd>E</kbd>Get in'):best.kind==='police'?'<kbd>E</kbd>Take the police car':'<kbd>E</kbd>Jack this car'}
+  let msg=over?'':car?(P.car.plane?planePrompt():P.car.copter?copterPrompt():P.car.balloon?'<kbd>Space</kbd>burner (rise) · <kbd>W</kbd><kbd>A</kbd><kbd>D</kbd> steer · let go to sink':P.car.tank?'<kbd>F</kbd>fire the cannon · aim with the camera (drag the mouse)':''):trainPrompt();if(!msg&&!car&&!over&&P.downT<=0&&!P.ride){const best=nearestCar(P);
+    if(best)msg=best.kind==='parked'?(best.tank?'<kbd>E</kbd>Climb into the tank':best.copter?'<kbd>E</kbd>Fly the helicopter':best.balloon?'<kbd>E</kbd>Climb into the balloon':best.plane?'<kbd>E</kbd>Get in the plane':best.boat?'<kbd>E</kbd>Get in the boat':best.bike?'<kbd>E</kbd>Get on the bike':'<kbd>E</kbd>Get in'):best.kind==='police'?'<kbd>E</kbd>Take the police car':'<kbd>E</kbd>Jack this car'}
   if(!msg&&!over)for(const pl of PLACES){const d=Math.hypot(pl.dx-P.x,pl.dz-P.z);
     if(pl.drive?(car?d<16&&!pl.used:pl.id==='export'&&d<7&&d>1.3):!car&&d<7&&d>1.3){msg=pl.drive&&car?(pl.id==='paint'?'Drive into the garage · repair &amp; respray':'EXPORT YARD · drive onto the ring to sell this car'):`${pl.name} · walk in`;break}}
   if(!msg)msg=prisonPrompt();
+  if(!msg&&!car)msg=divePrompt();
+  if(!msg)msg=car?meetPrompt()||driftPrompt():socPrompt();
   if(!msg&&!car)msg=tagPrompt();
   if(!msg&&!car)msg=skiPrompt();
   if(!msg&&player.mode==='foot'&&!player.ride&&!player.wing&&!player.chute&&wingOK()&&player.vy<-1)msg='<kbd>Space</kbd>Wingsuit';
@@ -2365,7 +2638,7 @@ function drawMap(){const T=focus(),rot=mapV.rot;if(rot){const[a,b]=M(T.x,T.z);ma
   for(const k of pickups){if(k.wait>0)continue;const[x,y]=MP(k.x,k.z);if(!onMap(x,y))continue;mx.fillStyle=k.kind==='ammo'?'#ffd23f':'#fff';mx.fillRect(x-1.8,y-1.8,3.6,3.6);if(k.kind==='health'){mx.fillStyle='#e63946';mx.fillRect(x-.5,y-1.5,1,3);mx.fillRect(x-1.5,y-.5,3,1)}}
   for(const pl of PLACES){const[x,y]=MP(pl.dx,pl.dz);if(onMap(x,y,-4))placeIcon(mx,x,y,5,pl)}
   mx.fillStyle='#29c7e8';PKG.forEach((q,i)=>{if(pk.got.has(i)||Math.abs(q.x-T.x)>40||Math.abs(q.z-T.z)>40)return;const[x,y]=MP(q.x,q.z);if(onMap(x,y)){mx.save();mx.translate(x,y);mx.rotate(Math.PI/4);mx.fillRect(-2.2,-2.2,4.4,4.4);mx.restore()}});
-  huntMap();disMap();crewMap();nemMap();zMap();
+  huntMap();disMap();crewMap();nemMap();zMap();skyMap();copMap();diveMap();meetMap();
   if(skyd.tgt){const[x,y]=MP(skyd.tgt.x,skyd.tgt.z);if(onMap(x,y)){mx.fillStyle='#ff2244';mx.strokeStyle='#fff';mx.lineWidth=1.5;mx.beginPath();mx.arc(x,y,5+Math.sin(tAll*6),0,7);mx.fill();mx.stroke()}}
   for(const q of RAMPS){if(q.wait>0||rm.on)continue;const[x,y]=MP(q.x,q.z);if(!onMap(x,y))continue;mx.fillStyle='#e63946';mx.strokeStyle='#fff';mx.lineWidth=1;mx.beginPath();mx.arc(x,y,3.6,0,7);mx.fill();mx.stroke()}
   mx.fillStyle='#ff7a1a';for(const w of works){const[x,y]=MP(w.x,w.z);if(onMap(x,y))mx.fillRect(x-2.5,y-2.5,5,5)}
@@ -2491,7 +2764,7 @@ function routeProgress(T){const p=gps.route.path;let bd=1e9,bs=0,bi=0,bx=0,bz=0;
 function setRoute(r,h){gps.route=Object.assign(r,lanePath(r,h));gps.s=0;gps.seg=0;gps.chimed=null;buildRibbon(gps.route.path)}
 function clearRoute(){gps.route=null;gps.tgt=null;ribbon.visible=false}
 const GL={left:'↰',right:'↱',uturn:'↶',arrive:'⚑'},r5=d=>d>100?Math.round(d/10)*10:Math.max(5,Math.round(d/5)*5);
-function gpsTick(dt){const T=focus(),tgt=over||(player.car&&(player.car.boat||player.car.plane||player.car.balloon))?null:taxi.state==='pickup'?taxi.ped:taxi.state==='ride'?{x:taxi.dx,z:taxi.dz}:jobTarget()||raceTarget()||misTarget()||cvrTarget()||atkTarget()||(wp.on?wp:null);
+function gpsTick(dt){const T=focus(),tgt=over||(player.car&&(player.car.boat||player.car.plane||player.car.balloon))?null:taxi.state==='pickup'?taxi.ped:taxi.state==='ride'?{x:taxi.dx,z:taxi.dz}:jobTarget()||raceTarget()||misTarget()||cvrTarget()||atkTarget()||copTarget()||(wp.on?wp:null);
   ribMat.uniforms.time.value=tAll;
   if(tgt===wp&&Math.hypot(wp.x-T.x,wp.z-T.z)<9){wp.on=false;wpMk.visible=false;toast('You have arrived');blip(784,.1,'triangle',.12);blip(1047,.16,'triangle',.12,.1);gpsTick(0);return}
   if(!tgt){if(gps.route)clearRoute();setS('#gps','display','none');return}
@@ -2539,14 +2812,14 @@ function buildRibbon(p){const n=p.length,W=.6,pos=new Float32Array(n*6),sv=new F
   ribbon.geometry.dispose();ribbon.geometry=g}
 
 // ---------- places: gun store, hospital, police station (walk in) and paint & repair (drive in)
-const shop={open:false,pl:null,items:[]},SHOPSUB={casino:'Try your luck, or plan something bigger.',clothes:'Change your look, or take the barber chair in the back. Other players see it online.',safe:'A place of your own. Sleep here to skip to morning, heal up and save.',wash:'A car wash that makes money while you play. Earnings pile up for 8 game hours.',club:'The busiest club in town. Earnings pile up for 8 game hours.',taco:'A little taco stand by the water. Earnings pile up for 8 game hours.',paint:'Repairs, a new colour and performance parts for the car you are in.',gun:'Guns and ammo. Aim locks on by itself: F fires, hold R to turn toward the target.',hospital:'Get patched up, or take an ambulance shift.',police:'Settle your fines, or sign up for vigilante work.',dealer:'Cars that are yours to keep. They wait at your home lot, where you started (3 spaces).'};
+const shop={open:false,pl:null,items:[]},SHOPSUB={meet:'Show off your ride, or race for pink slips: winner keeps the loser\'s car.',casino:'Try your luck, or plan something bigger.',clothes:'Change your look, or take the barber chair in the back. Other players see it online.',safe:'A place of your own. Sleep here to skip to morning, heal up and save.',wash:'A car wash that makes money while you play. Earnings pile up for 8 game hours.',club:'The busiest club in town. Earnings pile up for 8 game hours.',taco:'A little taco stand by the water. Earnings pile up for 8 game hours.',paint:'Repairs, a new colour and performance parts for the car you are in.',gun:'Guns and ammo. Aim locks on by itself: F fires, hold R to turn toward the target.',hospital:'Get patched up, or take an ambulance shift.',police:'Settle your fines, or sign up for vigilante work.',dealer:'Cars that are yours to keep. They wait at your home lot, where you started (3 spaces).'};
 function placesTick(dt){const P=player,T=focus();
   for(const pl of PLACES){pl.ring.material.opacity=.55+.35*Math.sin(tAll*4);pl.badge.position.y=2.6+Math.sin(tAll*3+pl.i)*.15;if(over)continue;
     const d=Math.hypot(pl.dx-T.x,pl.dz-T.z);
     if(pl.drive){if(P.mode==='car'&&d<3.4&&Math.abs(P.car.fs)<3&&!P.car.boat){if(!pl.used){pl.used=true;if(pl.id==='export')exportCar(P.car);else openShop(pl)}}
       else if(P.mode==='foot'&&pl.id==='export'&&d<1.3){if(!pl.used){pl.used=true;openShop(pl)}}else if(d>(P.mode==='foot'?2.4:6))pl.used=false}
     else if(P.mode==='foot'&&d<1.3&&!P.ride&&rob.pl!==pl){if(!pl.used){pl.used=true;openShop(pl)}}else if(d>2.4)pl.used=false}}
-function shopItems(pl){const P=player,it=[];if(pl.id==='paint'){tuneItems(it);return it}if(pl.id.startsWith('store')){storeItems(pl,it);return it}if(pl.id==='bank'){bankItems(it);return it}if(pl.id==='export'){exportItems(it);return it}if(pl.id==='clothes'){clothesItems(it);return it}if(pl.id==='casino'){casinoItems(it);return it}if(PROPS[pl.id]){propItems(pl,it);if(pl.id==='club')clubItems(it);return it}
+function shopItems(pl){const P=player,it=[];if(pl.id==='paint'){tuneItems(it);return it}if(pl.id==='meet'){meetItems(it);return it}if(pl.id.startsWith('store')){storeItems(pl,it);return it}if(pl.id==='bank'){bankItems(it);return it}if(pl.id==='export'){exportItems(it);return it}if(pl.id==='clothes'){clothesItems(it);return it}if(pl.id==='casino'){casinoItems(it);return it}if(PROPS[pl.id]){propItems(pl,it);if(pl.id==='club')clubItems(it);return it}
   if(pl.id==='gun')for(const id of['bat','pistol','smg','shotgun','sniper','grenade']){const W=WEAP[id];
     if(W.melee){if(P.guns[id]==null)it.push({n:W.name,d:W.desc,p:W.price,ok:`Bought: ${W.name} · Q switches weapon`,f:()=>{P.guns[id]=1;P.wpn=id}});continue}
     if(P.guns[id]==null)it.push({n:W.name,d:W.desc,p:W.price,ok:`Bought: ${W.name} · Q switches weapon`,f:()=>{P.guns[id]=W.ammo;P.wpn=id}});
@@ -2562,7 +2835,7 @@ function shopItems(pl){const P=player,it=[];if(pl.id==='paint'){tuneItems(it);re
   if(pl.id==='hospital')it.push({n:'Ambulance shift',d:'Pick up patients and rush them here. Pays more each level',p:0,go:'START',off:busy(),f:()=>startJob('amb')});
   if(pl.id==='fire')it.push({n:'Firefighter shift',d:'Race to burning cars and hold F to spray them before they blow',p:0,go:'START',off:busy(),f:()=>startJob('fire')});
   if(pl.id==='bus')it.push({n:'Bus route',d:'Six stops around town: pull up, stop, and let the passengers on',p:0,go:'START',off:busy(),f:()=>startJob('bus')});
-  if(pl.id==='police')it.push({n:'Vigilante job',d:'Hunt down marked criminal cars in the cruiser outside',p:0,go:'START',off:busy(),f:()=>startJob('vig')});
+  if(pl.id==='police')it.push({n:'Vigilante job',d:'Hunt down marked criminal cars in the cruiser outside',p:0,go:'START',off:busy(),f:()=>startJob('vig')});if(pl.id==='police')copItems(it);
   return it}
 function renderShop(){const pl=shop.pl,it=shop.items=shopItems(pl),m=player.money;$('#shopT').textContent=pl.name;$('#shopT').style.color=pl.col==='#ffffff'?'#ff6b7d':pl.col;
   $('#shopS').textContent=`${SHOPSUB[pl.id]} You have $${m.toLocaleString('en-US')}.`;
@@ -2712,7 +2985,7 @@ function exportCar(c){if(c.jobCar||c.misCar)return;if(c.owned){toast('We do not 
   if(exp.list.every(x=>x.done)){player.money+=1000;setTimeout(()=>{toast('List complete! +$1,000 · a new list is up');expNew()},1800)}saveGame()}
 
 // ---------- shared helpers for story missions, races and online modes
-const busy=()=>!!job.type||mis.on||race.on||!!net.cvr||!!rob.pl||rm.on||kt.on||!!net.dm||bmp.on||surf.on||derby.on||ski.on||td.on;
+const busy=()=>cop.on||!!job.type||mis.on||race.on||!!net.cvr||!!rob.pl||rm.on||kt.on||!!net.dm||bmp.on||surf.on||derby.on||ski.on||td.on;
 const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return`${m}:${r<10?'0':''}${r.toFixed(1)}`},fmtS=s=>{s=Math.max(0,Math.ceil(s));return`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`};
 const ord=n=>n+(['th','st','nd','rd'][n%100>10&&n%100<14?0:n%10<4?n%10:0]);
 function ringMk(col,r=3,h=7){const g=new THREE.Group(),b=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,24,1,true),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:.22,depthWrite:false,side:THREE.DoubleSide}));b.position.y=h/2;
@@ -2725,7 +2998,7 @@ function laneSpot(fx,fz,minD){for(let t=0;t<60;t++){const k=ri(0,N),l=ri(0,N),o=
     const x=q.x+DIRS[d][0]*(ROAD/2+8),z=q.z+DIRS[d][1]*(ROAD/2+8);if(Math.hypot(x-fx,z-fz)<minD||cars.some(c=>Math.hypot(c.x-x,c.z-z)<6))continue;return{x,z,h:Math.atan2(DIRS[d][0],DIRS[d][1])}}
   return{x:nodePos(0)-LANE,z:nodePos(0)+20,h:0}}
 let subT;function say(t){const e=$('#sub');e.textContent=t;e.classList.add('show');clearTimeout(subT);subT=setTimeout(()=>e.classList.remove('show'),5500)}
-function flash(t,cls){big(t,cls);setTimeout(()=>{if(!over&&!paused&&$('#big').textContent===t)$('#big').classList.remove('show')},2600)}
+function flash(t,cls){if(cls&&!/^(pass|fail)$/.test(cls)){toast(cls);cls='pass'}big(t,cls);setTimeout(()=>{if(!over&&!paused&&$('#big').textContent===t)$('#big').classList.remove('show')},2600)}
 
 // ---------- gangs & turf
 // The Vipers hold two corners at the docks, the Kings two in Old Town. Each crew stands on a block corner and opens fire
@@ -2904,7 +3177,8 @@ function raceFromPhone(id){if(busy()){toast('Finish what you are doing first');r
 function raceSetup(id,story){if(race.on)raceEnd('');Object.assign(race,{on:true,state:'start',id,R:RACES[id],cars:[],t:0,s:0,total:RACES[id].laps*RACES[id].pts.length+1,result:null,online:false,story:!!story,fin:[],car:null,offT:0});gps.t=0}
 function clearGrid(R,n){for(let i=0;i<n;i++){const g=raceGrid(R,i);for(const q of cars.slice())if(q!==player.car&&(q.kind==='traffic'||q.kind==='parked'&&!q.lot&&!q.owned&&!q.misCar)&&Math.hypot(q.x-g.x,q.z-g.z)<6)removeCar(q)}}
 function raceBegin(slot){const R=race.R,c=player.car,g=raceGrid(R,slot);clearGrid(R,race.online?6:4);Object.assign(c,{x:g.x,z:g.z,h:g.h,vx:0,vz:0,fs:0,ls:0});race.car=c;race.slot=slot;cam.yaw=g.h;
-  if(!race.online){const kits=['sports','muscle',null],cols=[0x29c7e8,0xff9a3d,0xa66bff];
+  if(race.pink){const q=raceGrid(R,1),P=race.pink,k=newCar('racer',P.col,q.x,q.z,q.h,DEALER[P.model].kit);Object.assign(k,{base:P.base,top:P.base,s:0,stuck:0,rev:0,fin:false});race.cars.push(k)}
+  else if(!race.online){const kits=['sports','muscle',null],cols=[0x29c7e8,0xff9a3d,0xa66bff];
     for(let i=1;i<4;i++){const q=raceGrid(R,i),k=newCar('racer',cols[i-1],q.x,q.z,q.h,kits[i-1]);Object.assign(k,{base:44+i*1.6+(race.story?0:1),top:46,s:0,stuck:0,rev:0,fin:false});race.cars.push(k)}}
   if(raceFest())fansOut(R);
   race.state='count';race.cd=3.5;race.lastCd=4;startMk.visible=false;toast('Get ready')}
@@ -2918,8 +3192,8 @@ function raceFinish(){const R=race.R,t=race.t,place=race.online?1+race.finOnline
   const prize=(race.online?0:place===1?R.prize:place===2?Math.round(R.prize/40)*10:0)*(raceFest()?2:1);player.money+=prize;const best=race.best[race.id],rec=!best||t<best;if(rec)race.best[race.id]=+t.toFixed(2);
   if(place===1)phone.stats.won++;race.result={place,time:t};race.state='done';race.doneT=4;cpMk.visible=cpMk2.visible=false;
   flash(place===1?'1ST PLACE':ord(place).toUpperCase(),place===1?'pass':'');toast(`${fmtT(t)}${rec?' · new best':''}${prize?` · +$${prize}`:''}`);blip(784,.12,'triangle',.14);blip(1175,.25,'triangle',.14,.12);
-  if(race.online)netEv({k:'rfin',rid:race.rid,time:+t.toFixed(2)});saveGame()}
-function raceEnd(msg){if(!race.on)return;fansHome();for(const k of race.cars)if(cars.includes(k)&&!k.wreck){k.kind='parked';k.despawn=true}race.cars=[];race.on=false;race.state='';
+  if(race.online)netEv({k:'rfin',rid:race.rid,time:+t.toFixed(2)});if(race.pink)pinkDone(place);saveGame()}
+function raceEnd(msg){if(!race.on)return;if(race.pink&&!race.result&&race.fin.length&&!over)pinkDone(2);race.pink=null;fansHome();for(const k of race.cars)if(cars.includes(k)&&!k.wreck){k.kind='parked';k.despawn=true}race.cars=[];race.on=false;race.state='';
   cpMk.visible=cpMk2.visible=startMk.visible=false;if(!mis.on&&!job.type&&!net.cvr)setS('#job','display','none');if(msg){toast(msg);blip(180,.3,'sawtooth',.08)}gps.t=0}
 function raceTick(dt){if(!race.on)return;const P=player,R=race.R;if(over){raceEnd('');return}
   if(race.state==='start'){const g=raceGrid(R,0),c=P.car;startMk.visible=true;startMk.position.set(g.x,groundH(g.x,g.z),g.z);
@@ -2987,7 +3261,7 @@ function remoteExtra(r,m){r.cp=num(m.cp,-1e6,1e8);r.rid=m.rid|0;r.cop=!!m.cop;r.
 function cleanTune(t){const o={eng:0,brk:0,arm:0,nos:0};if(t&&typeof t==='object'){for(const[k,m]of[['eng',3],['brk',2],['arm',3],['nos',1],['neon',4],['spoil',1],['wheel',4]])o[k]=clamp(t[k]|0,0,m);o.plate=cleanPlate(t.plate)}return o}
 function loadExtra(sv){mis.done=clamp(sv.story|0,0,STORY.length);mis.hdone=clamp(sv.heists|0,0,HEISTS.length);mis.hmask=typeof sv.hm==='number'?sv.hm&15:(mis.hdone>0?1:0);player.armor=clamp(+sv.armor||0,0,100);kt.best=num(sv.kbest,0,3600);
   for(const i of Array.isArray(sv.pkg)?sv.pkg:[])if(PKG[i|0])pk.got.add(i|0);for(const id of Array.isArray(sv.ramp)?sv.ramp:[])if(RAMPS.some(q=>q.id===id))rm.done.add(id);for(const id of Array.isArray(sv.ach)?sv.ach:[])if(ACH.some(a=>a[0]===id))ach.got.add(id);secret.cave=!!sv.cave;if(secret.cave)caveOpened();if(sv.sk&&typeof sv.sk==='object')for(const k of['stam','str','shoot'])player.sk[k]=clamp(+sv.sk[k]||0,0,100);if(sv.dis&&typeof sv.dis==='object'){dis.saved4=!!sv.dis.s4;dis.firesOut=Math.max(0,sv.dis.fo|0);dis.close=!!sv.dis.cl}
-derby.wins=Math.max(0,sv.derby|0);cal.day=clamp(sv.day|0,0,1e5);tg.col=clamp(sv.tagc|0,0,TAGC.length-1);if(Array.isArray(sv.tags))for(const q of sv.tags)if(Array.isArray(q)&&TAGS[q[0]|0]&&!tg.got.has(q[0]|0))tagPaint(q[0]|0,clamp(q[1]|0,0,TAGC.length-1));if(sv.zom&&typeof sv.zom==='object'){zn.total=Math.max(0,sv.zom.k|0);zn.survived=!!sv.zom.s}crew.pending=Array.isArray(sv.crew)?sv.crew.slice(0,3).map(n=>CREWN.includes(n)?n:pick(CREWN)):[];if(sv.rival&&typeof sv.rival==='object'){nem.lvl=clamp(sv.rival.l|0,0,99);nem.moves=clamp(sv.rival.m|0,0,1);nem.t=240}prison.esc=!!((sv.jail|0)&1);prison.ghost=!!((sv.jail|0)&2);
+derby.wins=Math.max(0,sv.derby|0);if(sv.drift&&typeof sv.drift==='object'){drift.best=clamp(sv.drift.b|0,0,1e7);drift.tbest=clamp(sv.drift.t|0,0,1e7)}soc.wins=clamp(sv.soc|0,0,1e5);if(sv.meet&&typeof sv.meet==='object'){meet.wins=clamp(sv.meet.w|0,0,1e5);meet.pinks=clamp(sv.meet.p|0,0,1e5);meet.night=sv.meet.n|0}player.scuba=!!sv.scuba;if(Array.isArray(sv.chests))for(const i of sv.chests)if(CHESTS[i|0])chestOpen(i|0,true);if(sv.cop&&typeof sv.cop==='object'){cop.xp=clamp(sv.cop.x|0,0,1e5);cop.arrests=clamp(sv.cop.a|0,0,1e5)}skyt.fares=clamp(sv.sky|0,0,1e5);cal.day=clamp(sv.day|0,0,1e5);tg.col=clamp(sv.tagc|0,0,TAGC.length-1);if(Array.isArray(sv.tags))for(const q of sv.tags)if(Array.isArray(q)&&TAGS[q[0]|0]&&!tg.got.has(q[0]|0))tagPaint(q[0]|0,clamp(q[1]|0,0,TAGC.length-1));if(sv.zom&&typeof sv.zom==='object'){zn.total=Math.max(0,sv.zom.k|0);zn.survived=!!sv.zom.s}crew.pending=Array.isArray(sv.crew)?sv.crew.slice(0,3).map(n=>CREWN.includes(n)?n:pick(CREWN)):[];if(sv.rival&&typeof sv.rival==='object'){nem.lvl=clamp(sv.rival.l|0,0,99);nem.moves=clamp(sv.rival.m|0,0,1);nem.t=240}prison.esc=!!((sv.jail|0)&1);prison.ghost=!!((sv.jail|0)&2);
 {const H=sv.hprep;if(H&&typeof H==='object'){hprep.mask=H.mask?1:0;hprep.cams=H.cams?1:0;if(H.car&&typeof H.car==='object')hprep.car={color:(H.car.color|0)&0xffffff,kit:['sports','van','muscle','taxi','monster'].includes(H.car.kit)?H.car.kit:null}}hunt.kills=Math.max(0,sv.hunts|0)}
 if(sv.dog&&typeof sv.dog==='object'&&DOGN.includes(sv.dog.n)&&DOGC[sv.dog.c|0])dog.own={n:sv.dog.n,c:sv.dog.c|0};if(sv.rbest&&typeof sv.rbest==='object')for(const id in RACES){const v=+sv.rbest[id];if(v>0)race.best[id]=v}
   for(const id of Array.isArray(sv.turfs)?sv.turfs:[]){const t=TURFS.find(t=>t.id===id);if(t)t.owner='you'}
@@ -3242,7 +3516,7 @@ function renderPhone(){const B=$('#phB'),P=player,v=phone.view;$('#phT').textCon
   else if(v==='call')h=`<div class="call"><div class="av">${esc(phone.callee.n[0])}</div><b>${esc(phone.callee.n)}</b><p>${esc(phone.callText)}</p></div>`;
   else if(v==='garage')h='<h3>Garage</h3>'+(P.owned.length?P.owned.map((o,i)=>`<div class="msg"><b>${DEALER[o.model].name}</b><small>slot ${o.slot+1}</small><p>${cars.includes(o.car)&&o.car.wreck?'Wrecked: back at your lot soon':o.car===P.car?'You are driving it':'Parked'}</p><button data-deliver="${i}">Bring it here · $150</button> <button data-locate="${i}">Locate</button></div>`).join(''):'<p class="dim">No cars yet. The auto dealer downtown sells them.</p><button class="row" data-route="dealer"><span><b>Route to the dealer</b></span></button>');
   else if(v==='jobs')h='<h3>Jobs</h3>'+`<button class="row" data-taxi="1"><kbd>1</kbd><span><b>Taxi fares · ${taxi.on?'ON':'OFF'}</b><small>${taxi.on?'Passengers wave you down while you drive · tap to stop':'Tap to pick up passengers while you drive'} · or press J</small></span></button>`+JOBLIST.map(([id,n,w],i)=>`<button class="row" data-route="${id}"><kbd>${i+2}</kbd><span><b>${n}</b><small>${w} · tap to set GPS</small></span></button>`).join('')+'<p class="dim">Setting a pin on the map turns off passenger pickups until you reach it.</p>';
-  else if(v==='stats'){const S=phone.stats,t=Math.floor(S.time/60);h='<h3>Stats</h3><table>'+[['Time played',`${Math.floor(t/60)}h ${t%60}m`],['Driven',(S.driven/1000).toFixed(1)+' km'],['Walked',(S.walked/1000).toFixed(1)+' km'],['Stunt jumps',S.jumps],['Best airtime',S.bestAir.toFixed(1)+' s'],['Unique jumps',`${doneRamps.size} / ${UR}`],['Props smashed',S.smashed],['Taxi fares',S.fares],['Job pay',`$${S.jobs.toLocaleString('en-US')}`],['Missions',`${mis.done} / ${STORY.length}`],['Races won',S.won],['Robberies',`$${(S.robbed||0).toLocaleString('en-US')}`],['Stamina',`${Math.floor(P.sk.stam)} / 100`],['Strength',`${Math.floor(P.sk.str)} / 100`],['Shooting',`${Math.floor(P.sk.shoot)} / 100`],['Chases escaped',S.escapes||0],['Graffiti tags',`${tg.got.size} / ${TAGS.length}`],['Zombie kills',zn.total||0],['Heists',`${mis.hdone} / ${HEISTS.length}`],['Turf held',`${TURFS.filter(t=>t.owner==='you').length} / ${TURFS.length}`],['Cars owned',P.owned.length],['Hidden packages',`${pk.got.size} / ${PKG.length}`],['Fish caught',phone.stats.fish||0],['Rampages',`${rm.done.size} / ${RAMPS.length}`],['Achievements',`${ach.got.size} / ${ACH.length}`],['City seed','#'+SEED]].map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')+'</table>'+
+  else if(v==='stats'){const S=phone.stats,t=Math.floor(S.time/60);h='<h3>Stats</h3><table>'+[['Time played',`${Math.floor(t/60)}h ${t%60}m`],['Driven',(S.driven/1000).toFixed(1)+' km'],['Walked',(S.walked/1000).toFixed(1)+' km'],['Stunt jumps',S.jumps],['Best airtime',S.bestAir.toFixed(1)+' s'],['Unique jumps',`${doneRamps.size} / ${UR}`],['Props smashed',S.smashed],['Taxi fares',S.fares],['Job pay',`$${S.jobs.toLocaleString('en-US')}`],['Missions',`${mis.done} / ${STORY.length}`],['Races won',S.won],['Robberies',`$${(S.robbed||0).toLocaleString('en-US')}`],['Stamina',`${Math.floor(P.sk.stam)} / 100`],['Strength',`${Math.floor(P.sk.str)} / 100`],['Shooting',`${Math.floor(P.sk.shoot)} / 100`],['Chases escaped',S.escapes||0],['Graffiti tags',`${tg.got.size} / ${TAGS.length}`],['Treasure chests',`${dive.got.size} / ${CHESTS.length}`],['Zombie kills',zn.total||0],['Heists',`${mis.hdone} / ${HEISTS.length}`],['Turf held',`${TURFS.filter(t=>t.owner==='you').length} / ${TURFS.length}`],['Cars owned',P.owned.length],['Hidden packages',`${pk.got.size} / ${PKG.length}`],['Fish caught',phone.stats.fish||0],['Rampages',`${rm.done.size} / ${RAMPS.length}`],['Achievements',`${ach.got.size} / ${ACH.length}`],['City seed','#'+SEED]].map(([a,b])=>`<tr><td>${a}</td><td>${esc(b)}</td></tr>`).join('')+'</table>'+
     `<h3>Completion · ${completion()}%</h3>`+ACH.map(([id,n,dd])=>`<div class="msg ach${ach.got.has(id)?' got':''}"><b>${ach.got.has(id)?'🏆':'○'} ${esc(n)}</b><p>${esc(dd)}</p></div>`).join('')}
   else if(v==='story')h='<h3>Story</h3>'+(mis.on?`<div class="msg"><b>${esc((mis.set==='heist'?HEISTS:STORY)[mis.i].name)}</b><p>${esc(mis.steps[mis.step].txt)}</p><button data-quit="1">Quit mission</button></div>`:'')+
     STORY.map((S,i)=>`<button class="row" data-mis="${i}"${i>mis.done||mis.on?' disabled':''}><kbd>${i+1}</kbd><span><b>${i<mis.done?'✓ ':''}${esc(S.name)}</b><small>${i<mis.done?'Done · replay for a smaller reward':i===mis.done?`From Rosa · $${S.pay.toLocaleString('en-US')} · ${esc(S.intro)}`:'Locked'}</small></span></button>`).join('')+heistRows();
@@ -3333,7 +3607,7 @@ const ACH=[['fare','First fare','Drop off a taxi passenger',()=>phone.stats.fare
   ['jump','Airtime','Clear every unique stunt jump',()=>doneRamps.size>=UR],['island','Islander','Set foot on Palm Island',()=>onIsland(player.x,player.z)],
   ['fly','Wings','Take off in the plane',()=>!!(player.car&&player.car.plane&&player.car.fly)],['chute','Skydiver','Land with a parachute',()=>!!ach.chuted],
   ['pk10','Treasure hunter','Find 10 hidden packages',()=>pk.got.size>=10],['pk50','Every last one','Find all 50 hidden packages',()=>pk.got.size>=PKG.length],
-  ['ramp','Rampage!','Finish a rampage',()=>rm.done.size>0],['ramp4','Unstoppable','Finish every rampage',()=>rm.done.size>=RAMPS.length],['rich','Big money','Have $100,000 at once',()=>player.money>=100000],['coaster','Thrill seeker','Ride the Sky Screamer coaster',()=>!!fun.rodeC],['zombie','Dawn of the dead','Survive a zombie night',()=>!!zn.survived],['tags','All city','Spray all 30 graffiti tags',()=>tg.got.size>=TAGS.length],['fireworks','Oooh, aaah','Watch the Saturday fireworks on the beach',()=>!!ach.fw],['wing','Birdman','Fly through 5 wingsuit rings in one flight',()=>ach.wing5],['ski','Wake rider','Score 500 water skiing',()=>skiBest>=500],['driver','Next stop','Drive the train to 4 stations in a row',()=>ach.td4],['crew','Made men','Run a crew of three',()=>crew.list.length>=3],['rival','Nemesis','Take down a rival',()=>nem.lvl>0],['derby','Last car running','Win a demolition derby',()=>derby.wins>0],['jail','Jailbreak','Escape from Rock Island',()=>!!prison.esc],['ghost','Ghost','Escape from Rock Island without raising the alarm',()=>!!prison.ghost],['fit','Beach body','Get stamina, strength and shooting all to 50',()=>player.sk.stam>=50&&player.sk.str>=50&&player.sk.shoot>=50],['rescue','Lifeguard','Rescue everyone stranded in a flood',()=>!!dis.saved4],['heat','Cool head','Put out 3 heatwave fires',()=>(dis.firesOut||0)>=3],['twister','Storm chaser','Photograph a tornado from closer than 25 m',()=>!!dis.close],['hunt','Bounty hunted','Take down a team of bounty hunters',()=>hunt.kills>0],['heistprep','Professional','Do all three heist preps before a bank job',()=>!!(hprep.mask&&hprep.cams&&hprep.car)],['dog','Good boy','Adopt a dog from the beach shelter',()=>!!dog.own],['ufo','Close encounter','Get abducted',()=>!!secret.ufo],['cave','Behind the falls','Find the treasure behind the waterfall',()=>!!secret.cave],['sewer','Down the drain','Escape through the sewers',()=>!!secret.sewer],['fish','Catch of the day','Land a tuna or something better',()=>!!mini.bigFish],['surf','Hang ten','Score 300 points in one surf session',()=>surf.best>=300],['hoops','Nothing but net','Make all 10 shots at the court',()=>!!mini.perfect],['bump','Bumper king','Score 10 bumps in one round of bumper cars',()=>bmp.best>=10],['flume','Soaked','Ride the log flume',()=>!!fun.rodeF],['sky','Bullseye from the sky','Skydive onto the target',()=>!!skyd.bull],['tank','Heavy metal','Steal the tank from the army base',()=>!!(ARMY.tank&&ARMY.tank.stolen)],['jet','Rocket man','Fly with a jetpack',()=>!!(player.jet&&player.jet.on)],['balloon','Up, up and away','Fly the hot-air balloon',()=>!!(player.car&&player.car.balloon&&player.car.y>groundH(player.car.x,player.car.z)+30)],['wheel','Top of the world','Ride the big wheel',()=>!!fun.rodeW],['kart','Karting champ',"Beat par at the go-kart track",()=>kt.best>0&&kt.best<=KART.par],
+  ['ramp','Rampage!','Finish a rampage',()=>rm.done.size>0],['ramp4','Unstoppable','Finish every rampage',()=>rm.done.size>=RAMPS.length],['rich','Big money','Have $100,000 at once',()=>player.money>=100000],['coaster','Thrill seeker','Ride the Sky Screamer coaster',()=>!!fun.rodeC],['scuba','Deep blue','Buy scuba gear and dive',()=>!!dive.went],['wreck','Sunken treasure','Loot the shipwreck',()=>dive.got.has(0)],['chests','Treasure hunter','Find every treasure chest under the sea',()=>dive.got.size>=CHESTS.length],['drift','Sideways','Bank a 5,000 point drift',()=>drift.best>=5000],['soccer','Back of the net','Win a car soccer match',()=>soc.wins>0],['meet','Car of the night','Win the judges at a car meet',()=>meet.wins>0],['pink','Pink slip','Win a car in a pink-slip race',()=>meet.pinks>0],['heli','Whirlybird','Fly a helicopter',()=>!!ach.heli],['skytaxi','Sky taxi','Finish 5 helicopter fares',()=>skyt.fares>=5],['cop10','To protect and serve','Make 10 arrests',()=>cop.arrests>=10],['captain','Captain','Reach the rank of Captain',()=>copRank()>=4],['zombie','Dawn of the dead','Survive a zombie night',()=>!!zn.survived],['tags','All city','Spray all 30 graffiti tags',()=>tg.got.size>=TAGS.length],['fireworks','Oooh, aaah','Watch the Saturday fireworks on the beach',()=>!!ach.fw],['wing','Birdman','Fly through 5 wingsuit rings in one flight',()=>ach.wing5],['ski','Wake rider','Score 500 water skiing',()=>skiBest>=500],['driver','Next stop','Drive the train to 4 stations in a row',()=>ach.td4],['crew','Made men','Run a crew of three',()=>crew.list.length>=3],['rival','Nemesis','Take down a rival',()=>nem.lvl>0],['derby','Last car running','Win a demolition derby',()=>derby.wins>0],['jail','Jailbreak','Escape from Rock Island',()=>!!prison.esc],['ghost','Ghost','Escape from Rock Island without raising the alarm',()=>!!prison.ghost],['fit','Beach body','Get stamina, strength and shooting all to 50',()=>player.sk.stam>=50&&player.sk.str>=50&&player.sk.shoot>=50],['rescue','Lifeguard','Rescue everyone stranded in a flood',()=>!!dis.saved4],['heat','Cool head','Put out 3 heatwave fires',()=>(dis.firesOut||0)>=3],['twister','Storm chaser','Photograph a tornado from closer than 25 m',()=>!!dis.close],['hunt','Bounty hunted','Take down a team of bounty hunters',()=>hunt.kills>0],['heistprep','Professional','Do all three heist preps before a bank job',()=>!!(hprep.mask&&hprep.cams&&hprep.car)],['dog','Good boy','Adopt a dog from the beach shelter',()=>!!dog.own],['ufo','Close encounter','Get abducted',()=>!!secret.ufo],['cave','Behind the falls','Find the treasure behind the waterfall',()=>!!secret.cave],['sewer','Down the drain','Escape through the sewers',()=>!!secret.sewer],['fish','Catch of the day','Land a tuna or something better',()=>!!mini.bigFish],['surf','Hang ten','Score 300 points in one surf session',()=>surf.best>=300],['hoops','Nothing but net','Make all 10 shots at the court',()=>!!mini.perfect],['bump','Bumper king','Score 10 bumps in one round of bumper cars',()=>bmp.best>=10],['flume','Soaked','Ride the log flume',()=>!!fun.rodeF],['sky','Bullseye from the sky','Skydive onto the target',()=>!!skyd.bull],['tank','Heavy metal','Steal the tank from the army base',()=>!!(ARMY.tank&&ARMY.tank.stolen)],['jet','Rocket man','Fly with a jetpack',()=>!!(player.jet&&player.jet.on)],['balloon','Up, up and away','Fly the hot-air balloon',()=>!!(player.car&&player.car.balloon&&!player.car.copter&&player.car.y>groundH(player.car.x,player.car.z)+30)],['wheel','Top of the world','Ride the big wheel',()=>!!fun.rodeW],['kart','Karting champ',"Beat par at the go-kart track",()=>kt.best>0&&kt.best<=KART.par],
   ['jackpot','Jackpot!','Hit three 7s on the slots',()=>!!mini.jackpot],['bull','Bullseye','Hit a bullseye at the club',()=>!!mini.bull]];
 const ach={got:new Set(),t:1,chuted:0};
 function achTick(dt){if((ach.t-=dt)>0||!started)return;ach.t=1;for(const[id,n,,ok]of ACH)if(!ach.got.has(id)&&ok()){ach.got.add(id);toast(`🏆 Achievement: ${n}`);blip(784,.1,'triangle',.12);blip(1175,.2,'triangle',.12,.1)}}
@@ -3556,7 +3830,7 @@ $('#bigmap').addEventListener('pointerdown',e=>{if(e.target.id==='bigmap')openBi
 // ---------- save game: money, guns, owned cars, clock, radio station and unique jumps, kept in this browser
 let lastSave='',saveT=3;
 function saveGame(){if(!started)return;const P=player,s=JSON.stringify({money:P.money,guns:P.guns,wpn:P.wpn,owned:P.owned.map(o=>({model:o.model,color:o.color,slot:o.slot,tune:o.tune})),
-  hour:Math.round(hour*10)/10,station,taxi:taxi.on?1:0,ramps:[...doneRamps],seed:SAVE_SEED,stats:phone.stats,story:mis.done,rbest:race.best,kbest:kt.best,turfs:TURFS.filter(t=>t.owner==='you').map(t=>t.id),props:player.props,look:player.look,outfits:player.outfits,heists:mis.hdone,hm:mis.hmask,armor:Math.round(player.armor||0),pkg:[...pk.got],ramp:[...rm.done],ach:[...ach.got],cave:secret.cave?1:0,dog:dog.own,hprep:{mask:hprep.mask,cams:hprep.cams,car:hprep.car},hunts:hunt.kills,jail:(prison.esc?1:0)|(prison.ghost?2:0),derby:derby.wins,day:cal.day,tags:[...tg.got].map(i=>[i,tg.cols[i]|0]),tagc:tg.col,zom:{k:zn.total|0,s:zn.survived?1:0},crew:crew.list.map(o=>o.name),rival:{l:nem.lvl,m:nem.moves},sk:player.sk,dis:{s4:dis.saved4?1:0,fo:dis.firesOut|0,cl:dis.close?1:0}});if(s!==lastSave){lastSave=s;try{localStorage.setItem(SAVE,s)}catch(e){}}}
+  hour:Math.round(hour*10)/10,station,taxi:taxi.on?1:0,ramps:[...doneRamps],seed:SAVE_SEED,stats:phone.stats,story:mis.done,rbest:race.best,kbest:kt.best,turfs:TURFS.filter(t=>t.owner==='you').map(t=>t.id),props:player.props,look:cop.look||player.look,outfits:player.outfits,heists:mis.hdone,hm:mis.hmask,armor:Math.round(player.armor||0),pkg:[...pk.got],ramp:[...rm.done],ach:[...ach.got],cave:secret.cave?1:0,dog:dog.own,hprep:{mask:hprep.mask,cams:hprep.cams,car:hprep.car},hunts:hunt.kills,jail:(prison.esc?1:0)|(prison.ghost?2:0),derby:derby.wins,drift:{b:drift.best,t:drift.tbest},soc:soc.wins,meet:{w:meet.wins,p:meet.pinks,n:meet.night},scuba:player.scuba?1:0,chests:[...dive.got],cop:{x:cop.xp,a:cop.arrests},sky:skyt.fares,day:cal.day,tags:[...tg.got].map(i=>[i,tg.cols[i]|0]),tagc:tg.col,zom:{k:zn.total|0,s:zn.survived?1:0},crew:crew.list.map(o=>o.name),rival:{l:nem.lvl,m:nem.moves},sk:player.sk,dis:{s4:dis.saved4?1:0,fo:dis.firesOut|0,cl:dis.close?1:0}});if(s!==lastSave){lastSave=s;try{localStorage.setItem(SAVE,s)}catch(e){}}}
 let saved=null;try{saved=JSON.parse(localStorage.getItem(SAVE)||'null')}catch(e){}
 if(saved&&typeof saved==='object'){const P=player;P.money=Math.max(0,saved.money|0);
   for(const id in saved.guns||{})if(WEAP[id]&&(WEAP[id].gun||WEAP[id].melee||WEAP[id].thrown))P.guns[id]=Math.max(0,saved.guns[id]|0);P.wpn=P.guns[saved.wpn]!=null?saved.wpn:'fist';
@@ -3574,7 +3848,7 @@ function pressed(k){if(!started)return;
   if(shop.open){if(k==='e'||k==='escape')closeShop();else if(/^[1-9]$/.test(k))buy(+k-1);return}
   if(k==='p'||k==='escape'){paused=!paused;if(paused)big('PAUSED','pause');else $('#big').classList.remove('show');return}
   if(paused)return;
-  if(k===' '&&player.ride)trainSpace();else if(k===' '&&(player.wing||canChute())&&!(player.jet&&player.jet.fuel>.02)){if(!player.wing&&wingOK())wingOpen();else openChute()}else if(k==='e')enterExit();else if(k==='f'){const W=WEAP[player.wpn];if(W.gun)player.trig=true;else if(W.thrown)throwGrenade();else punch()}
+  if(k===' '&&player.ride)trainSpace();else if(k===' '&&player.swim&&player.scuba&&player.mode==='foot'&&!over)diveStart();else if(k===' '&&(player.wing||canChute())&&!(player.jet&&player.jet.fuel>.02)){if(!player.wing&&wingOK())wingOpen();else openChute()}else if(k==='e')enterExit();else if(k==='f'){const W=WEAP[player.wpn];if(W.gun)player.trig=true;else if(W.thrown)throwGrenade();else punch()}
   else if(k==='t'&&!over)togglePhone(true);else if(k==='q')wheelDown();else if(k==='r'&&player.mode==='car')nextStation();else if(k==='g'||k==='tab')openBig(true);
   else if(k==='c')cam.far=!cam.far;else if(k==='j'&&started&&!over)taxiToggle();else if(k==='v'){cam.fp=!cam.fp;toast(cam.fp?'Hood camera · V to switch back':'Chase camera')}else if(k==='i')$('#help').classList.toggle('off');
   else if(k==='n'){mapV.rot=!mapV.rot;map.classList.toggle('rot',mapV.rot);toast(mapV.rot?'Map: heading-up':'Map: whole city')}
@@ -3647,6 +3921,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
   const F=started?focus():{x:0,z:0};sun.position.set(F.x+SUNDIR.x*150,SUNDIR.y*150,F.z+SUNDIR.z*150);sun.target.position.set(F.x,0,F.z);sun.target.updateMatrixWorld();
   sky.position.copy(camera.position);renderer.render(scene,camera);pipRender()}
 requestAnimationFrame(loop);
+
 
 
 }
