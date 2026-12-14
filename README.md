@@ -67,7 +67,7 @@ A gamepad works too. On phones and tablets a touch joystick and buttons appear.
 
 ## What's in it
 
-- **A seeded city:** an 8×8 grid of districts (Downtown, The Docks, Old Town, Greenhill, Midtown, Funland and an army base). Around it are a ring highway, a beach, the bay, Palm Island and Rock Island prison. Traffic that stops at red lights, speed cameras, busy sidewalks (people on phones, walking dogs, sitting on benches, holding umbrellas in the rain), day and night, and weather. You can walk into the gun store, the 24/7s and the bank.
+- **A seeded city:** an 8×8 grid of districts (Downtown, The Docks, Old Town, Greenhill, Midtown, Funland and an army base). Around it are a ring highway, a beach, the bay, Palm Island and Rock Island prison. Traffic that stops at red lights, speed cameras, busy sidewalks (people on phones, walking dogs, sitting on benches, holding umbrellas in the rain), day and night, and weather. You can walk into the gun store, the 24/7s and the bank. Ambulances, fire trucks and tow trucks turn up after accidents. North of the city is the countryside: the town of Pine Hollow, farms, a lake with a dam and a ridge road through the pines. A subway links the city with Pine Hollow.
 - **Wanted level:** up to 5 stars. Patrol cars, roadblocks, a helicopter, SWAT vans, spike strips, police boats and bounty hunters come after you.
 - **Story:** missions for Rosa at the docks and Marco at the airstrip, four bank-style heists with prep work, stealth contracts and detective cases.
 - **Jobs:** taxi and sky taxi, ambulance, vigilante, firefighter, bus, tow truck, deliveries, car export and a police career.
