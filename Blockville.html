@@ -5142,7 +5142,7 @@ function hallHTML(){const dleft=(6-dow()+7)%7,when=dleft===0?(hour<12?'today at 
   if(elec.mayor)h+=`<div class="msg"><b>Run the city</b><p>Police budget</p><div class="chips">${ch('pol',0,elec.pol===0,'Low')}${ch('pol',1,elec.pol===1,'Normal')}${ch('pol',2,elec.pol===2,'High')}</div><p>Business tax: $${elec.tax*30} an hour, costs support</p><div class="chips">${[0,5,10,20].map(v=>ch('tax',v,elec.tax===v,v+'%')).join('')}</div></div>`;return h}
 
 // ---------- hood camera, hidden packages, rampages, achievements and completion
-function hoodCam(T,dt){const cab=['van','fire','bus','tow'].includes(T.kit),k=T.bike?.55:cab?2.3:1.05,y=T.y+(T.bike?1.6:T.kit==='bus'?2.55:cab?2.05:T.boat?1.6:1.32),
+function hoodCam(T,dt){const cab=['van','fire','bus','tow'].includes(T.kit),k=T.bike?.55:cab?2.3:T.monster?.65:T.tank?-.1:1.05,y=T.y+(T.bike?1.6:T.kit==='bus'?2.55:cab?2.05:T.boat?1.6:T.monster?2.8:T.tank?2.75:1.32),
     a=T.h+cam.drag,fx=Math.sin(T.h),fz=Math.cos(T.h);if(!cam.dragging&&!pad.rx)cam.drag*=Math.exp(-2*dt);cam.yaw=a;
   camera.position.set(T.x+fx*k,y,T.z+fz*k);camera.lookAt(T.x+fx*k+Math.sin(a)*30,y-.45+(T.pitch||0)*-20,T.z+fz*k+Math.cos(a)*30);
   if(shake>0){camera.position.x+=rnd(-1,1)*shake*.4;camera.position.y+=rnd(-1,1)*shake*.4;shake=Math.max(0,shake-dt*1.5)}
@@ -5671,6 +5671,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
   const F=started?focus():{x:0,z:0};sun.position.set(F.x+SUNDIR.x*150,SUNDIR.y*150,F.z+SUNDIR.z*150);sun.target.position.set(F.x,0,F.z);sun.target.updateMatrixWorld();
   sky.position.copy(camera.position);renderer.render(scene,camera);vmRender();pipRender()}
 requestAnimationFrame(loop);
+
 
 
 
