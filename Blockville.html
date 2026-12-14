@@ -1211,7 +1211,7 @@ function scope(dt){const P=player,A=P.aim,h=P.ads?cam.aimYaw:P.h,ey=groundH(P.x,
 // other vehicles keep the hood camera. The choice is kept in this browser (blockville-fp).
 const fp={kick:0,dip:0,land:0,pvy:0,spd:0,px:0,pz:0,ph:0,wp:'',sw:0,ly:0,show:false,ar:0};
 const fpFoot=()=>{const P=player;return cam.fp&&P.mode==='foot'&&!P.ride&&!P.swim&&!P.chute&&!P.wing&&P.downT<=0&&!over&&!cre.open&&started};
-const cockpitOK=c=>!!c&&[undefined,null,'sports','muscle','taxi','amb','van','fire','tow','bus'].includes(c.kit)&&!c.bike&&!c.boat&&!c.plane&&!c.balloon&&!c.tank&&!c.horse;
+const cockpitOK=c=>!!c&&[undefined,null,'sports','muscle','taxi','amb','van','fire','tow','bus','monster'].includes(c.kit)&&!c.bike&&!c.boat&&!c.plane&&!c.balloon&&!c.tank&&!c.horse;
 camera.layers.enable(5);
 {const P=player.p,hide=o=>o.traverse(q=>q.layers.set(5));hide(P.lA);hide(P.rA);for(const o of P.b.children)if(o!==P.lA&&o!==P.rA&&o!==P.lL&&o!==P.rL&&o.position.y>1.6)hide(o)}
 const vmScene=new THREE.Scene(),vmCam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,.01,20),vmHemi=new THREE.HemisphereLight(0xffe7d1,0x55606a,.75),vmSun=new THREE.DirectionalLight(0xffd2a8,.95);
@@ -1246,7 +1246,7 @@ function fpCam(dt){unscope();const P=player,a=cam.aimYaw,fx=Math.sin(a),fz=Math.
 // screen (ckNav reads the GPS banner), A-pillars, doors in the car's colour, a rear-view mirror drawn from a camera looking back
 // (mirRT, every other frame, off on Low graphics), wipers in the rain, a cracked windscreen when the car is badly hurt.
 const CKP={def:{y:1.3,z:-.2,top:1.57,sill:1.01,ws:.8},sports:{y:1.15,z:-.3,top:1.39,sill:.97,ws:.55},van:{y:1.72,z:.3,top:2.0,sill:1.12,ws:1.0},
-  fire:{y:1.78,z:1.3,top:2.0,sill:1.36,ws:2.06},tow:{y:1.72,z:1.25,top:1.95,sill:1.36,ws:2.06},bus:{y:2.08,z:1.35,top:2.36,sill:1.42,ws:2.1}};
+  fire:{y:1.78,z:1.3,top:2.0,sill:1.36,ws:2.06},tow:{y:1.72,z:1.25,top:1.95,sill:1.36,ws:2.06},bus:{y:2.08,z:1.35,top:2.36,sill:1.42,ws:2.1},monster:{y:2.72,z:-.45,top:3.04,sill:2.45,ws:.6}};
 const tmp2Q=new THREE.Quaternion(),ck={hid:[],car:null,h:null,pfs:0,gx:0,gz:0,gy:0,air:false,wipe:0,frame:0,navT:0,nav:'',P:null},ckH=new THREE.Vector3(),ckV=new THREE.Vector3(),ckQ=new THREE.Quaternion(),ckL=new THREE.Quaternion(),ckE=new THREE.Euler(0,0,0,'YXZ'),
   ckFlip=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,1,0),Math.PI),ckBack=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.05,Math.PI,0,'YXZ'));
 const mirRT=new THREE.WebGLRenderTarget(320,96),mirCam=new THREE.PerspectiveCamera(40,320/96,.3,170);mirRT.texture.repeat.x=-1;mirRT.texture.offset.x=1;
@@ -5671,6 +5671,7 @@ function loop(now){requestAnimationFrame(loop);const rdt=Math.min(.05,(now-last)
   const F=started?focus():{x:0,z:0};sun.position.set(F.x+SUNDIR.x*150,SUNDIR.y*150,F.z+SUNDIR.z*150);sun.target.position.set(F.x,0,F.z);sun.target.updateMatrixWorld();
   sky.position.copy(camera.position);renderer.render(scene,camera);vmRender();pipRender()}
 requestAnimationFrame(loop);
+
 
 
 
