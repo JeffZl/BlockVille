@@ -56,7 +56,8 @@ Planes, helicopters, boats, bikes, horses and the rest show their own controls o
 | J | Taxi fares on or off |
 | N | Minimap: heading-up or north-up |
 | C | Camera zoom |
-| V | First person on or off (a cockpit view in cars) |
+| V | First person on or off (a cockpit in cars, buses and trucks; rider views on bikes, boats, horses and aircraft) |
+| Z | Emotes: wave, dance, point, cheer, clap, sit |
 | M | Mute |
 | P | Pause |
 
@@ -66,15 +67,15 @@ A gamepad works too. On phones and tablets a touch joystick and buttons appear.
 
 ## What's in it
 
-- **A seeded city:** an 8×8 grid of districts (Downtown, The Docks, Old Town, Greenhill, Midtown, Funland and an army base). Around it are a ring highway, a beach, the bay, Palm Island and Rock Island prison. Traffic, pedestrians, day and night, and weather.
+- **A seeded city:** an 8×8 grid of districts (Downtown, The Docks, Old Town, Greenhill, Midtown, Funland and an army base). Around it are a ring highway, a beach, the bay, Palm Island and Rock Island prison. Traffic that stops at red lights, speed cameras, busy sidewalks (people on phones, walking dogs, sitting on benches, holding umbrellas in the rain), day and night, and weather. You can walk into the gun store, the 24/7s and the bank.
 - **Wanted level:** up to 5 stars. Patrol cars, roadblocks, a helicopter, SWAT vans, spike strips, police boats and bounty hunters come after you.
 - **Story:** missions for Rosa at the docks and Marco at the airstrip, four bank-style heists with prep work, stealth contracts and detective cases.
 - **Jobs:** taxi and sky taxi, ambulance, vigilante, firefighter, bus, tow truck, deliveries, car export and a police career.
 - **Vehicles:** cars from a dealer, bikes, boats, jet skis, a plane, helicopters, a monster truck, a tank, a hot-air balloon, horses, go-karts and an elevated train you can drive.
-- **Racing and stunts:** street races, a race creator, air races, drift trials, a drag strip, demolition derby, car soccer, car meets with pink slips and stunt ramps.
+- **Racing and stunts:** the six-race Blockville Cup with sponsors, street races, a race creator, air races, drift trials, a drag strip, demolition derby, car soccer, car meets with pink slips stunt ramps and a drawbridge you can jump.
 - **On foot:** parkour, a wingsuit and parachute, a jetpack, scuba diving, swimming, a fight club and a gym.
 - **Money:** businesses with supply runs and raids, gang turf, rival fronts, house flipping, a stock market, a mayor election, robberies and casino games.
-- **Fun stuff:** Funland with a roller coaster, big wheel, log flume and bumper cars. Also fishing, surfing, darts, arcade machines, hidden packages, a photo hunt and plenty of secrets.
+- **Fun stuff:** Funland with a roller coaster, big wheel, log flume and bumper cars. Also bowling, mini golf, fishing, surfing, darts, arcade machines, hidden packages, a photo hunt, Palm Island wildlife to photograph (and a white stag at dawn), smuggling from a cargo ship and plenty of secrets.
 - **Customization:** a character creator, clothes shop, barber, car paint, tuning and body kits, an apartment, a crew to hire and a dog.
 - **Online:** play with friends peer-to-peer. Open the phone's Online app, host a game and share the code. There are free roam, races, cops and robbers, deathmatch and party modes (king of the hill, hide and seek, capture the flag, car soccer).
 
