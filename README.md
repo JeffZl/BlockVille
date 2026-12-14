@@ -1,0 +1,88 @@
+# Blockville
+
+A small open-world crime sandbox that runs in your browser. Steal cars, drive taxis, pull off heists, race, fly, dive and build a business empire in a low-poly city at sunset.
+
+The whole game is one HTML file. There's no install and no build step.
+
+## Play
+
+1. Download or clone this repository.
+2. Open `Blockville.html` in a desktop browser. Chrome, Edge or Firefox work best.
+
+```powershell
+git clone https://github.com/JeffZl/BlockVille.git
+```
+
+The game loads three.js and fonts from a CDN, so the first start needs an internet connection. Online play also uses the public PeerJS server.
+
+Progress saves automatically in your browser (localStorage). The start screen offers **Continue** or **New game**. A new game picks a new random city.
+
+## Controls
+
+### On foot
+
+| Key | Action |
+| --- | --- |
+| W / S | Walk forward / back |
+| A / D | Turn (strafe while aiming) |
+| Shift | Sprint |
+| Space | Jump, climb ledges, wall-run, open the parachute |
+| E | Get in or out of a vehicle, use things |
+| F or left click | Punch / shoot (hold for automatic weapons) |
+| Right mouse button | Aim over the shoulder (sniper: scope) |
+| Q (tap / hold) | Next weapon / weapon wheel |
+| R | Turn toward the target |
+| X (hold) | Spray graffiti |
+
+### Driving
+
+| Key | Action |
+| --- | --- |
+| W / S | Throttle / brake and reverse |
+| A / D | Steer |
+| Space | Handbrake (drift) |
+| Shift | Nitro, if fitted |
+| R | Change radio station |
+| F | Drive-by shooting |
+
+Planes, helicopters, boats, bikes, horses and the rest show their own controls on screen when you get in.
+
+### Everywhere
+
+| Key | Action |
+| --- | --- |
+| T | Phone (apps for jobs, story, races, GPS, stats, settings and more) |
+| G or Tab | City map (click to set a waypoint) |
+| J | Taxi fares on or off |
+| N | Minimap: heading-up or north-up |
+| C | Camera zoom |
+| V | First person on or off (a cockpit view in cars) |
+| M | Mute |
+| P | Pause |
+
+Click the game to lock the mouse for aiming. Esc frees it.
+
+A gamepad works too. On phones and tablets a touch joystick and buttons appear.
+
+## What's in it
+
+- **A seeded city:** an 8×8 grid of districts (Downtown, The Docks, Old Town, Greenhill, Midtown, Funland and an army base). Around it are a ring highway, a beach, the bay, Palm Island and Rock Island prison. Traffic, pedestrians, day and night, and weather.
+- **Wanted level:** up to 5 stars. Patrol cars, roadblocks, a helicopter, SWAT vans, spike strips, police boats and bounty hunters come after you.
+- **Story:** missions for Rosa at the docks and Marco at the airstrip, four bank-style heists with prep work, stealth contracts and detective cases.
+- **Jobs:** taxi and sky taxi, ambulance, vigilante, firefighter, bus, tow truck, deliveries, car export and a police career.
+- **Vehicles:** cars from a dealer, bikes, boats, jet skis, a plane, helicopters, a monster truck, a tank, a hot-air balloon, horses, go-karts and an elevated train you can drive.
+- **Racing and stunts:** street races, a race creator, air races, drift trials, a drag strip, demolition derby, car soccer, car meets with pink slips and stunt ramps.
+- **On foot:** parkour, a wingsuit and parachute, a jetpack, scuba diving, swimming, a fight club and a gym.
+- **Money:** businesses with supply runs and raids, gang turf, rival fronts, house flipping, a stock market, a mayor election, robberies and casino games.
+- **Fun stuff:** Funland with a roller coaster, big wheel, log flume and bumper cars. Also fishing, surfing, darts, arcade machines, hidden packages, a photo hunt and plenty of secrets.
+- **Customization:** a character creator, clothes shop, barber, car paint, tuning and body kits, an apartment, a crew to hire and a dog.
+- **Online:** play with friends peer-to-peer. Open the phone's Online app, host a game and share the code. There are free roam, races, cops and robbers, deathmatch and party modes (king of the hill, hide and seek, capture the flag, car soccer).
+
+## Built with
+
+- [three.js](https://threejs.org/) r128 for 3D graphics
+- [PeerJS](https://peerjs.com/) 1.5.4 for online play
+- Web Audio for all sound and radio music, generated in code
+- Canvas for textures, generated in code, so there are no image or sound files
+
+All the code is plain JavaScript inside `Blockville.html`.
